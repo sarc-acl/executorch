@@ -14,6 +14,8 @@
 #include <executorch/runtime/core/error.h>
 #include <executorch/runtime/platform/platform.h>
 #include <gtest/gtest.h>
+#include <cmath>
+#include <cstring>
 #include <vector>
 
 // Use explicit types to avoid ambiguity between different Tensor typedefs
@@ -320,4 +322,76 @@ TEST_F(AOTITorchInt4MMTest, LargerTensors) {
   EXPECT_EQ(output->dim(), 2);
   EXPECT_EQ(output->size(0), m);
   EXPECT_EQ(output->size(1), n);
+}
+
+// The large-M path (dequant + tiled GEMM) must agree with tinygemm, which
+// handles the same rows when they are fed in chunks below the threshold.
+TEST_F(AOTITorchInt4MMTest, LargeMMatchesTinygemm) {
+  const int64_t m = 208; // spans two 128-row tiles, last one partial
+  const int64_t chunk = 16;
+  const int64_t k = 512;
+  const int64_t n = 136; // spans two 128-column tiles, last one partial
+  const int64_t B_innerKTiles = 8;
+
+  for (int64_t qGroupSize : {32, 128}) {
+    std::vector<uint16_t> a_host(m * k);
+    std::vector<int32_t> b_host((n / 8) * (k / (B_innerKTiles * 16)) * 32 * 4);
+    std::vector<uint16_t> q_host((k / qGroupSize) * n * 2);
+    uint32_t state = 12345u + qGroupSize;
+    auto next = [&state]() {
+      state = state * 1664525u + 1013904223u;
+      return state;
+    };
+    // bf16 bit patterns for values in [-1, 1) (a) and scale/zero in [0.5, 1)
+    // via exponent 0x3F0 with random mantissa.
+    for (auto& v : a_host) {
+      v = 0x3F00 | (next() >> 25) | ((next() >> 31) << 15);
+    }
+    for (auto& v : b_host) {
+      v = static_cast<int32_t>(next());
+    }
+    for (auto& v : q_host) {
+      v = 0x3F00 | (next() >> 25);
+    }
+
+    Tensor* A = create_bfloat16_tensor({m, k});
+    Tensor* B = create_int32_tensor({n / 8, k / (B_innerKTiles * 16), 32, 4});
+    Tensor* Q = create_bfloat16_tensor({k / qGroupSize, n, 2});
+    ASSERT_EQ(cudaMemcpy(A->data_ptr(), a_host.data(), a_host.size() * 2, cudaMemcpyHostToDevice), cudaSuccess);
+    ASSERT_EQ(cudaMemcpy(B->data_ptr(), b_host.data(), b_host.size() * 4, cudaMemcpyHostToDevice), cudaSuccess);
+    ASSERT_EQ(cudaMemcpy(Q->data_ptr(), q_host.data(), q_host.size() * 2, cudaMemcpyHostToDevice), cudaSuccess);
+
+    auto bf16 = [](uint16_t bits) {
+      uint32_t u = static_cast<uint32_t>(bits) << 16;
+      float f;
+      memcpy(&f, &u, sizeof(f));
+      return f;
+    };
+    auto run = [&](Tensor* a, int64_t rows) {
+      Tensor* out = nullptr;
+      EXPECT_EQ(aoti_torch_cuda__weight_int4pack_mm(a, B, qGroupSize, Q, &out), Error::Ok);
+      std::vector<uint16_t> host(rows * n);
+      EXPECT_EQ(cudaMemcpy(host.data(), out->data_ptr(), host.size() * 2, cudaMemcpyDeviceToHost), cudaSuccess);
+      return host;
+    };
+
+    std::vector<uint16_t> large = run(A, m);
+    float max_abs = 0.0f;
+    float max_diff = 0.0f;
+    for (int64_t row0 = 0; row0 < m; row0 += chunk) {
+      Tensor* A_chunk = create_bfloat16_tensor({chunk, k});
+      ASSERT_EQ(
+          cudaMemcpy(A_chunk->data_ptr(), a_host.data() + row0 * k, chunk * k * 2, cudaMemcpyHostToDevice),
+          cudaSuccess);
+      std::vector<uint16_t> small = run(A_chunk, chunk);
+      for (int64_t i = 0; i < chunk * n; ++i) {
+        float ref = bf16(small[i]);
+        max_abs = std::max(max_abs, std::fabs(ref));
+        max_diff = std::max(max_diff, std::fabs(ref - bf16(large[row0 * n + i])));
+      }
+    }
+    EXPECT_GT(max_abs, 1.0f);
+    // Both accumulate in fp32 and round once to bf16 (8 significant bits).
+    EXPECT_LT(max_diff, max_abs * 0.02f) << "qGroupSize=" << qGroupSize;
+  }
 }

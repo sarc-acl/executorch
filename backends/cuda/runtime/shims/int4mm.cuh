@@ -53,6 +53,7 @@
 #include <cuda_runtime.h>
 #if !defined(USE_ROCM)
 #include <mma.h>
+#include <executorch/backends/cuda/runtime/shims/bf16_gemm.cuh>
 #endif
 #endif
 
@@ -1130,6 +1131,92 @@ __global__ void matrix_to_m16n8k16_Bint4_layout(
 #endif // defined(USE_ROCM) || CUDA_VERSION >= 12000
 
 
+#if !defined(USE_ROCM)
+// tinygemm's 16x8 tiles stream both operands through the caches per chunk, so
+// from this many rows of A the weight is dequantized to a dense bf16 [n][k]
+// scratch matrix and multiplied by a shared-memory-tiled GEMM instead. Below
+// it the dequant pass and the GEMM's fixed per-tile latency cost more.
+constexpr int32_t kLargeMThreshold = 96;
+
+// One thread per packed int32 of B [n / 8][k / (innerKTiles * 16)][32][innerKTiles / 2];
+// inverts matrix_to_m16n8k16_Bint4_layout and applies (int4 - 8) * scale + zero.
+__global__ void dequant_Bint4_to_bf16(
+    const uint32_t* ET_RESTRICT B,
+    const __nv_bfloat16* ET_RESTRICT qInfo,
+    __nv_bfloat16* ET_RESTRICT W,
+    int32_t n,
+    int32_t k,
+    int32_t kOuterTiles,
+    int32_t innerHalf,
+    int32_t qGroupSize) {
+  int64_t idx = blockIdx.x * static_cast<int64_t>(blockDim.x) + threadIdx.x;
+  int64_t total = static_cast<int64_t>(n / 8) * kOuterTiles * 32 * innerHalf;
+  if (idx >= total) {
+    return;
+  }
+  int32_t j = idx % innerHalf;
+  int64_t r = idx / innerHalf;
+  int32_t t = r % 32;
+  r /= 32;
+  int32_t kOuter = r % kOuterTiles;
+  int32_t n0 = (r / kOuterTiles) * 8 + t / 4;
+
+  uint32_t packed = B[idx];
+  int32_t byteBase = (kOuter * innerHalf * 2 + j * 2) * 8 + t % 4;
+#pragma unroll
+  for (int i = 0; i < 4; ++i) {
+    int32_t kByte = byteBase + (i & 1) * 4 + (i >> 1) * 8;
+#pragma unroll
+    for (int half = 0; half < 2; ++half) {
+      int32_t kk = kByte * 2 + half;
+      float v = static_cast<float>((packed >> (16 * half + 4 * i)) & 0xF) - 8.0f;
+      const __nv_bfloat16* q = qInfo + (static_cast<int64_t>(kk / qGroupSize) * n + n0) * 2;
+      W[static_cast<int64_t>(n0) * k + kk] = __float2bfloat16(
+          fmaf(v, __bfloat162float(q[0]), __bfloat162float(q[1])));
+    }
+  }
+}
+
+inline void int4mm_large_m(
+    const Tensor& A,
+    const Tensor& B,
+    int32_t qGroupSize,
+    const Tensor& qScaleAndZeros,
+    Tensor& C,
+    int32_t m,
+    int32_t n,
+    int32_t k,
+    cudaStream_t stream) {
+  // Grow-only scratch shared by all calls; calls are serialized on one stream.
+  static __nv_bfloat16* scratch = nullptr;
+  static size_t scratchElems = 0;
+  size_t elems = static_cast<size_t>(n) * k;
+  if (elems > scratchElems) {
+    if (scratch != nullptr) {
+      ET_CUDA_CHECK(cudaFree(scratch));
+    }
+    ET_CUDA_CHECK(cudaMalloc(&scratch, elems * sizeof(__nv_bfloat16)));
+    scratchElems = elems;
+  }
+
+  int32_t innerHalf = B.size(3);
+  int64_t total = static_cast<int64_t>(B.size(0)) * B.size(1) * 32 * innerHalf;
+  dequant_Bint4_to_bf16<<<divUp(total, 256), 256, 0, stream>>>(
+      static_cast<const uint32_t*>(B.data_ptr()),
+      static_cast<const __nv_bfloat16*>(qScaleAndZeros.data_ptr()),
+      scratch,
+      n,
+      k,
+      static_cast<int32_t>(B.size(1)),
+      innerHalf,
+      qGroupSize);
+  ET_CUDA_KERNEL_LAUNCH_CHECK();
+
+  bf16_gemm::launch(A.data_ptr(), scratch, C.data_ptr(), m, n, k, stream);
+  ET_CUDA_KERNEL_LAUNCH_CHECK();
+}
+#endif // !defined(USE_ROCM)
+
 Tensor* _weight_int4pack_mm_cuda(
     const Tensor& A,
     const Tensor& B,
@@ -1322,6 +1409,12 @@ Tensor* _weight_int4pack_mm_cuda(
     }                                                        \
   } while (false)
 
+#if !defined(USE_ROCM)
+  if (m >= kLargeMThreshold) {
+    int4mm_large_m(A, B, qGroupSize, qScaleAndZeros, *C_final, m, n, k, stream);
+    return C_final;
+  }
+#endif
   HANDLE_Q_GROUP(8, 8, KReductionType::None);
 
 #undef HANDLE_Q_GROUP

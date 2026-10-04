@@ -38,6 +38,7 @@ from typing import Optional
 import torch
 import triton
 import triton.language as tl
+from torch.fx.experimental.symbolic_shapes import statically_known_true
 from torch.library import triton_op, wrap_triton
 
 
@@ -996,6 +997,7 @@ def _launch_pow2_kernel(
     kv_len_ptr: Optional[torch.Tensor] = None,
     HAS_KV_LEN: bool = False,
     mask_is_causal: bool = False,
+    grid_scale: int = 1,
 ) -> None:
     """Launch power-of-2 optimized SDPA kernel."""
     stride_qb, stride_qh, stride_qm, stride_qd = query.stride()
@@ -1007,7 +1009,8 @@ def _launch_pow2_kernel(
     # causal path. Sliding-window attention keeps the existing kernel, as do
     # pre-SM90 GPUs. The same TMA kernel is safe for short chunks and avoids a
     # host sync on the device-resident kv_len scalar.
-    tma_config = _tma_prefill_config(D, L_q)
+    # The config is looked up last: its L_q comparisons become export guards that
+    # would otherwise cap the dynamic prefill length (e.g. at 511 for HEAD_DIM=128).
     if (
         HAS_KV_LEN
         and mask_is_causal
@@ -1015,10 +1018,10 @@ def _launch_pow2_kernel(
         and query.stride(-1) == 1
         and key.stride(-1) == 1
         and value.stride(-1) == 1
-        and tma_config is not None
         and L_kv >= _TMA_PREFILL_LKV_THRESHOLD
         and L_q > 4
         and _cuda_compile_target_is_sm90_or_newer()
+        and (tma_config := _tma_prefill_config(D, L_q)) is not None
     ):
         block_m, block_n, tma_num_stages, tma_num_warps = tma_config
         wrap_triton(_sdpa_prefill_tma_kernel)[(triton.cdiv(L_q, block_m), B * H_q)](
@@ -1062,7 +1065,7 @@ def _launch_pow2_kernel(
         Lq_packed = L_q
 
     def grid(meta):
-        return (triton.cdiv(Lq_packed, meta["BLOCK_M"]), B * H_grid)
+        return (triton.cdiv(Lq_packed, meta["BLOCK_M"]) * grid_scale, B * H_grid)
 
     # Single autotuned kernel: the config set spans BLOCK_M in {16..128} and
     # `_sdpa_prefill_prune` keeps only non-spilling tiles for this HEAD_DIM, so
@@ -1287,12 +1290,15 @@ def sdpa(
     # kernels compose it with the causal bound rather than silently dropping it.
     mask_is_causal = is_causal and HAS_KV_LEN
     kernel_is_causal = is_causal and not mask_is_causal
+    general_grid_scale = 1
 
     # Split-K dispatch with a kv_len bound, power-of-2 head dimension, and a
     # large KV buffer. The legacy decode launcher remains isolated at L_q == 1;
     # the generalized launcher handles only verifier-sized query blocks.
+    # A symbolic L_q (dynamic export) takes the general kernel below instead of
+    # guarding on these branches, which would cap its range.
     if HAS_KV_LEN and _is_power_of_2(D) and L_kv >= _SPLITK_LKV_THRESHOLD:
-        if L_q == 1:
+        if statically_known_true(L_q == 1):
             _launch_decode_splitk(
                 query,
                 key,
@@ -1314,7 +1320,34 @@ def sdpa(
                 HAS_KV_LEN,
             )
             return out
-        if 2 <= L_q <= 4:
+        if not isinstance(L_q, int):
+            # Dynamic export: launch the split-K decode kernels and the general
+            # kernel with grids scaled by a symbolic 0/1 indicator of L_q == 1.
+            # A zero grid is skipped at runtime, so each call runs one of them.
+            is_decode = 1 - torch.sym_min(L_q - 1, 1)
+            _launch_decode_splitk(
+                query,
+                key,
+                value,
+                out,
+                B,
+                H_q,
+                H_kv,
+                L_kv,
+                D,
+                sm_scale,
+                HAS_MASK,
+                Mask_ptr,
+                stride_mb,
+                stride_mq,
+                stride_mk,
+                num_groups,
+                kv_len_t,
+                HAS_KV_LEN,
+                grid_scale=is_decode,
+            )
+            general_grid_scale = 1 - is_decode
+        if statically_known_true(L_q >= 2) and statically_known_true(L_q <= 4):
             _launch_small_query_splitk(
                 query,
                 key,
@@ -1342,13 +1375,14 @@ def sdpa(
     # Decide whether to pack GQA based on tile utilization heuristic.
     # Use the actual BLOCK_M that the launched kernel will use:
     # - non-pow2 path always uses BLOCK_M=32
-    # - pow2 path selects M32 or M64 based on CTA occupancy
+    # - pow2 path selects M32 or M64 based on CTA occupancy; a symbolic L_q
+    #   (dynamic prefill) takes M64 rather than guarding and capping its range
     if not _is_power_of_2(D):
         block_m = 32
     else:
         total_ctas_m64 = ((L_q * num_groups + 63) // 64) * (B * H_kv)
-        block_m = 32 if total_ctas_m64 < 4 * 84 else 64
-    pack_gqa = _should_pack_gqa(L_q, num_groups, block_m)
+        block_m = 32 if statically_known_true(total_ctas_m64 < 4 * 84) else 64
+    pack_gqa = isinstance(L_q, int) and _should_pack_gqa(L_q, num_groups, block_m)
 
     if _is_power_of_2(D):
         _launch_pow2_kernel(
@@ -1374,6 +1408,7 @@ def sdpa(
             kv_len_t,
             HAS_KV_LEN,
             mask_is_causal,
+            general_grid_scale,
         )
     else:
         _launch_non_pow2_kernel(
@@ -1680,6 +1715,7 @@ def _launch_decode_splitk(
     num_groups: int,
     kv_len_ptr: Optional[torch.Tensor] = None,
     HAS_KV_LEN: bool = False,
+    grid_scale: int = 1,
 ) -> None:
     num_splits, chunk_size = _decode_splitk_config(L_kv, B * H_kv, query.device)
 
@@ -1703,7 +1739,7 @@ def _launch_decode_splitk(
     stride_mp_s, stride_mp_b, stride_mp_h = M_partial.stride()
     stride_lp_s, stride_lp_b, stride_lp_h = L_partial.stride()
 
-    grid_split = (num_splits, B * H_kv)
+    grid_split = (num_splits * grid_scale, B * H_kv)
     wrap_triton(_sdpa_decode_splitk_kernel)[grid_split](
         query,
         key,
@@ -1750,7 +1786,7 @@ def _launch_decode_splitk(
         BLOCK_G=_next_power_of_2_unclamped(num_groups),
     )
 
-    grid_reduce = (B * H_q,)
+    grid_reduce = (B * H_q * grid_scale,)
     wrap_triton(_sdpa_decode_reduce_kernel)[grid_reduce](
         O_partial,
         M_partial,
