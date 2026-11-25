@@ -142,9 +142,31 @@ struct Conv2dPwCoopmatVariant final {
     // output rows start at the tile's first row (route im2col_coopmat,
     // conv2d_gemm_impl).
     kIm2col = 1u << 8,
+    // "_ck": an _i2c variant whose matrix is one input-channel chunk; it
+    // stores partial sums to K slices from a slice offset, like split-K
+    // (route im2col_coopmat, chunked runs).
+    kChunked = 1u << 9,
+    // "_dg": the input is the convolution input, gathered per K step with
+    // stride, padding and dilation in the shader (route direct_coopmat,
+    // conv2d_direct_coopmat_impl).
+    kDirect = 1u << 10,
+    // "_simt": benchmark-only control of the matrix instructions; the
+    // parent's staging, tile, K step and drain with ordinary multiply-adds in
+    // place of the cooperative-matrix multiply.
+    kSimt = 1u << 11,
+    // "_af": with _alc, the K loop has no branch or select on the loaded input,
+    // so a wave does not wait for its prefetch before the matrix step.
+    kAsyncFetch = 1u << 12,
+    // "_ps": with _af, invocations past the last A item store to row padding
+    // instead of branching.
+    kPadSink = 1u << 13,
+    // "_sd": with fp32 accumulation, each subgroup drains its own fragments
+    // through the free half of the A/B pool, without a work-group barrier
+    // after the K loop.
+    kSubgroupDrain = 1u << 14,
     // "_bcm2": the B tile is staged column-major with whole-vector stores
     // from aligned 8-channel fetches (needs _al).
-    kColumnMajorBFast = 1u << 9,
+    kColumnMajorBFast = 1u << 15,
   };
 
   const char* name;
@@ -171,12 +193,21 @@ struct Conv2dPwCoopmatVariant final {
     return (options & option) != 0u;
   }
 
+  // A diagnostic variant (_diag_once, which computes something other than the
+  // convolution) or a control (_simt): every route refuses it unless a
+  // benchmark case allows diagnostics, and the selection table never holds
+  // it.
+  bool diagnostic() const {
+    return has(kDiagOnce) || has(kSimt);
+  }
+
   // Bytes of shared memory the shader declares.
   uint32_t shared_bytes() const;
 };
 
-// "_g<X>x<Y>", "_al", "_alc", "_w16", "_img", "_epi0", "_bcm", "_sk<n>",
-// "_i2c", "_diag_once" for the variant's options and K slices, in this order.
+// "_g<X>x<Y>", "_al", "_alc", "_w16", "_img", "_epi0", "_bcm", "_af", "_ps",
+// "_sd", "_sk<n>", "_i2c", "_dg", "_ck", "_diag_once", "_simt" for the
+// variant's options and K slices, in this order.
 std::string conv2d_pw_coopmat_option_suffix(
     const Conv2dPwCoopmatVariant& variant);
 
@@ -200,11 +231,45 @@ std::optional<std::string> conv2d_pw_coopmat_limits_unsupported(
     const Conv2dPwCoopmatVariant& variant,
     const Conv2dPwCoopmatLimits& limits);
 
+// Whether ETVK_CONV2D_COOPMAT=1 (read once).
+bool conv2d_coopmat_switch_on();
+
+// A convolution configuration as kConv2dCoopmatTable keys it (input channels
+// and height and width, output channels, kernel, stride, padding, dilation).
+struct Conv2dCoopmatKey final {
+  int64_t c_in;
+  int64_t c_out;
+  int64_t k_h;
+  int64_t k_w;
+  int64_t stride_h;
+  int64_t stride_w;
+  int64_t padding_h;
+  int64_t padding_w;
+  int64_t dilation_h;
+  int64_t dilation_w;
+  int64_t in_h;
+  int64_t in_w;
+};
+
+// The variant name of this device's kConv2dCoopmatTable row for the precision
+// ("fp16", "fp32", "int8") and configuration, or nullptr.
+const char* conv2d_coopmat_table_lookup(
+    ComputeGraph& graph,
+    const char* precision,
+    const Conv2dCoopmatKey& key);
+
 const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants();
 
 // The variant with this shader name, or nullptr.
 const Conv2dPwCoopmatVariant* find_conv2d_pw_coopmat_variant(
     const std::string& name);
+
+// Whether a conv2d_pw_coopmat shader is a diagnostic: a diagnostic or control
+// variant (Conv2dPwCoopmatVariant::diagnostic), or one of the raw-shader direct
+// weight-load probes (_dlprobe, DIRECT_B) and their staged controls (_dlctl),
+// which have no variant descriptor. Benchmarks run one only when the case sets
+// allow_diagnostic.
+bool conv2d_pw_coopmat_shader_is_diagnostic(const std::string& shader_name);
 
 // Work group counts {channel tiles, pixel tiles in y, in z} of a dispatch of
 // the variant for N output channels and M output pixels.
@@ -268,34 +333,42 @@ utils::StorageType conv2d_pw_weight_storage(
 // (conv2d_pw_coopmat_eligible is this with the packed weight's storage).
 // `has_bias_or_epilogue`: the convolution has a bias, an activation, a
 // residual or a scale, which an _epi0 variant cannot apply.
+// `allow_diagnostic`: a benchmark case may request a diagnostic variant.
 std::optional<std::string> conv2d_pw_coopmat_ineligible(
     ComputeGraph& graph,
     const Conv2dPwCoopmatVariant& variant,
     const ValueRef in,
     const ValueRef weight_data,
+    const ValueRef bias,
     const utils::StorageType weight_storage,
     const ValueRef stride,
     const ValueRef padding,
     const ValueRef out,
     const bool transposed,
-    const bool has_bias_or_epilogue);
+    const bool has_bias_or_epilogue,
+    const bool allow_diagnostic = false);
 
 // Whether a pointwise convolution may run on the variant at its current
-// sizes: the device supports the variant, the convolution is FP16,
-// non-transposed, ungrouped, stride 1, padding 0, batch 1, with more than one
-// output pixel, texture input and output, and packed weights in a buffer (which
-// needs float16_buffers_enabled()), and its work group counts fit the device.
+// sizes: the device supports the variant, the variant is not a diagnostic
+// (unless allowed), the convolution is FP16, non-transposed, ungrouped,
+// stride 1, padding 0, batch 1, with more than one output pixel, constant FP16
+// weights, no bias or a constant FP16 bias of one value per output channel,
+// channels-packed texture3d input and output with the standard axis map, and
+// packed weights in a buffer (which needs float16_buffers_enabled()), and its
+// work group counts fit the device.
 bool conv2d_pw_coopmat_eligible(
     ComputeGraph& graph,
     const Conv2dPwCoopmatVariant& variant,
     const ValueRef in,
     const ValueRef weight_data,
+    const ValueRef bias,
     const ValueRef packed_weight,
     const ValueRef stride,
     const ValueRef padding,
     const ValueRef out,
     const bool transposed,
-    const bool has_bias_or_epilogue);
+    const bool has_bias_or_epilogue,
+    const bool allow_diagnostic = false);
 
 // Kernel requested from conv2d_pw_impl. kAuto is the production pick and the
 // only kind automatic routing uses. kTiledWide always picks the 2x2-pixel x
@@ -311,6 +384,8 @@ struct Conv2dPwRequest final {
   };
   Kind kind = Kind::kAuto;
   const Conv2dPwCoopmatVariant* coopmat_variant = nullptr;
+  // Set only by benchmark cases that request a diagnostic variant.
+  bool allow_diagnostic = false;
 };
 
 void conv2d_pw_impl(

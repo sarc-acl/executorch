@@ -4,8 +4,10 @@
 // This source code is licensed under the BSD-style license found in the
 // LICENSE file in the root directory of this source tree.
 
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv1d/Conv1dSimt.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2d.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2dDirect.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2dSimt.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/im2col/Conv2dGemm.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/winograd/Conv2dWinograd.h>
 #include <executorch/backends/vulkan/test/ops/benchmark_v2/framework/RouteRegistry.h>
@@ -243,6 +245,15 @@ Json build_conv2d_im2col_coopmat(
         graph.dtype_of(args[0]) == vkapi::kHalf,
         "fast_gather requires an FP16 convolution");
   }
+  const Conv2dIm2colCoopmatPlan plan = conv2d_im2col_coopmat_plan(
+      graph,
+      *variant,
+      args[0],
+      args[1],
+      args[3],
+      args[4],
+      args[5],
+      args.back());
   conv2d_gemm_impl(
       graph,
       args[0],
@@ -256,11 +267,141 @@ Json build_conv2d_im2col_coopmat(
       utils::kTexture3D,
       variant,
       fast_gather);
-  Json selected_route = Json{{"variant", name}};
+  Json report = {
+      {"variant", name},
+      {"taps", {plan.kh, plan.kw}},
+      {"chunks", plan.chunks},
+      {"multiply", plan.multiply->name}};
   if (fast_gather) {
-    selected_route["fast_gather"] = true;
+    // A chunked run gathers with the default layout: the fast gather has
+    // no chunked form.
+    report["fast_gather"] = plan.full(shape.kernel[0], shape.kernel[1]);
   }
-  return selected("im2col_coopmat", selected_route);
+  return selected("im2col_coopmat", report);
+}
+
+Json build_conv2d_direct_coopmat(
+    ComputeGraph& graph,
+    const std::vector<ValueRef>& args,
+    const Json& options) {
+  check_options(options, {"variant", "allow_diagnostic"});
+  if (!options.contains("variant") || !options.at("variant").is_string()) {
+    throw std::invalid_argument("direct_coopmat requires a variant name");
+  }
+  const bool allow_diagnostic = allow_diagnostic_option(options);
+  const std::string name = options.at("variant");
+  const Conv2dPwCoopmatVariant* const variant =
+      find_conv2d_pw_coopmat_variant(name);
+  supported(variant != nullptr, "Unknown conv2d_pw_coopmat variant: " + name);
+  const ConvShape shape = conv_shape(graph, args);
+  supported(shape.groups == 1, "direct_coopmat requires groups 1");
+  if (const auto reason = conv2d_direct_coopmat_ineligible(
+          graph,
+          *variant,
+          args[0],
+          args[1],
+          args[2],
+          args[3],
+          args[4],
+          args[5],
+          args.back(),
+          /*transposed=*/false,
+          allow_diagnostic)) {
+    throw UnsupportedRoute(name + " cannot run this case: " + *reason);
+  }
+  const Conv2dDirectCoopmatPlan plan = conv2d_direct_coopmat_plan(
+      graph,
+      *variant,
+      args[0],
+      args[1],
+      args[3],
+      args[4],
+      args[5],
+      args.back());
+  conv2d_direct_coopmat_impl(
+      graph,
+      *variant,
+      args[0],
+      args[1],
+      args[2],
+      args[3],
+      args[4],
+      args[5],
+      args.back(),
+      conv2d_epilogue_from_args(graph, args),
+      allow_diagnostic);
+  Json report = {
+      {"variant", name},
+      {"taps", {plan.kh, plan.kw}},
+      {"packed_k4", plan.packed_k4}};
+  if (variant->diagnostic()) {
+    report["diagnostic"] = true;
+  }
+  return selected("direct_coopmat", report);
+}
+
+// Change conv2d-all-used-kernels: an FP32 conv2d_simt variant by name.
+Json build_conv2d_simt(
+    ComputeGraph& graph,
+    const std::vector<ValueRef>& args,
+    const Json& options) {
+  check_options(options, {"variant"});
+  if (!options.contains("variant") || !options.at("variant").is_string()) {
+    throw std::invalid_argument("simt requires a variant name");
+  }
+  const std::string name = options.at("variant");
+  if (const Conv1dSimtVariant* const v1 = find_conv1d_simt_variant(name)) {
+    supported(
+        (args.size() == 10u || args.size() == 12u) &&
+            graph.dim_of(args[0]) == 3,
+        "conv1d_simt variants require a 3D convolution");
+    const bool clamp = args.size() == 12u;
+    const std::vector<ValueRef> conv1d_args = {
+        args[0],
+        args[1],
+        args[2],
+        args[3],
+        args[4],
+        args[5],
+        args[8],
+        clamp ? args[9] : kDummyValueRef,
+        clamp ? args[10] : kDummyValueRef,
+        args.back()};
+    if (const auto reason = conv1d_simt_ineligible(graph, *v1, conv1d_args)) {
+      throw UnsupportedRoute(name + " cannot run this case: " + *reason);
+    }
+    conv1d_simt_impl(graph, *v1, conv1d_args);
+    return selected("simt", {{"variant", name}});
+  }
+  const Conv2dSimtVariant* const variant = find_conv2d_simt_variant(name);
+  supported(variant != nullptr, "Unknown conv2d_simt variant: " + name);
+  const ConvShape shape = conv_shape(graph, args);
+  if (const auto reason = conv2d_simt_ineligible(
+          graph,
+          *variant,
+          args[0],
+          args[1],
+          args[2],
+          args[3],
+          args[4],
+          args[5],
+          shape.groups,
+          /*transposed=*/false,
+          args.back())) {
+    throw UnsupportedRoute(name + " cannot run this case: " + *reason);
+  }
+  conv2d_simt_impl(
+      graph,
+      *variant,
+      args[0],
+      args[1],
+      args[2],
+      args[3],
+      args[4],
+      args[5],
+      args.back(),
+      conv2d_epilogue_from_args(graph, args));
+  return selected("simt", {{"variant", name}});
 }
 
 Json build_conv2d_winograd(
@@ -367,7 +508,10 @@ REGISTER_OPERATOR_ROUTES {
   REGISTER_OPERATOR_ROUTE(
       aten.convolution.default, im2col_coopmat, build_conv2d_im2col_coopmat);
   REGISTER_OPERATOR_ROUTE(
+      aten.convolution.default, direct_coopmat, build_conv2d_direct_coopmat);
+  REGISTER_OPERATOR_ROUTE(
       aten.convolution.default, winograd, build_conv2d_winograd);
+  REGISTER_OPERATOR_ROUTE(aten.convolution.default, simt, build_conv2d_simt);
   REGISTER_ROUTE_INSPECTOR(aten.convolution.default, inspect_conv2d_route);
   REGISTER_OPERATOR_ROUTE(
       et_vk.conv_with_clamp.default, direct, build_conv2d_direct);
@@ -378,7 +522,13 @@ REGISTER_OPERATOR_ROUTES {
       im2col_coopmat,
       build_conv2d_im2col_coopmat);
   REGISTER_OPERATOR_ROUTE(
+      et_vk.conv_with_clamp.default,
+      direct_coopmat,
+      build_conv2d_direct_coopmat);
+  REGISTER_OPERATOR_ROUTE(
       et_vk.conv_with_clamp.default, winograd, build_conv2d_winograd);
+  REGISTER_OPERATOR_ROUTE(
+      et_vk.conv_with_clamp.default, simt, build_conv2d_simt);
   REGISTER_ROUTE_INSPECTOR(et_vk.conv_with_clamp.default, inspect_conv2d_route);
   REGISTER_OPERATOR_ROUTE(
       et_vk.conv2d.with_epilogue, direct, build_conv2d_direct);
@@ -387,7 +537,10 @@ REGISTER_OPERATOR_ROUTES {
   REGISTER_OPERATOR_ROUTE(
       et_vk.conv2d.with_epilogue, im2col_coopmat, build_conv2d_im2col_coopmat);
   REGISTER_OPERATOR_ROUTE(
+      et_vk.conv2d.with_epilogue, direct_coopmat, build_conv2d_direct_coopmat);
+  REGISTER_OPERATOR_ROUTE(
       et_vk.conv2d.with_epilogue, winograd, build_conv2d_winograd);
+  REGISTER_OPERATOR_ROUTE(et_vk.conv2d.with_epilogue, simt, build_conv2d_simt);
   REGISTER_ROUTE_INSPECTOR(et_vk.conv2d.with_epilogue, inspect_conv2d_route);
 }
 

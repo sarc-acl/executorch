@@ -10,11 +10,16 @@
 
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/Common.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/Convolution.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2dCoopmatTable.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2dDirect.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2dSimt.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/im2col/Conv2dGemm.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/winograd/Conv2dWinograd.h>
 
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/utils/KernelUtils.h>
+
+#include <cstdlib>
+#include <cstring>
 
 namespace vkcompute {
 
@@ -228,7 +233,142 @@ UnaryOpType activation_from_string(const std::string& name) {
   VK_THROW("Unsupported conv2d activation: ", name);
 }
 
+const Conv2dPwCoopmatVariant* conv2d_coopmat_table_variant(
+    ComputeGraph& graph,
+    const ValueRef in,
+    const ValueRef weight_data,
+    const ValueRef stride,
+    const ValueRef padding,
+    const ValueRef dilation,
+    const int64_t groups,
+    const bool transposed) {
+  if (transposed || groups != 1) {
+    return nullptr;
+  }
+  const std::vector<int64_t> in_sizes = graph.sizes_of(in);
+  const std::vector<int64_t> w_sizes = graph.sizes_of(weight_data);
+  const auto s = graph.get_int_list(stride);
+  const auto p = graph.get_int_list(padding);
+  const auto d = graph.get_int_list(dilation);
+  if (in_sizes.size() != 4 || in_sizes.at(0) != 1 || w_sizes.size() != 4 ||
+      s->size() != 2 || p->size() != 2 || d->size() != 2) {
+    return nullptr;
+  }
+  const char* const name = conv2d_coopmat_table_lookup(
+      graph,
+      "fp16",
+      {in_sizes.at(1),
+       w_sizes.at(0),
+       w_sizes.at(2),
+       w_sizes.at(3),
+       s->at(0),
+       s->at(1),
+       p->at(0),
+       p->at(1),
+       d->at(0),
+       d->at(1),
+       in_sizes.at(2),
+       in_sizes.at(3)});
+  return name != nullptr ? find_conv2d_pw_coopmat_variant(name) : nullptr;
+}
+
+// The fp32 table row's conv2d_simt variant of this device and configuration,
+// if any and eligible (change conv2d-all-used-kernels).
+const Conv2dSimtVariant* conv2d_simt_table_variant(
+    ComputeGraph& graph,
+    const ValueRef in,
+    const ValueRef weight_data,
+    const ValueRef bias,
+    const ValueRef stride,
+    const ValueRef padding,
+    const ValueRef dilation,
+    const int64_t groups,
+    const bool transposed,
+    const ValueRef out) {
+  if (transposed || groups != 1) {
+    return nullptr;
+  }
+  const std::vector<int64_t> in_sizes = graph.sizes_of(in);
+  const std::vector<int64_t> w_sizes = graph.sizes_of(weight_data);
+  const auto s = graph.get_int_list(stride);
+  const auto p = graph.get_int_list(padding);
+  const auto d = graph.get_int_list(dilation);
+  if (in_sizes.size() != 4 || in_sizes.at(0) != 1 || w_sizes.size() != 4 ||
+      s->size() != 2 || p->size() != 2 || d->size() != 2) {
+    return nullptr;
+  }
+  const char* const name = conv2d_coopmat_table_lookup(
+      graph,
+      "fp32",
+      {in_sizes.at(1),
+       w_sizes.at(0),
+       w_sizes.at(2),
+       w_sizes.at(3),
+       s->at(0),
+       s->at(1),
+       p->at(0),
+       p->at(1),
+       d->at(0),
+       d->at(1),
+       in_sizes.at(2),
+       in_sizes.at(3)});
+  const Conv2dSimtVariant* const v =
+      name != nullptr ? find_conv2d_simt_variant(name) : nullptr;
+  if (v == nullptr ||
+      conv2d_simt_ineligible(
+          graph,
+          *v,
+          in,
+          weight_data,
+          bias,
+          stride,
+          padding,
+          dilation,
+          groups,
+          transposed,
+          out)) {
+    return nullptr;
+  }
+  return v;
+}
+
 } // namespace
+
+// Study control of change conv2d-coopmat-model-switch, not a production
+// policy. With ETVK_CONV2D_COOPMAT=1 (read once, at the first convolution
+// built) a convolution whose device, precision and exact configuration have a
+// row in kConv2dCoopmatTable runs on that row's cooperative-matrix variant
+// when the route's eligibility check accepts it; every other convolution, and
+// every convolution when the variable is unset or any other value, keeps
+// today's routing.
+bool conv2d_coopmat_switch_on() {
+  static const bool on = [] {
+    const char* value = std::getenv("ETVK_CONV2D_COOPMAT");
+    return value != nullptr && std::strcmp(value, "1") == 0;
+  }();
+  return on;
+}
+
+const char* conv2d_coopmat_table_lookup(
+    ComputeGraph& graph,
+    const char* precision,
+    const Conv2dCoopmatKey& key) {
+  VkPhysicalDeviceProperties props;
+  vkGetPhysicalDeviceProperties(
+      graph.context()->adapter_ptr()->physical_handle(), &props);
+  for (const Conv2dCoopmatTableRow& row : kConv2dCoopmatTable) {
+    if (row.vendor_id == props.vendorID && row.device_id == props.deviceID &&
+        std::strcmp(row.precision, precision) == 0 && row.c_in == key.c_in &&
+        row.c_out == key.c_out && row.k_h == key.k_h && row.k_w == key.k_w &&
+        row.stride_h == key.stride_h && row.stride_w == key.stride_w &&
+        row.padding_h == key.padding_h && row.padding_w == key.padding_w &&
+        row.dilation_h == key.dilation_h && row.dilation_w == key.dilation_w &&
+        row.in_h == key.in_h && row.in_w == key.in_w) {
+      return row.variant;
+    }
+  }
+  return nullptr;
+}
 
 void check_conv2d_epilogue(
     ComputeGraph& graph,
@@ -323,6 +463,124 @@ void conv2d_with_epilogue_impl(
   const Conv2dMethod method =
       get_conv2d_method(graph, weight_data, groups_val, transposed_val);
 
+  if (conv2d_coopmat_switch_on() && graph.dtype_of(in) == vkapi::kFloat) {
+    if (const Conv2dSimtVariant* const variant = conv2d_simt_table_variant(
+            graph,
+            in,
+            weight_data,
+            bias,
+            stride,
+            padding,
+            dilation,
+            groups_val,
+            transposed_val,
+            out)) {
+      return conv2d_simt_impl(
+          graph,
+          *variant,
+          in,
+          weight_data,
+          bias,
+          stride,
+          padding,
+          dilation,
+          out,
+          epilogue);
+    }
+  }
+
+  if (conv2d_coopmat_switch_on()) {
+    if (const Conv2dPwCoopmatVariant* const variant =
+            conv2d_coopmat_table_variant(
+                graph,
+                in,
+                weight_data,
+                stride,
+                padding,
+                dilation,
+                groups_val,
+                transposed_val)) {
+      if (variant->has(Conv2dPwCoopmatVariant::kDirect)) {
+        if (!conv2d_direct_coopmat_ineligible(
+                graph,
+                *variant,
+                in,
+                weight_data,
+                bias,
+                stride,
+                padding,
+                dilation,
+                out,
+                transposed_val)) {
+          return conv2d_direct_coopmat_impl(
+              graph,
+              *variant,
+              in,
+              weight_data,
+              bias,
+              stride,
+              padding,
+              dilation,
+              out,
+              epilogue);
+        }
+      } else if (method == Conv2dMethod::Pointwise) {
+        const bool has_bias_or_epilogue = !graph.val_is_none(bias) ||
+            epilogue.has_activation() || epilogue.has_residual() ||
+            epilogue.has_scale();
+        if (!conv2d_pw_coopmat_ineligible(
+                graph,
+                *variant,
+                in,
+                weight_data,
+                bias,
+                conv2d_pw_weight_storage(graph, weight_data, out),
+                stride,
+                padding,
+                out,
+                transposed_val,
+                has_bias_or_epilogue)) {
+          return conv2d_pw_impl(
+              graph,
+              in,
+              weight_data,
+              bias,
+              stride,
+              padding,
+              out,
+              transposed_val,
+              epilogue,
+              {Conv2dPwRequest::Kind::kCoopmat, variant});
+        }
+      } else if (
+          method == Conv2dMethod::SlidingWindow &&
+          !conv2d_im2col_coopmat_ineligible(
+              graph,
+              *variant,
+              in,
+              weight_data,
+              bias,
+              stride,
+              padding,
+              dilation,
+              out,
+              transposed_val)) {
+        return conv2d_gemm_impl(
+            graph,
+            in,
+            weight_data,
+            bias,
+            stride,
+            padding,
+            dilation,
+            out,
+            epilogue,
+            utils::kTexture3D,
+            variant);
+      }
+    }
+  }
+
   // Use tiled path for all pointwise conv2d
   if (method == Conv2dMethod::Pointwise) {
     return conv2d_pw_impl(
@@ -338,8 +596,46 @@ void conv2d_with_epilogue_impl(
   }
 
   if (method == Conv2dMethod::Depthwise) {
+    // A table row "conv2d_dw_b1x1" selects the depthwise shader's 1x1 output
+    // batch (change conv2d-all-used-kernels, part D).
+    std::optional<bool> b1x1;
+    if (conv2d_coopmat_switch_on() && !transposed_val &&
+        graph.dim_of(in) == 4 && graph.size_at<int64_t>(-4, in) == 1) {
+      const std::vector<int64_t> in_sizes = graph.sizes_of(in);
+      const std::vector<int64_t> w_sizes = graph.sizes_of(weight_data);
+      const auto s = graph.get_int_list(stride);
+      const auto p = graph.get_int_list(padding);
+      const auto d = graph.get_int_list(dilation);
+      const char* const name = conv2d_coopmat_table_lookup(
+          graph,
+          graph.dtype_of(in) == vkapi::kHalf ? "fp16" : "fp32",
+          {in_sizes.at(1),
+           w_sizes.at(0),
+           w_sizes.at(2),
+           w_sizes.at(3),
+           s->at(0),
+           s->at(1),
+           p->at(0),
+           p->at(1),
+           d->at(0),
+           d->at(1),
+           in_sizes.at(2),
+           in_sizes.at(3)});
+      if (name != nullptr && std::strcmp(name, "conv2d_dw_b1x1") == 0) {
+        b1x1 = true;
+      }
+    }
     return conv2d_dw_impl(
-        graph, in, weight_data, bias, stride, padding, dilation, out, epilogue);
+        graph,
+        in,
+        weight_data,
+        bias,
+        stride,
+        padding,
+        dilation,
+        out,
+        epilogue,
+        b1x1);
   }
 
   const Kernel2dParams kernel_params = create_kernel2d_params(

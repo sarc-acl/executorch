@@ -736,7 +736,7 @@ def m51_gate(reduced):
     timed shape, with bias and with a fused residual add."""
 
     def build(variants):
-        m51 = [v for v in variants if v.split("_")[3] in ("amd", "nvidia")]
+        m51 = [v for v in variants if m51_eligible(v)]
         cases = []
         for M, N, K in M51_TIMED_SHAPES:
             pixels = min(M, M51_REDUCED_PIXELS) if reduced else M
@@ -772,6 +772,96 @@ def m51_gate(reduced):
 # carries a bias) and without the variant that failed the gate, which is never
 # timed.
 M51_TIMING_EXCLUDED = ("conv2d_pw_coopmat_amd_t64x64_f32_half",)
+# Options rejected on the M51 (m51/RESULTS.md 11.2: _bcm2) stay out of every M51
+# collection. Variants that only the desktop branch has gated stay in the gate
+# collections, so a regenerated gate covers them on the M51.
+M51_REJECTED_OPTIONS = {"bcm2"}
+# The variants timed on the M51: the stage 1-2 timed set (gated 10/10,
+# m51/RESULTS.md 2.4) plus the stage-3 t32x32 tile (11.3). A variant joins only
+# after its M51 gate.
+M51_GATED_VARIANTS = (
+    "conv2d_pw_coopmat_amd_t128x128_f16_alc_half",
+    "conv2d_pw_coopmat_amd_t128x128_f16_alc_sk2_half",
+    "conv2d_pw_coopmat_amd_t128x128_f16_alc_sk4_half",
+    "conv2d_pw_coopmat_amd_t128x128_f16_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_alc_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk2_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_al_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_al_w16_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_alc_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_alc_sk4_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_bcm_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_sk4_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_al_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_al_w16_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_alc_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk2_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_bcm_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_sk4_half",
+    "conv2d_pw_coopmat_amd_t16x64_f16_al_half",
+    "conv2d_pw_coopmat_amd_t16x64_f16_half",
+    "conv2d_pw_coopmat_amd_t16x64_f32_al_half",
+    "conv2d_pw_coopmat_amd_t16x64_f32_half",
+    "conv2d_pw_coopmat_amd_t32x32_f16_half",
+    "conv2d_pw_coopmat_amd_t32x32_f32_al_half",
+    "conv2d_pw_coopmat_amd_t32x32_f32_half",
+    "conv2d_pw_coopmat_amd_t32x64_f16_half",
+    "conv2d_pw_coopmat_amd_t32x64_f32_half",
+    "conv2d_pw_coopmat_amd_t64x32_f16_half",
+    "conv2d_pw_coopmat_amd_t64x32_f32_half",
+    "conv2d_pw_coopmat_amd_t64x64_f16_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_alc_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_alc_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_alc_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t16x16_f16_half",
+    "conv2d_pw_coopmat_nvidia_t16x16_f32_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_half",
+    "conv2d_pw_coopmat_nvidia_t16x64_f16_al_half",
+    "conv2d_pw_coopmat_nvidia_t16x64_f16_half",
+    "conv2d_pw_coopmat_nvidia_t16x64_f32_al_half",
+    "conv2d_pw_coopmat_nvidia_t16x64_f32_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f16_al_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f16_al_w16_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f16_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f32_al_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f32_al_w16_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f32_half",
+    "conv2d_pw_coopmat_nvidia_t32x64_f16_half",
+    "conv2d_pw_coopmat_nvidia_t32x64_f32_half",
+    "conv2d_pw_coopmat_nvidia_t64x32_f16_half",
+    "conv2d_pw_coopmat_nvidia_t64x32_f32_half",
+    "conv2d_pw_coopmat_nvidia_t64x64_f16_half",
+    "conv2d_pw_coopmat_nvidia_t64x64_f32_half",
+)
+
+
+def m51_eligible(v):
+    return v.split("_")[3] in ("amd", "nvidia") and not (
+        set(v.split("_")) & M51_REJECTED_OPTIONS
+    )
+
 
 # Task 7.3: the ten heaviest FP16 stride-1 1x1 shapes of the 7.2 workload
 # survey that the timed set above does not cover, ranked by the survey's
@@ -875,9 +965,7 @@ def m51_gated(variants):
     return [
         v
         for v in variants
-        if v.split("_")[3] in ("amd", "nvidia")
-        and "_epi0" not in v
-        and v not in M51_TIMING_EXCLUDED
+        if v in M51_GATED_VARIANTS and "_epi0" not in v and v not in M51_TIMING_EXCLUDED
     ]
 
 
@@ -955,7 +1043,10 @@ def diag_cases(label, M, N, K, plane, timing, **kwargs):
         **timing,
         "validation_method": TOLERANCE,
         "reference": "conv2d_pw_diag_once",
-        "route": {"name": "pw_coopmat", "options": {"variant": "v_VARIANT"}},
+        "route": {
+            "name": "pw_coopmat",
+            "options": {"variant": "v_VARIANT", "allow_diagnostic": True},
+        },
         "sweep_variables": {"v_VARIANT": DIAG},
         "args_sweep": [conv_args(M, N, K, plane, **kwargs)],
     }
@@ -1207,6 +1298,8 @@ def raw_pw_case(shader, weight, weight_data, threads, tile_m, tile_n, M, N, K, p
     return {
         "name": f"pw_coopmat dlprobe ({M},{N},{K}) {shader}",
         "shader": shader,
+        # The probe and its control are diagnostic shaders (design D2).
+        "allow_diagnostic": True,
         "reference": "conv2d_pw_logical",
         "validation_method": {k: v for k, v in TOLERANCE.items() if k != "outputs"},
         "gwg_size": [-(-N // tile_n) * threads, -(-M // tile_m), 1],

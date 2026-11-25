@@ -15,6 +15,7 @@
 #include <executorch/backends/vulkan/runtime/graph/ops/utils/ShaderNameUtils.h>
 
 #include <map>
+#include <set>
 
 namespace vkcompute {
 
@@ -133,6 +134,12 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
   constexpr uint32_t kColumnMajorB = V::kColumnMajorB;
   constexpr uint32_t kColumnMajorBFast = V::kColumnMajorBFast;
   constexpr uint32_t kIm2col = V::kIm2col;
+  constexpr uint32_t kChunked = V::kChunked;
+  constexpr uint32_t kDirect = V::kDirect;
+  constexpr uint32_t kSimt = V::kSimt;
+  constexpr uint32_t kAsyncFetch = V::kAsyncFetch;
+  constexpr uint32_t kPadSink = V::kPadSink;
+  constexpr uint32_t kSubgroupDrain = V::kSubgroupDrain;
   // clang-format off
   static const std::vector<Conv2dPwCoopmatVariant> variants = {
       // Intel Xe2
@@ -319,6 +326,168 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
       {"conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk2_i2c_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kAlignedClampN | kIm2col, 2u},
       {"conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kAlignedClampN, 4u},
       {"conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_i2c_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kAlignedClampN | kIm2col, 4u},
+      // Chunked forms (_ck) of the timed _i2c variants (conv2d-dilated-coopmat): the _i2c form plus kChunked.
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_i2c_ck_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk2_i2c_ck_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kIm2col | kChunked, 2u},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_i2c_ck_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kIm2col | kChunked, 4u},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_i2c_ck_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk2_i2c_ck_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kIm2col | kChunked, 2u},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_ck_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kIm2col | kChunked, 4u},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_ck_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_ck_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kIm2col | kChunked, 2u},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_sk4_i2c_ck_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kIm2col | kChunked, 4u},
+      {"conv2d_pw_coopmat_amd_t16x32_f32_alc_i2c_ck_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, true, false, kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_amd_t16x32_f32_alc_sk2_i2c_ck_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, true, false, kAlignedClampN | kIm2col | kChunked, 2u},
+      {"conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_i2c_ck_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, true, false, kAlignedClampN | kIm2col | kChunked, 4u},
+      {"conv2d_pw_coopmat_amd_t128x128_f16_alc_i2c_ck_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, false, false, kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_amd_t128x128_f16_alc_sk2_i2c_ck_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, false, false, kAlignedClampN | kIm2col | kChunked, 2u},
+      {"conv2d_pw_coopmat_amd_t128x128_f16_alc_sk4_i2c_ck_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, false, false, kAlignedClampN | kIm2col | kChunked, 4u},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_i2c_ck_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_sk2_i2c_ck_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kIm2col | kChunked, 2u},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_ck_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kIm2col | kChunked, 4u},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_i2c_ck_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk2_i2c_ck_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kIm2col | kChunked, 2u},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk4_i2c_ck_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kIm2col | kChunked, 4u},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_ck_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, true, false, kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk2_i2c_ck_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, true, false, kAlignedClampN | kIm2col | kChunked, 2u},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_ck_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, true, false, kAlignedClampN | kIm2col | kChunked, 4u},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f16_alc_i2c_ck_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, false, false, kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f16_alc_sk2_i2c_ck_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, false, false, kAlignedClampN | kIm2col | kChunked, 2u},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f16_alc_sk4_i2c_ck_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, false, false, kAlignedClampN | kIm2col | kChunked, 4u},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f32_alc_i2c_ck_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk2_i2c_ck_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kAlignedClampN | kIm2col | kChunked, 2u},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_i2c_ck_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kAlignedClampN | kIm2col | kChunked, 4u},
+      // Chunked forms of the remaining requestable _i2c variants (conv2d-dilated-coopmat review).
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_i2c_ck_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kIm2col | kChunked},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_i2c_ck_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_i2c_ck_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kIm2col | kChunked},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_i2c_ck_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kIm2col | kChunked},
+      {"conv2d_pw_coopmat_amd_t16x32_f32_i2c_ck_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, true, false, kIm2col | kChunked},
+      {"conv2d_pw_coopmat_amd_t128x128_f16_i2c_ck_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, false, false, kIm2col | kChunked},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_i2c_ck_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kIm2col | kChunked},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_i2c_ck_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kIm2col | kChunked},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f32_i2c_ck_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, true, false, kIm2col | kChunked},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f16_i2c_ck_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, false, false, kIm2col | kChunked},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f32_i2c_ck_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kIm2col | kChunked},
+      // Direct-gather forms (_dg) of the short-list variants (conv2d-coopmat-direct-gather): the parent plus kDirect.
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_dg_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk2_dg_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kDirect, 2u},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kDirect, 4u},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk2_dg_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kDirect, 2u},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kDirect, 4u},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_dg_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_dg_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kDirect, 2u},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_dg_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_sk2_dg_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kDirect, 2u},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_dg_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk2_dg_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kDirect, 2u},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f32_alc_dg_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk2_dg_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kAlignedClampN | kDirect, 2u},
+      // N-tile-32 forms (change conv2d-all-used-kernels, part C).
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_sk2_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN, 2u},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_sk4_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN, 4u},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_sk2_dg_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kDirect, 2u},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_sk4_dg_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kDirect, 4u},
+      {"conv2d_pw_coopmat_amd_t64x32_f16_alc_half", 16, 16, 16, 64, 32, 32, 1, 1, 32, false, false, kAlignedClampN},
+      {"conv2d_pw_coopmat_amd_t64x32_f16_alc_sk2_half", 16, 16, 16, 64, 32, 32, 1, 1, 32, false, false, kAlignedClampN, 2u},
+      {"conv2d_pw_coopmat_amd_t64x32_f16_alc_sk4_half", 16, 16, 16, 64, 32, 32, 1, 1, 32, false, false, kAlignedClampN, 4u},
+      {"conv2d_pw_coopmat_amd_t64x32_f16_alc_dg_half", 16, 16, 16, 64, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_amd_t64x32_f16_alc_sk2_dg_half", 16, 16, 16, 64, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kDirect, 2u},
+      {"conv2d_pw_coopmat_amd_t64x32_f16_alc_sk4_dg_half", 16, 16, 16, 64, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kDirect, 4u},
+      {"conv2d_pw_coopmat_nvidia_t64x32_f16_alc_half", 16, 16, 16, 64, 32, 16, 1, 1, 32, false, false, kAlignedClampN},
+      {"conv2d_pw_coopmat_nvidia_t64x32_f16_alc_sk2_half", 16, 16, 16, 64, 32, 16, 1, 1, 32, false, false, kAlignedClampN, 2u},
+      {"conv2d_pw_coopmat_nvidia_t64x32_f16_alc_sk4_half", 16, 16, 16, 64, 32, 16, 1, 1, 32, false, false, kAlignedClampN, 4u},
+      {"conv2d_pw_coopmat_nvidia_t64x32_f16_alc_dg_half", 16, 16, 16, 64, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_nvidia_t64x32_f16_alc_sk2_dg_half", 16, 16, 16, 64, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kDirect, 2u},
+      {"conv2d_pw_coopmat_nvidia_t64x32_f16_alc_sk4_dg_half", 16, 16, 16, 64, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kDirect, 4u},
+      // N-tile-64 forms (change conv2d-all-used-kernels, part C).
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_sk2_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN, 2u},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_sk2_dg_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kDirect, 2u},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_sk4_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN, 4u},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_sk4_dg_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kDirect, 4u},
+      {"conv2d_pw_coopmat_nvidia_t64x64_f16_alc_half", 16, 16, 16, 64, 64, 16, 2, 1, 32, false, false, kAlignedClampN},
+      {"conv2d_pw_coopmat_nvidia_t64x64_f16_alc_dg_half", 16, 16, 16, 64, 64, 16, 2, 1, 32, false, false, kAlignedClampN | kDirect},
+      {"conv2d_pw_coopmat_nvidia_t64x64_f16_alc_sk2_half", 16, 16, 16, 64, 64, 16, 2, 1, 32, false, false, kAlignedClampN, 2u},
+      {"conv2d_pw_coopmat_nvidia_t64x64_f16_alc_sk2_dg_half", 16, 16, 16, 64, 64, 16, 2, 1, 32, false, false, kAlignedClampN | kDirect, 2u},
+      // Matrix-instruction controls (_simt) of the unsplit short-list variants and their _dg forms
+      // (conv2d-coopmat-evidence-hardening design D5): benchmark-only.
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_simt_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kSimt},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_simt_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kSimt},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_dg_simt_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kDirect | kSimt},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_simt_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kDirect | kSimt},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_simt_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kSimt},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_simt_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kSimt},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_dg_simt_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kDirect | kSimt},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_dg_simt_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kDirect | kSimt},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_simt_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kSimt},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f32_alc_simt_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kAlignedClampN | kSimt},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_dg_simt_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kDirect | kSimt},
+      {"conv2d_pw_coopmat_nvidia_t128x128_f32_alc_dg_simt_half", 16, 16, 16, 128, 128, 16, 4, 2, 32, true, false, kAlignedClampN | kDirect | kSimt},
+      // Radeon 780M: no wait for the input prefetch (_af).
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch, 2u},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect, 2u},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_sk2_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch, 2u},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect},
+      {"conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_sk2_dg_half", 16, 16, 16, 16, 32, 16, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect, 2u},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_af_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_af_sk2_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch, 2u},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_af_dg_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_af_sk2_dg_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect, 2u},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_af_sk4_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch, 4u},
+      {"conv2d_pw_coopmat_amd_t128x128_f32_alc_af_sk4_dg_half", 16, 16, 16, 128, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect, 4u},
+      // Radeon 780M: _af tiles of at most 32 KiB of shared memory.
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_dg_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect},
+      // Radeon 780M: t96x128 staging store without a branch per pass (_ps).
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink},
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sk2_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink, 2u},
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sk4_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink, 4u},
+      // Radeon 780M: mid-size _af tiles.
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sk2_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch, 2u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sk2_dg_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect, 2u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sk2_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch, 2u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sk2_dg_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect, 2u},
+      // Radeon 780M: split-K forms of the 32 KiB _af tiles.
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_sk2_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch, 2u},
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_sk4_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch, 4u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk2_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk2_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk4_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch, 4u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk4_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect, 4u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk2_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch, 2u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk2_dg_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect, 2u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk4_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch, 4u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk4_dg_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect, 4u},
+      // Radeon 780M: subgroup drain (_sd).
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sd_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink | kSubgroupDrain},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sd_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk2_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain, 4u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk2_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain, 4u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain, 2u},
   };
   // clang-format on
   return variants;
@@ -334,6 +503,20 @@ const Conv2dPwCoopmatVariant* find_conv2d_pw_coopmat_variant(
   return nullptr;
 }
 
+bool conv2d_pw_coopmat_shader_is_diagnostic(const std::string& shader_name) {
+  if (const Conv2dPwCoopmatVariant* const variant =
+          find_conv2d_pw_coopmat_variant(shader_name)) {
+    return variant->diagnostic();
+  }
+  const auto ends_with = [&shader_name](const std::string& suffix) {
+    return shader_name.size() >= suffix.size() &&
+        shader_name.compare(
+            shader_name.size() - suffix.size(), suffix.size(), suffix) == 0;
+  };
+  return shader_name.rfind("conv2d_pw_coopmat_", 0) == 0 &&
+      (ends_with("_dlprobe_half") || ends_with("_dlctl_half"));
+}
+
 namespace {
 
 // Option suffixes in name order; kSlices stands for "_sk<n>".
@@ -346,10 +529,26 @@ constexpr uint32_t kSuffixOrder[] = {
     Conv2dPwCoopmatVariant::kImageInput,
     Conv2dPwCoopmatVariant::kNoEpilogue,
     Conv2dPwCoopmatVariant::kColumnMajorB,
+    Conv2dPwCoopmatVariant::kAsyncFetch,
+    Conv2dPwCoopmatVariant::kPadSink,
+    Conv2dPwCoopmatVariant::kSubgroupDrain,
     Conv2dPwCoopmatVariant::kColumnMajorBFast,
     kSlices,
     Conv2dPwCoopmatVariant::kIm2col,
+    Conv2dPwCoopmatVariant::kDirect,
+    Conv2dPwCoopmatVariant::kChunked,
     Conv2dPwCoopmatVariant::kDiagOnce,
+    Conv2dPwCoopmatVariant::kSimt,
+};
+
+// The Radeon 780M occupancy tiles start at _af: their tile or subgroup grid has
+// no form without it, so they have no parent.
+const std::set<std::string> kRootsWithOptions = {
+    "conv2d_pw_coopmat_amd_t96x128_f32_alc_af_half",
+    "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_half",
+    "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_half",
+    "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_half",
+    "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_half",
 };
 
 bool has_suffix_item(const Conv2dPwCoopmatVariant& v, const uint32_t item) {
@@ -375,12 +574,24 @@ std::string suffix_item(const Conv2dPwCoopmatVariant& v, const uint32_t item) {
       return "_epi0";
     case Conv2dPwCoopmatVariant::kColumnMajorB:
       return "_bcm";
+    case Conv2dPwCoopmatVariant::kAsyncFetch:
+      return "_af";
+    case Conv2dPwCoopmatVariant::kPadSink:
+      return "_ps";
+    case Conv2dPwCoopmatVariant::kSubgroupDrain:
+      return "_sd";
+    case Conv2dPwCoopmatVariant::kChunked:
+      return "_ck";
     case Conv2dPwCoopmatVariant::kColumnMajorBFast:
       return "_bcm2";
     case Conv2dPwCoopmatVariant::kIm2col:
       return "_i2c";
+    case Conv2dPwCoopmatVariant::kDirect:
+      return "_dg";
     case Conv2dPwCoopmatVariant::kDiagOnce:
       return "_diag_once";
+    case Conv2dPwCoopmatVariant::kSimt:
+      return "_simt";
     default:
       return "_unknown" + std::to_string(item);
   }
@@ -441,6 +652,28 @@ std::vector<std::string> conv2d_pw_coopmat_registry_problems(
          v.has(Conv2dPwCoopmatVariant::kWideWeightLoad))) {
       problems.push_back(name + ": _alc excludes _al and _w16");
     }
+    if (v.has(Conv2dPwCoopmatVariant::kAsyncFetch) &&
+        !v.has(Conv2dPwCoopmatVariant::kAlignedClampN)) {
+      problems.push_back(name + ": _af needs _alc");
+    }
+    if (v.has(Conv2dPwCoopmatVariant::kPadSink) &&
+        (!v.has(Conv2dPwCoopmatVariant::kAsyncFetch) || v.frag_layout ||
+         v.has(Conv2dPwCoopmatVariant::kColumnMajorB))) {
+      problems.push_back(
+          name + ": _ps needs _af and the padded row-major layout");
+    }
+    if (v.has(Conv2dPwCoopmatVariant::kSubgroupDrain) &&
+        (!v.fp32_accumulation || v.frag_layout ||
+         v.has(Conv2dPwCoopmatVariant::kColumnMajorB) ||
+         v.has(Conv2dPwCoopmatVariant::kIm2col) ||
+         v.has(Conv2dPwCoopmatVariant::kChunked) ||
+         v.has(Conv2dPwCoopmatVariant::kDiagOnce) ||
+         v.has(Conv2dPwCoopmatVariant::kSimt))) {
+      problems.push_back(
+          name +
+          ": _sd needs fp32 accumulation and the padded row-major layout, "
+          "without _i2c, _ck, _diag_once and _simt");
+    }
     if (v.has(Conv2dPwCoopmatVariant::kColumnMajorB) && v.frag_layout) {
       problems.push_back(name + ": _bcm needs the padded row-major layout");
     }
@@ -451,7 +684,31 @@ std::vector<std::string> conv2d_pw_coopmat_registry_problems(
     if (v.has(Conv2dPwCoopmatVariant::kColumnMajorBFast) && v.frag_layout) {
       problems.push_back(name + ": _bcm2 needs the padded row-major layout");
     }
-    if (suffix.empty()) {
+    if (v.has(Conv2dPwCoopmatVariant::kDirect) &&
+        (v.has(Conv2dPwCoopmatVariant::kIm2col) ||
+         v.has(Conv2dPwCoopmatVariant::kChunked))) {
+      problems.push_back(name + ": _dg excludes _i2c and _ck");
+    }
+    if (v.has(Conv2dPwCoopmatVariant::kSimt)) {
+      // The body's control maps each invocation to a micro-tile of 8 output
+      // channels and wg_tile_m * wg_tile_n / (8 * wg_size) pixels.
+      const uint32_t per_inv = v.wg_size() * 8u;
+      if (v.k_slices > 1u || v.has(Conv2dPwCoopmatVariant::kIm2col) ||
+          v.has(Conv2dPwCoopmatVariant::kChunked) ||
+          v.has(Conv2dPwCoopmatVariant::kDiagOnce) ||
+          v.has(Conv2dPwCoopmatVariant::kColumnMajorB) ||
+          v.has(Conv2dPwCoopmatVariant::kWideWeightLoad)) {
+        problems.push_back(
+            name +
+            ": _simt excludes _sk, _i2c, _ck, _diag_once, _bcm and _w16");
+      } else if (
+          (v.tile_m * v.tile_n) % per_inv != 0u ||
+          v.tile_m % ((v.tile_m * v.tile_n) / per_inv) != 0u) {
+        problems.push_back(
+            name + ": _simt needs tile_m * tile_n a multiple of 8 * wg_size");
+      }
+    }
+    if (suffix.empty() || kRootsWithOptions.count(name) != 0u) {
       continue;
     }
     // The parent is the variant without the last option.
@@ -531,8 +788,8 @@ uint32_t Conv2dPwCoopmatVariant::shared_bytes() const {
       frag_layout ? tile_m * (tile_k / 8u) : tile_m * ((tile_k + 8u) / 8u);
   const uint32_t b_slice = frag_layout ? tile_k * (tile_n / 8u)
       : (has(kColumnMajorB) || has(kColumnMajorBFast))
-                                       ? tile_n * ((tile_k + 8u) / 8u)
-                                       : tile_k * ((tile_n + 8u) / 8u);
+      ? tile_n * ((tile_k + 8u) / 8u)
+      : tile_k * ((tile_n + 8u) / 8u);
   const uint32_t pool_ab = 2u * a_slice + 2u * b_slice;
   const uint32_t acc_bytes = fp32_accumulation ? 4u : 2u;
   const uint32_t mmas_m = tile_m / sg_grid_y / mma_m;
@@ -689,14 +946,23 @@ std::optional<std::string> conv2d_pw_coopmat_ineligible(
     const Conv2dPwCoopmatVariant& variant,
     const ValueRef in,
     const ValueRef weight_data,
+    const ValueRef bias,
     const utils::StorageType weight_storage,
     const ValueRef stride,
     const ValueRef padding,
     const ValueRef out,
     const bool transposed,
-    const bool has_bias_or_epilogue) {
+    const bool has_bias_or_epilogue,
+    const bool allow_diagnostic) {
+  if (variant.diagnostic() && !allow_diagnostic) {
+    return "the variant is a diagnostic or control (_diag_once, _simt); only "
+           "a benchmark case with allow_diagnostic may request it";
+  }
   if (variant.has(Conv2dPwCoopmatVariant::kIm2col)) {
     return "the variant reads an im2col matrix (route im2col_coopmat)";
+  }
+  if (variant.has(Conv2dPwCoopmatVariant::kDirect)) {
+    return "the variant gathers its input (route direct_coopmat)";
   }
   if (transposed) {
     return "the convolution is transposed";
@@ -705,16 +971,43 @@ std::optional<std::string> conv2d_pw_coopmat_ineligible(
       graph.dtype_of(out) != vkapi::kHalf) {
     return "input and output are not FP16";
   }
+  // The prepack reads constant data, and the shader reads the packed weights
+  // and the bias as FP16.
+  if (!graph.val_is_tref(weight_data)) {
+    return "the weights are not a constant (TensorRef)";
+  }
+  if (graph.dtype_of(weight_data) != vkapi::kHalf) {
+    return "the weights are not FP16";
+  }
+  if (!graph.val_is_none(bias)) {
+    if (!graph.val_is_tref(bias)) {
+      return "the bias is not a constant (TensorRef)";
+    }
+    if (graph.dtype_of(bias) != vkapi::kHalf) {
+      return "the bias is not FP16";
+    }
+    if (graph.sizes_of(bias) !=
+        std::vector<int64_t>{graph.size_at<int64_t>(-3, out)}) {
+      return "the bias does not hold one value per output channel";
+    }
+  }
   if (!graph.float16_buffers_enabled()) {
     return "16-bit storage buffers are not enabled";
   }
   if (weight_storage != utils::kBuffer) {
     return "the packed weights are not stored in a buffer";
   }
-  if (!graph.is_texture_storage(in) || !graph.is_texture_storage(out) ||
+  if (graph.storage_type_of(in) != utils::kTexture3D ||
+      graph.storage_type_of(out) != utils::kTexture3D ||
       graph.packed_dim_of(in) != WHCN::kChannelsDim ||
       graph.packed_dim_of(out) != WHCN::kChannelsDim) {
-    return "input and output are not channels-packed textures";
+    return "input and output are not channels-packed textures (texture3d)";
+  }
+  // The shader reads and writes texel (w, h, c4) directly.
+  if (!graph.has_standard_axis_map(in) || !graph.has_standard_axis_map(out)) {
+    return "input or output texture has a nonstandard axis map (e.g. a "
+           "transposed view); the route needs width, height and channels on "
+           "the x, y and z texture axes";
   }
   const std::vector<int64_t> in_sizes = graph.sizes_of(in);
   const std::vector<int64_t> weight_sizes = graph.sizes_of(weight_data);
@@ -829,12 +1122,14 @@ bool conv2d_pw_coopmat_eligible(
     const Conv2dPwCoopmatVariant& variant,
     const ValueRef in,
     const ValueRef weight_data,
+    const ValueRef bias,
     const ValueRef packed_weight,
     const ValueRef stride,
     const ValueRef padding,
     const ValueRef out,
     const bool transposed,
-    const bool has_bias_or_epilogue) {
+    const bool has_bias_or_epilogue,
+    const bool allow_diagnostic) {
   if (variant.k_slices > 1u) {
     // The scratch rows the packed weight tensor carries must hold the current
     // plane.
@@ -851,12 +1146,14 @@ bool conv2d_pw_coopmat_eligible(
               variant,
               in,
               weight_data,
+              bias,
               graph.storage_type_of(packed_weight),
               stride,
               padding,
               out,
               transposed,
-              has_bias_or_epilogue)
+              has_bias_or_epilogue,
+              allow_diagnostic)
               .has_value();
 }
 
@@ -900,6 +1197,7 @@ vkapi::ShaderInfo pick_conv2d_pw_tiled_shader(
     const std::vector<ArgGroup>& args,
     const std::vector<ValueRef>& resize_args,
     const Conv2dPwRequest& request,
+    const ValueRef bias,
     const bool transposed,
     const bool has_bias_or_epilogue) {
   const ValueRef out = args.at(0).refs.at(0);
@@ -912,12 +1210,14 @@ vkapi::ShaderInfo pick_conv2d_pw_tiled_shader(
           *request.coopmat_variant,
           in,
           resize_args.at(0),
+          bias,
           packed_weight,
           resize_args.at(1),
           resize_args.at(2),
           out,
           transposed,
-          has_bias_or_epilogue)) {
+          has_bias_or_epilogue,
+          request.allow_diagnostic)) {
     return VK_KERNEL_FROM_STR(request.coopmat_variant->name);
   }
 
@@ -1134,6 +1434,7 @@ void add_conv2d_pw_tiled_node(
     ComputeGraph& graph,
     const ValueRef in,
     const ValueRef packed_weight,
+    const ValueRef bias,
     const ValueRef packed_bias,
     const ValueRef stride,
     const ValueRef padding,
@@ -1142,8 +1443,8 @@ void add_conv2d_pw_tiled_node(
     const Conv2dEpilogue& epilogue,
     const Conv2dEpilogueArgs& epilogue_args,
     const Conv2dPwRequest& request,
-    const bool transposed,
-    const bool has_bias) {
+    const bool transposed) {
+  const bool has_bias = !graph.val_is_none(bias);
   int32_t stride_h, stride_w, padding_h, padding_w;
   {
     const auto stride_list = graph.get_int_list(stride);
@@ -1192,7 +1493,7 @@ void add_conv2d_pw_tiled_node(
     // the variant, the kernel node dispatches nothing and the merge node runs
     // the tiled kernel instead.
     const Conv2dPwCoopmatVariant& variant = *request.coopmat_variant;
-    const auto eligible = [request, transposed, has_bias_or_epilogue](
+    const auto eligible = [request, bias, transposed, has_bias_or_epilogue](
                               ComputeGraph* graph,
                               const std::vector<ArgGroup>& args,
                               const std::vector<ValueRef>& resize_args) {
@@ -1201,12 +1502,14 @@ void add_conv2d_pw_tiled_node(
           *request.coopmat_variant,
           args.at(1).refs.at(0),
           resize_args.at(0),
+          bias,
           args.at(2).refs.at(0),
           resize_args.at(1),
           resize_args.at(2),
           args.at(0).refs.at(0),
           transposed,
-          has_bias_or_epilogue);
+          has_bias_or_epilogue,
+          request.allow_diagnostic);
     };
     graph.execute_nodes().emplace_back(new DynamicDispatchNode(
         graph,
@@ -1243,7 +1546,7 @@ void add_conv2d_pw_tiled_node(
     const std::string merge = conv2d_pw_coopmat_merge_shader(variant);
     graph.execute_nodes().emplace_back(new DynamicDispatchNode(
         graph,
-        [eligible, merge, transposed, has_bias_or_epilogue](
+        [eligible, merge, bias, transposed, has_bias_or_epilogue](
             ComputeGraph* graph,
             const std::vector<ArgGroup>& args,
             const std::vector<ValueRef>& resize_args) {
@@ -1251,7 +1554,13 @@ void add_conv2d_pw_tiled_node(
             return VK_KERNEL_FROM_STR(merge);
           }
           return pick_conv2d_pw_tiled_shader(
-              graph, args, resize_args, {}, transposed, has_bias_or_epilogue);
+              graph,
+              args,
+              resize_args,
+              {},
+              bias,
+              transposed,
+              has_bias_or_epilogue);
         },
         [merge](
             ComputeGraph* graph,
@@ -1301,7 +1610,7 @@ void add_conv2d_pw_tiled_node(
 
   graph.execute_nodes().emplace_back(new DynamicDispatchNode(
       graph,
-      [request, transposed, has_bias_or_epilogue](
+      [request, bias, transposed, has_bias_or_epilogue](
           ComputeGraph* graph,
           const std::vector<ArgGroup>& args,
           const std::vector<ValueRef>& resize_args) {
@@ -1310,6 +1619,7 @@ void add_conv2d_pw_tiled_node(
             args,
             resize_args,
             request,
+            bias,
             transposed,
             has_bias_or_epilogue);
       },
@@ -1370,12 +1680,14 @@ void conv2d_pw_impl(
             *request.coopmat_variant,
             in,
             weight_data,
+            bias,
             conv2d_pw_weight_storage(graph, weight_data, out),
             stride,
             padding,
             out,
             transposed_val,
-            has_bias_or_epilogue)) {
+            has_bias_or_epilogue,
+            request.allow_diagnostic)) {
       VK_THROW(
           "conv2d_pw: ",
           request.coopmat_variant->name,
@@ -1415,6 +1727,7 @@ void conv2d_pw_impl(
       graph,
       in,
       packed_weight,
+      bias,
       packed_bias,
       stride,
       padding,
@@ -1423,8 +1736,7 @@ void conv2d_pw_impl(
       epilogue,
       Conv2dEpilogueArgs(epilogue, in, packed_bias, packed_scale),
       request,
-      transposed_val,
-      /*has_bias=*/!graph.val_is_none(bias));
+      transposed_val);
 }
 
 } // namespace vkcompute

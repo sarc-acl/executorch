@@ -9,12 +9,15 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <bitset>
 #include <cmath>
+#include <cstring>
 #include <iomanip>
 #include <limits>
 #include <map>
 #include <numeric>
+#include <optional>
 #include <random>
 #include <tuple>
 #include <utility>
@@ -30,8 +33,12 @@
 
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/Common.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/Staging.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv1d/Conv1dSimt.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2d.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2dCoopmatTable.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2dSimt.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/im2col/Conv2dGemm.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/q8ta/Q8taConv2dCoopmat.h>
 
 #include <executorch/backends/vulkan/runtime/graph/ops/utils/StagingUtils.h>
 
@@ -6020,7 +6027,7 @@ const Conv2dPwCoopmatVariant* runnable_pw_coopmat_variant() {
     return preferred;
   }
   for (const Conv2dPwCoopmatVariant& v : conv2d_pw_coopmat_variants()) {
-    if (conv2d_pw_coopmat_device_supports(graph, v)) {
+    if (!v.diagnostic() && conv2d_pw_coopmat_device_supports(graph, v)) {
       return &v;
     }
   }
@@ -6301,14 +6308,26 @@ TEST(VulkanComputeGraphTest, conv2d_pw_coopmat_ineligibility_reasons) {
   const uint32_t max_subgroups = adapter->max_compute_workgroup_subgroups();
   Conv2dPwCoopmatVariant many = *runnable;
   many.sg_grid_y = 1u;
-  many.sg_grid_x = max_subgroups + 1u;
-  if (many.wg_size() <= adapter->max_compute_workgroup_invocations() &&
-      many.wg_size() <= adapter->max_compute_workgroup_size()[0]) {
+  const uint64_t max_wg = std::min(
+      adapter->max_compute_workgroup_invocations(),
+      adapter->max_compute_workgroup_size()[0]);
+  if ((uint64_t(max_subgroups) + 1u) * many.subgroup_size <= max_wg) {
+    many.sg_grid_x = max_subgroups + 1u;
     EXPECT_NE(
         reason(many).find(
             "maxComputeWorkgroupSubgroups " + std::to_string(max_subgroups)),
         std::string::npos)
         << reason(many);
+  } else {
+    // No work group can exceed this device's limit (RADV reports UINT32_MAX),
+    // so the check runs against a limit of one subgroup.
+    many.sg_grid_x = 2u;
+    const auto limited = conv2d_pw_coopmat_limits_unsupported(
+        many, {many.wg_size(), many.wg_size(), 1u, many.shared_bytes()});
+    ASSERT_TRUE(limited.has_value());
+    EXPECT_NE(
+        limited->find("maxComputeWorkgroupSubgroups 1"), std::string::npos)
+        << *limited;
   }
   // More shared memory than the device has.
   Conv2dPwCoopmatVariant big = *runnable;
@@ -6331,6 +6350,366 @@ TEST(VulkanComputeGraphTest, conv2d_pw_coopmat_ineligibility_reasons) {
   EXPECT_NE(
       over->find("maxComputeWorkGroupCount.z " + std::to_string(max_count[2])),
       std::string::npos);
+}
+
+// Design D1 of conv2d-coopmat-evidence-hardening: the pointwise route refuses
+// a transposed input or output view, FP32 or non-constant weights and a
+// non-constant, FP32 or wrongly sized bias, each with its reason, before any
+// node is registered.
+TEST(VulkanComputeGraphTest, conv2d_pw_coopmat_refuses_operands_and_layouts) {
+  const Conv2dPwCoopmatVariant* const variant = runnable_pw_coopmat_variant();
+  if (variant == nullptr) {
+    GTEST_SKIP() << "no conv2d_pw_coopmat variant runs on this device";
+  }
+  SCOPED_TRACE(variant->name);
+  const std::vector<executorch::aten::Half> w(
+      32 * 64, executorch::aten::Half(0.25f));
+  const std::vector<float> w32(32 * 64, 0.25f);
+  const std::vector<executorch::aten::Half> b(32, executorch::aten::Half(1.0f));
+  const std::vector<float> b32(32, 1.0f);
+  enum class Case {
+    kTransposedInput,
+    kTransposedOutput,
+    kFp32Weights,
+    kTensorWeights,
+    kTensorBias,
+    kFp32Bias,
+    kBiasSize,
+    kAccepted,
+  };
+  for (const Case c :
+       {Case::kTransposedInput,
+        Case::kTransposedOutput,
+        Case::kFp32Weights,
+        Case::kTensorWeights,
+        Case::kTensorBias,
+        Case::kFp32Bias,
+        Case::kBiasSize,
+        Case::kAccepted}) {
+    SCOPED_TRACE(int(c));
+    ComputeGraph graph{GraphConfig()};
+    const ValueRef in = graph.add_tensor(
+        {1, 64, 6, 8}, vkapi::kHalf, utils::kTexture3D, utils::kChannelsPacked);
+    const ValueRef out = graph.add_tensor(
+        {1, 32, 6, 8}, vkapi::kHalf, utils::kTexture3D, utils::kChannelsPacked);
+    ValueRef conv_in = in;
+    ValueRef conv_out = out;
+    // A [1, C, 8, 6] texture viewed as [1, C, 6, 8] with H and W swapped.
+    if (c == Case::kTransposedInput || c == Case::kTransposedOutput) {
+      const bool input = c == Case::kTransposedInput;
+      const ValueRef t = graph.add_tensor(
+          {1, input ? 64 : 32, 8, 6},
+          vkapi::kHalf,
+          utils::kTexture3D,
+          utils::kChannelsPacked);
+      graph.virtual_transpose(t, 2, 3);
+      ASSERT_FALSE(graph.has_standard_axis_map(t));
+      ASSERT_EQ(graph.packed_dim_of(t), WHCN::kChannelsDim);
+      (input ? conv_in : conv_out) = t;
+    }
+    const ValueRef weight = c == Case::kFp32Weights
+        ? graph.add_tensorref({32, 64, 1, 1}, vkapi::kFloat, w32.data())
+        : c == Case::kTensorWeights
+        ? graph.add_tensor(
+              {32, 64, 1, 1}, vkapi::kHalf, utils::kBuffer, utils::kWidthPacked)
+        : graph.add_tensorref({32, 64, 1, 1}, vkapi::kHalf, w.data());
+    const ValueRef bias = c == Case::kTensorBias
+        ? graph.add_tensor(
+              {32}, vkapi::kHalf, utils::kBuffer, utils::kWidthPacked)
+        : c == Case::kFp32Bias
+        ? graph.add_tensorref({32}, vkapi::kFloat, b32.data())
+        : c == Case::kBiasSize
+        ? graph.add_tensorref({16}, vkapi::kHalf, b.data())
+        : graph.add_tensorref({32}, vkapi::kHalf, b.data());
+    const std::string want =
+        c == Case::kTransposedInput || c == Case::kTransposedOutput
+        ? "nonstandard axis map"
+        : c == Case::kFp32Weights ? "the weights are not FP16"
+        : c == Case::kTensorWeights
+        ? "the weights are not a constant (TensorRef)"
+        : c == Case::kTensorBias ? "the bias is not a constant (TensorRef)"
+        : c == Case::kFp32Bias   ? "the bias is not FP16"
+        : c == Case::kBiasSize
+        ? "the bias does not hold one value per output channel"
+        : "";
+    const ValueRef ones = graph.add_scalar_list<int64_t>({1, 1});
+    const ValueRef zeros = graph.add_scalar_list<int64_t>({0, 0});
+    const auto reason = conv2d_pw_coopmat_ineligible(
+        graph,
+        *variant,
+        conv_in,
+        weight,
+        bias,
+        utils::kBuffer,
+        ones,
+        zeros,
+        conv_out,
+        /*transposed=*/false,
+        /*has_bias_or_epilogue=*/true);
+    if (c == Case::kAccepted) {
+      EXPECT_FALSE(reason.has_value()) << reason.value_or("");
+      continue;
+    }
+    ASSERT_TRUE(reason.has_value());
+    EXPECT_NE(reason->find(want), std::string::npos) << *reason;
+    const size_t prepacks = graph.prepack_nodes().size();
+    const size_t nodes = graph.execute_nodes().size();
+    try {
+      conv2d_pw_impl(
+          graph,
+          conv_in,
+          weight,
+          bias,
+          ones,
+          zeros,
+          conv_out,
+          /*transposed_val=*/false,
+          Conv2dEpilogue{},
+          {Conv2dPwRequest::Kind::kCoopmat, variant});
+      ADD_FAILURE() << "conv2d_pw_impl accepted the case";
+    } catch (const std::exception& e) {
+      EXPECT_NE(std::string(e.what()).find(want), std::string::npos)
+          << e.what();
+    }
+    EXPECT_EQ(graph.prepack_nodes().size(), prepacks);
+    EXPECT_EQ(graph.execute_nodes().size(), nodes);
+  }
+}
+
+// Design D2 of conv2d-coopmat-evidence-hardening: a diagnostic variant
+// (_diag_once) is refused by every route unless the case allows diagnostics,
+// and runs with the flag. The _simt controls are diagnostics too (design D5).
+TEST(VulkanComputeGraphTest, conv2d_pw_coopmat_diagnostic_needs_flag) {
+  int diagnostics = 0;
+  for (const Conv2dPwCoopmatVariant& v : conv2d_pw_coopmat_variants()) {
+    const std::string name = v.name;
+    EXPECT_EQ(
+        v.diagnostic(),
+        name.find("_diag_once") != std::string::npos ||
+            name.find("_simt") != std::string::npos)
+        << v.name;
+    diagnostics += v.diagnostic() ? 1 : 0;
+  }
+  EXPECT_EQ(diagnostics, 16);
+  // Raw-shader probes have no descriptor and are diagnostics by name.
+  for (const auto& [name, diagnostic] :
+       std::vector<std::pair<std::string, bool>>{
+           {"conv2d_pw_coopmat_xe2_t128x128_f16_dlprobe_half", true},
+           {"conv2d_pw_coopmat_xe2_t128x128_f16_dlctl_half", true},
+           {"conv2d_pw_coopmat_amd_t16x32_f16_dlprobe_half", true},
+           {"conv2d_pw_coopmat_xe2_t128x128_f16_diag_once_half", true},
+           {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_simt_half", true},
+           {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_half", false},
+           {"conv2d_pw_tiled_bufw_half", false}}) {
+    EXPECT_EQ(conv2d_pw_coopmat_shader_is_diagnostic(name), diagnostic) << name;
+  }
+  ComputeGraph probe{GraphConfig()};
+  int tested = 0;
+  for (const Conv2dPwCoopmatVariant& v : conv2d_pw_coopmat_variants()) {
+    if (!v.has(Conv2dPwCoopmatVariant::kDiagOnce) ||
+        !probe.float16_buffers_enabled() ||
+        !conv2d_pw_coopmat_device_supports(probe, v)) {
+      continue;
+    }
+    SCOPED_TRACE(v.name);
+    ++tested;
+    ComputeGraph graph{GraphConfig()};
+    const std::vector<executorch::aten::Half> w(
+        96 * 64, executorch::aten::Half(0.25f));
+    const ValueRef in = graph.add_tensor(
+        {1, 64, 14, 14},
+        vkapi::kHalf,
+        utils::kTexture3D,
+        utils::kChannelsPacked);
+    const ValueRef out = graph.add_tensor(
+        {1, 96, 14, 14},
+        vkapi::kHalf,
+        utils::kTexture3D,
+        utils::kChannelsPacked);
+    const ValueRef weight =
+        graph.add_tensorref({96, 64, 1, 1}, vkapi::kHalf, w.data());
+    const ValueRef none = graph.add_none();
+    const ValueRef ones = graph.add_scalar_list<int64_t>({1, 1});
+    const ValueRef zeros = graph.add_scalar_list<int64_t>({0, 0});
+    const auto refused = conv2d_pw_coopmat_ineligible(
+        graph,
+        v,
+        in,
+        weight,
+        none,
+        utils::kBuffer,
+        ones,
+        zeros,
+        out,
+        false,
+        false);
+    ASSERT_TRUE(refused.has_value());
+    EXPECT_NE(refused->find("allow_diagnostic"), std::string::npos) << *refused;
+    const auto allowed = conv2d_pw_coopmat_ineligible(
+        graph,
+        v,
+        in,
+        weight,
+        none,
+        utils::kBuffer,
+        ones,
+        zeros,
+        out,
+        false,
+        false,
+        /*allow_diagnostic=*/true);
+    EXPECT_FALSE(allowed.has_value()) << allowed.value_or("");
+    for (const auto& r :
+         {conv2d_im2col_coopmat_ineligible(
+              graph, v, in, weight, none, ones, zeros, ones, out, false),
+          conv2d_direct_coopmat_ineligible(
+              graph, v, in, weight, none, ones, zeros, ones, out, false)}) {
+      ASSERT_TRUE(r.has_value());
+      EXPECT_NE(r->find("diagnostic"), std::string::npos) << *r;
+    }
+    EXPECT_ANY_THROW(PointwiseConvGraph(
+        vkapi::kHalf,
+        64,
+        96,
+        14,
+        14,
+        1,
+        {Conv2dPwRequest::Kind::kCoopmat, &v}));
+    PointwiseConvGraph g(
+        vkapi::kHalf,
+        64,
+        96,
+        14,
+        14,
+        1,
+        {Conv2dPwRequest::Kind::kCoopmat, &v, /*allow_diagnostic=*/true});
+    g.graph().execute();
+    g.graph().context()->querypool().extract_results();
+    bool ran = false;
+    for (const auto& result :
+         g.graph().context()->querypool().get_shader_timestamp_data()) {
+      ran = ran || result.kernel_name == v.name;
+    }
+    EXPECT_TRUE(ran);
+  }
+  if (tested == 0) {
+    GTEST_SKIP() << "no diagnostic variant runs here";
+  }
+}
+
+// Design D5 of conv2d-coopmat-evidence-hardening: the _simt controls are
+// benchmark-only. The predicates the switch calls (without allow_diagnostic)
+// refuse every one of them for a convolution its parent runs, and the compiled
+// table holds no diagnostic or control variant. Every row names a variant of
+// its precision's kernels (change conv2d-all-used-kernels).
+TEST(VulkanComputeGraphTest, conv2d_coopmat_switch_refuses_controls) {
+  for (const Conv2dCoopmatTableRow& row : kConv2dCoopmatTable) {
+    const std::string name = row.variant;
+    const std::string precision = row.precision;
+    SCOPED_TRACE(precision + " " + name);
+    if (name == "conv2d_dw_b1x1") {
+      EXPECT_TRUE(precision == "fp16" || precision == "fp32");
+    } else if (precision == "int8") {
+      EXPECT_TRUE(
+          find_q8ta_conv2d_coopmat_variant(name) != nullptr ||
+          name == "q8ta_conv2d_dw_w2" || name == "q8ta_conv2d_dw_w1");
+    } else if (name.rfind("conv1d_simt_", 0) == 0) {
+      const Conv1dSimtVariant* const v = find_conv1d_simt_variant(name);
+      ASSERT_NE(v, nullptr);
+    } else if (precision == "fp32") {
+      EXPECT_NE(find_conv2d_simt_variant(name), nullptr);
+    } else {
+      ASSERT_EQ(precision, "fp16");
+      const Conv2dPwCoopmatVariant* const v =
+          find_conv2d_pw_coopmat_variant(row.variant);
+      ASSERT_NE(v, nullptr);
+      EXPECT_FALSE(v->diagnostic());
+    }
+  }
+  ComputeGraph graph{GraphConfig()};
+  const std::vector<executorch::aten::Half> w1(
+      128 * 64, executorch::aten::Half(0.25f));
+  const std::vector<executorch::aten::Half> w3(
+      128 * 64 * 9, executorch::aten::Half(0.25f));
+  const std::vector<executorch::aten::Half> b(
+      128, executorch::aten::Half(1.0f));
+  const ValueRef in = graph.add_tensor(
+      {1, 64, 14, 14}, vkapi::kHalf, utils::kTexture3D, utils::kChannelsPacked);
+  const ValueRef out = graph.add_tensor(
+      {1, 128, 14, 14},
+      vkapi::kHalf,
+      utils::kTexture3D,
+      utils::kChannelsPacked);
+  const ValueRef weight1 =
+      graph.add_tensorref({128, 64, 1, 1}, vkapi::kHalf, w1.data());
+  const ValueRef weight3 =
+      graph.add_tensorref({128, 64, 3, 3}, vkapi::kHalf, w3.data());
+  const ValueRef bias = graph.add_tensorref({128}, vkapi::kHalf, b.data());
+  const ValueRef ones = graph.add_scalar_list<int64_t>({1, 1});
+  const ValueRef zeros = graph.add_scalar_list<int64_t>({0, 0});
+  int controls = 0;
+  for (const Conv2dPwCoopmatVariant& v : conv2d_pw_coopmat_variants()) {
+    if (!v.has(Conv2dPwCoopmatVariant::kSimt)) {
+      continue;
+    }
+    SCOPED_TRACE(v.name);
+    ++controls;
+    const bool direct = v.has(Conv2dPwCoopmatVariant::kDirect);
+    const ValueRef weight = direct ? weight3 : weight1;
+    const ValueRef padding = direct ? ones : zeros;
+    for (const auto& r :
+         {conv2d_pw_coopmat_ineligible(
+              graph,
+              v,
+              in,
+              weight1,
+              bias,
+              utils::kBuffer,
+              ones,
+              zeros,
+              out,
+              false,
+              true),
+          conv2d_im2col_coopmat_ineligible(
+              graph, v, in, weight, bias, ones, padding, ones, out, false),
+          conv2d_direct_coopmat_ineligible(
+              graph, v, in, weight, bias, ones, padding, ones, out, false)}) {
+      ASSERT_TRUE(r.has_value());
+      EXPECT_NE(r->find("diagnostic or control"), std::string::npos) << *r;
+    }
+    // With the flag, the route of its form accepts it wherever the device
+    // runs its parent.
+    if (graph.float16_buffers_enabled() &&
+        conv2d_pw_coopmat_device_supports(graph, v)) {
+      const auto allowed = direct ? conv2d_direct_coopmat_ineligible(
+                                        graph,
+                                        v,
+                                        in,
+                                        weight3,
+                                        bias,
+                                        ones,
+                                        ones,
+                                        ones,
+                                        out,
+                                        false,
+                                        /*allow_diagnostic=*/true)
+                                  : conv2d_pw_coopmat_ineligible(
+                                        graph,
+                                        v,
+                                        in,
+                                        weight1,
+                                        bias,
+                                        utils::kBuffer,
+                                        ones,
+                                        zeros,
+                                        out,
+                                        false,
+                                        true,
+                                        /*allow_diagnostic=*/true);
+      EXPECT_FALSE(allowed.has_value()) << allowed.value_or("");
+    }
+  }
+  EXPECT_EQ(controls, 12);
 }
 
 // The work group size and subgroup count checks hold for a variant with more
@@ -6473,13 +6852,18 @@ TEST(VulkanComputeGraphTest, conv2d_pw_coopmat_clamped_reads) {
   for (const Conv2dPwCoopmatVariant& v : conv2d_pw_coopmat_variants()) {
     if (!v.has(Conv2dPwCoopmatVariant::kAlignedClampN) ||
         v.has(Conv2dPwCoopmatVariant::kIm2col) ||
+        v.has(Conv2dPwCoopmatVariant::kDirect) ||
         !probe.float16_buffers_enabled() ||
         !conv2d_pw_coopmat_device_supports(probe, v)) {
       continue;
     }
     SCOPED_TRACE(v.name);
     ++tested;
-    const Conv2dPwRequest request{Conv2dPwRequest::Kind::kCoopmat, &v};
+    // The _alc_simt controls too, allowed explicitly.
+    const Conv2dPwRequest request{
+        Conv2dPwRequest::Kind::kCoopmat,
+        &v,
+        /*allow_diagnostic=*/v.has(Conv2dPwCoopmatVariant::kSimt)};
     EXPECT_ANY_THROW(
         PointwiseConvGraph(vkapi::kHalf, 40, 96, 14, 14, 1, request));
     const std::string merge =
@@ -6619,14 +7003,16 @@ TEST(VulkanComputeGraphTest, conv2d_pw_coopmat_split_k_resize) {
   ComputeGraph probe{GraphConfig()};
   for (const Conv2dPwCoopmatVariant& v : conv2d_pw_coopmat_variants()) {
     if (v.k_slices <= 1u || v.has(Conv2dPwCoopmatVariant::kIm2col) ||
+        v.has(Conv2dPwCoopmatVariant::kDirect) ||
         !probe.float16_buffers_enabled() ||
         !conv2d_pw_coopmat_device_supports(probe, v)) {
       continue;
     }
     SCOPED_TRACE(v.name);
     const std::string merge = conv2d_pw_coopmat_merge_shader(v);
-    // _alc requires K % tile_k == 0: K = 320 (20 steps of 16).
-    const int64_t K = v.has(Conv2dPwCoopmatVariant::kAlignedClampN) ? 320 : 321;
+    // _alc requires K % tile_k == 0: K = 352 is 22 steps of 16 or 11 of 32,
+    // at least two in each of 4 slices and not a multiple of the slice count.
+    const int64_t K = v.has(Conv2dPwCoopmatVariant::kAlignedClampN) ? 352 : 321;
     PointwiseConvGraph g(
         vkapi::kHalf, K, 96, 14, 14, 1, {Conv2dPwRequest::Kind::kCoopmat, &v});
     for (const int64_t size : {14, 1, 14, 7, 2}) {
@@ -6653,14 +7039,16 @@ TEST(VulkanComputeGraphTest, conv2d_pw_coopmat_split_k_growth) {
   ComputeGraph probe{GraphConfig()};
   for (const Conv2dPwCoopmatVariant& v : conv2d_pw_coopmat_variants()) {
     if (v.k_slices <= 1u || v.has(Conv2dPwCoopmatVariant::kIm2col) ||
+        v.has(Conv2dPwCoopmatVariant::kDirect) ||
         !probe.float16_buffers_enabled() ||
         !conv2d_pw_coopmat_device_supports(probe, v)) {
       continue;
     }
     SCOPED_TRACE(v.name);
     const std::string merge = conv2d_pw_coopmat_merge_shader(v);
-    // _alc requires K % tile_k == 0: K = 320 (20 steps of 16).
-    const int64_t K = v.has(Conv2dPwCoopmatVariant::kAlignedClampN) ? 320 : 321;
+    // _alc requires K % tile_k == 0: K = 352 is 22 steps of 16 or 11 of 32,
+    // at least two in each of 4 slices and not a multiple of the slice count.
+    const int64_t K = v.has(Conv2dPwCoopmatVariant::kAlignedClampN) ? 352 : 321;
     PointwiseConvGraph g(
         vkapi::kHalf,
         K,
@@ -6775,7 +7163,8 @@ TEST(VulkanComputeGraphTest, conv2d_gemm_weight_buffer_round_trip) {
 namespace {
 
 // An FP16 k x k convolution graph built through conv2d_gemm_impl with an
-// _i2c variant (route im2col_coopmat), with a CPU reference.
+// _i2c variant (route im2col_coopmat), or through conv2d_direct_coopmat_impl
+// with a _dg variant (route direct_coopmat), with a CPU reference.
 class Im2colCoopmatConvGraph final {
  public:
   Im2colCoopmatConvGraph(
@@ -6788,14 +7177,21 @@ class Im2colCoopmatConvGraph final {
       const int64_t K_w,
       const int64_t stride,
       const int64_t pad_h,
-      const int64_t pad_w)
+      const int64_t pad_w,
+      const std::array<int64_t, 3>& stride_w_dilation = {0, 1, 1},
+      const std::optional<std::pair<float, float>> clamp = std::nullopt,
+      const bool direct = false)
       : C_in_(C_in),
         C_out_(C_out),
         K_h_(K_h),
         K_w_(K_w),
         stride_(stride),
+        stride_w_(stride_w_dilation[0] > 0 ? stride_w_dilation[0] : stride),
         pad_h_(pad_h),
         pad_w_(pad_w),
+        dil_h_(stride_w_dilation[1]),
+        dil_w_(stride_w_dilation[2]),
+        clamp_(clamp),
         graph_(make_config()) {
     std::mt19937 rng(2111);
     std::uniform_real_distribution<float> unit(-1.0f, 1.0f);
@@ -6818,19 +7214,49 @@ class Im2colCoopmatConvGraph final {
         vkapi::kHalf,
         utils::kTexture3D,
         utils::kChannelsPacked);
-    conv2d_gemm_impl(
-        graph_,
-        input_.value,
-        graph_.add_tensorref(
-            {C_out, C_in, K_h, K_w}, vkapi::kHalf, weight_.data()),
-        graph_.add_tensorref({C_out}, vkapi::kHalf, bias_.data()),
-        graph_.add_scalar_list<int64_t>({stride, stride}),
-        graph_.add_scalar_list<int64_t>({pad_h, pad_w}),
-        graph_.add_scalar_list<int64_t>({1, 1}),
-        out_,
-        Conv2dEpilogue{},
-        utils::kTexture3D,
-        &variant);
+    Conv2dEpilogue epilogue;
+    if (clamp_) {
+      epilogue.activation = UnaryOpType::kClamp;
+      epilogue.activation_a = clamp_->first;
+      epilogue.activation_b = clamp_->second;
+    }
+    const ValueRef weight = graph_.add_tensorref(
+        {C_out, C_in, K_h, K_w}, vkapi::kHalf, weight_.data());
+    const ValueRef bias =
+        graph_.add_tensorref({C_out}, vkapi::kHalf, bias_.data());
+    const ValueRef stride_ref =
+        graph_.add_scalar_list<int64_t>({stride_, stride_w_});
+    const ValueRef padding_ref =
+        graph_.add_scalar_list<int64_t>({pad_h, pad_w});
+    const ValueRef dilation_ref =
+        graph_.add_scalar_list<int64_t>({dil_h_, dil_w_});
+    if (direct) {
+      conv2d_direct_coopmat_impl(
+          graph_,
+          variant,
+          input_.value,
+          weight,
+          bias,
+          stride_ref,
+          padding_ref,
+          dilation_ref,
+          out_,
+          epilogue,
+          /*allow_diagnostic=*/variant.has(Conv2dPwCoopmatVariant::kSimt));
+    } else {
+      conv2d_gemm_impl(
+          graph_,
+          input_.value,
+          weight,
+          bias,
+          stride_ref,
+          padding_ref,
+          dilation_ref,
+          out_,
+          epilogue,
+          utils::kTexture3D,
+          &variant);
+    }
     out_staging_ = graph_.set_output_tensor(out_);
     graph_.prepare();
     graph_.prepack();
@@ -6870,12 +7296,12 @@ class Im2colCoopmatConvGraph final {
           double expected = float(bias_[n]);
           for (int64_t c = 0; c < C_in_; ++c) {
             for (int64_t ki = 0; ki < K_h_; ++ki) {
-              const int64_t iy = oy * stride_ - pad_h_ + ki;
+              const int64_t iy = oy * stride_ - pad_h_ + ki * dil_h_;
               if (iy < 0 || iy >= H) {
                 continue;
               }
               for (int64_t kj = 0; kj < K_w_; ++kj) {
-                const int64_t ix = ox * stride_ - pad_w_ + kj;
+                const int64_t ix = ox * stride_w_ - pad_w_ + kj * dil_w_;
                 if (ix < 0 || ix >= W) {
                   continue;
                 }
@@ -6885,6 +7311,10 @@ class Im2colCoopmatConvGraph final {
                     float(x[(c * H + iy) * W + ix]);
               }
             }
+          }
+          if (clamp_) {
+            expected = std::min<double>(
+                std::max<double>(expected, clamp_->first), clamp_->second);
           }
           const double actual = float(y[(n * Ho + oy) * Wo + ox]);
           nonfinite += !std::isfinite(actual);
@@ -6913,13 +7343,15 @@ class Im2colCoopmatConvGraph final {
   }
 
   int64_t out_h(const int64_t H) const {
-    return (H + 2 * pad_h_ - K_h_) / stride_ + 1;
+    return (H + 2 * pad_h_ - dil_h_ * (K_h_ - 1) - 1) / stride_ + 1;
   }
   int64_t out_w(const int64_t W) const {
-    return (W + 2 * pad_w_ - K_w_) / stride_ + 1;
+    return (W + 2 * pad_w_ - dil_w_ * (K_w_ - 1) - 1) / stride_w_ + 1;
   }
 
-  const int64_t C_in_, C_out_, K_h_, K_w_, stride_, pad_h_, pad_w_;
+  const int64_t C_in_, C_out_, K_h_, K_w_, stride_, stride_w_, pad_h_, pad_w_,
+      dil_h_, dil_w_;
+  const std::optional<std::pair<float, float>> clamp_;
   int64_t executions_ = 0;
   std::vector<executorch::aten::Half> weight_;
   std::vector<executorch::aten::Half> bias_;
@@ -6933,7 +7365,9 @@ std::vector<const Conv2dPwCoopmatVariant*> runnable_im2col_coopmat_variants() {
   ComputeGraph probe{GraphConfig()};
   std::vector<const Conv2dPwCoopmatVariant*> out;
   for (const Conv2dPwCoopmatVariant& v : conv2d_pw_coopmat_variants()) {
+    // A _ck variant runs only as the chunked form of its _i2c variant.
     if (v.has(Conv2dPwCoopmatVariant::kIm2col) &&
+        !v.has(Conv2dPwCoopmatVariant::kChunked) &&
         probe.float16_buffers_enabled() &&
         conv2d_pw_coopmat_device_supports(probe, v)) {
       out.push_back(&v);
@@ -7002,6 +7436,388 @@ TEST(VulkanComputeGraphTest, conv2d_im2col_coopmat_row_tiles) {
       1,
       1,
       1));
+}
+
+namespace {
+
+// The _i2c variants with a chunked (_ck) form, among the runnable ones (every
+// requestable _i2c variant has one).
+std::vector<const Conv2dPwCoopmatVariant*> chunkable_im2col_coopmat_variants() {
+  std::vector<const Conv2dPwCoopmatVariant*> out;
+  for (const Conv2dPwCoopmatVariant* v : runnable_im2col_coopmat_variants()) {
+    const std::string name = v->name;
+    if (find_conv2d_pw_coopmat_variant(
+            name.substr(0, name.size() - 5) + "_ck_half") != nullptr) {
+      out.push_back(v);
+    }
+  }
+  return out;
+}
+
+// 2048 input channels, doubled until a 3x3 gather is deeper than this device's
+// 3D image limit, so that the convolution needs chunks.
+int64_t im2col_coopmat_chunked_channels() {
+  ComputeGraph probe{GraphConfig()};
+  const int64_t max_3d = probe.context()->adapter_ptr()->max_texture3d_dim();
+  int64_t C_in = 2048;
+  while (9 * C_in / 4 <= max_3d) {
+    C_in *= 2;
+  }
+  return C_in;
+}
+
+// The plan of a convolution on `variant` with FP16 operands.
+Conv2dIm2colCoopmatPlan im2col_coopmat_plan_of(
+    const Conv2dPwCoopmatVariant& variant,
+    const std::vector<int64_t>& in_sizes,
+    const std::vector<int64_t>& w_sizes,
+    const std::vector<int64_t>& out_sizes,
+    const std::vector<int64_t>& stride,
+    const std::vector<int64_t>& padding,
+    const std::vector<int64_t>& dilation) {
+  ComputeGraph graph{GraphConfig()};
+  const ValueRef in = graph.add_tensor(
+      in_sizes, vkapi::kHalf, utils::kTexture3D, utils::kChannelsPacked);
+  const ValueRef out = graph.add_tensor(
+      out_sizes, vkapi::kHalf, utils::kTexture3D, utils::kChannelsPacked);
+  const ValueRef weight = graph.add_tensorref(w_sizes, vkapi::kHalf, nullptr);
+  return conv2d_im2col_coopmat_plan(
+      graph,
+      variant,
+      in,
+      weight,
+      graph.add_scalar_list<int64_t>(std::vector<int64_t>(stride)),
+      graph.add_scalar_list<int64_t>(std::vector<int64_t>(padding)),
+      graph.add_scalar_list<int64_t>(std::vector<int64_t>(dilation)),
+      out);
+}
+
+} // namespace
+
+// Dilated 3x3 convolutions on every runnable _i2c variant: dilation 2 (the
+// DeepLabV3 backbone layer, 256 channels on 28x28 with padding 2) and
+// asymmetric dilation (2, 3); all taps read the input, so the gather is the
+// unchanged conv2d_im2col.
+TEST(VulkanComputeGraphTest, conv2d_im2col_coopmat_dilation) {
+  const auto variants = runnable_im2col_coopmat_variants();
+  if (variants.empty()) {
+    GTEST_SKIP() << "no _i2c variant runs here";
+  }
+  for (const Conv2dPwCoopmatVariant* v : variants) {
+    SCOPED_TRACE(v->name);
+    {
+      Im2colCoopmatConvGraph g(*v, 256, 256, 28, 28, 3, 3, 1, 2, 2, {0, 2, 2});
+      const auto kernels = g.execute_and_check();
+      EXPECT_TRUE(dispatched(kernels, v->name));
+      EXPECT_TRUE(dispatched(kernels, "conv2d_im2col_texture3d_half"));
+      EXPECT_FALSE(dispatched(kernels, "conv2d_im2col_sub_texture3d_half"));
+    }
+    {
+      Im2colCoopmatConvGraph g(*v, 64, 48, 14, 14, 3, 3, 1, 2, 3, {0, 2, 3});
+      EXPECT_TRUE(dispatched(g.execute_and_check(), v->name));
+    }
+    {
+      // Stride 2 with dilation 2.
+      Im2colCoopmatConvGraph g(*v, 64, 48, 15, 15, 3, 3, 2, 2, 2, {0, 2, 2});
+      EXPECT_TRUE(dispatched(g.execute_and_check(), v->name));
+    }
+  }
+}
+
+// Taps that only read padding: dilation 36 on a 28x28 plane (DeepLabV3 ASPP)
+// keeps the centre tap only, dilation larger than the plane on the width axis
+// keeps the centre column, and stride 2 with an input narrower than the
+// dilation keeps an off-centre sub-rectangle; each matches the full
+// convolution's reference and runs the sub-rectangle gather.
+TEST(VulkanComputeGraphTest, conv2d_im2col_coopmat_dead_taps) {
+  const auto variants = runnable_im2col_coopmat_variants();
+  if (variants.empty()) {
+    GTEST_SKIP() << "no _i2c variant runs here";
+  }
+  struct Case {
+    int64_t C_in, C_out, H, W, K, stride, pad_h, pad_w, stride_w, d_h, d_w;
+    int64_t kh, kw;
+  };
+  // The gathered K (256 or 384) has at least two K steps of 32 in each of 4
+  // split-K slices.
+  const Case cases[] = {
+      {256, 64, 28, 28, 3, 1, 36, 36, 0, 36, 36, 1, 1},
+      {128, 48, 14, 14, 3, 1, 1, 20, 0, 1, 20, 3, 1},
+      // Height: H 4, stride 2, dilation 3, padding 3: output rows 0, 1 read
+      // input rows -3, -1 (tap 0), 0, 2 (tap 1), 3, 5 (tap 2): taps 1, 2.
+      {64, 32, 4, 12, 3, 2, 3, 1, 1, 3, 1, 2, 3},
+  };
+  for (const Conv2dPwCoopmatVariant* v : variants) {
+    SCOPED_TRACE(v->name);
+    for (const Case& c : cases) {
+      SCOPED_TRACE(c.d_w);
+      const int64_t sw = c.stride_w > 0 ? c.stride_w : c.stride;
+      const int64_t Ho =
+          (c.H + 2 * c.pad_h - c.d_h * (c.K - 1) - 1) / c.stride + 1;
+      const int64_t Wo = (c.W + 2 * c.pad_w - c.d_w * (c.K - 1) - 1) / sw + 1;
+      const Conv2dIm2colCoopmatPlan plan = im2col_coopmat_plan_of(
+          *v,
+          {1, c.C_in, c.H, c.W},
+          {c.C_out, c.C_in, c.K, c.K},
+          {1, c.C_out, Ho, Wo},
+          {c.stride, sw},
+          {c.pad_h, c.pad_w},
+          {c.d_h, c.d_w});
+      EXPECT_EQ(plan.kh, c.kh);
+      EXPECT_EQ(plan.kw, c.kw);
+      EXPECT_EQ(plan.chunks, 1);
+      Im2colCoopmatConvGraph g(
+          *v,
+          c.C_in,
+          c.C_out,
+          c.H,
+          c.W,
+          c.K,
+          c.K,
+          c.stride,
+          c.pad_h,
+          c.pad_w,
+          {c.stride_w, c.d_h, c.d_w});
+      const auto kernels = g.execute_and_check();
+      EXPECT_TRUE(dispatched(kernels, v->name));
+      EXPECT_TRUE(dispatched(kernels, "conv2d_im2col_sub_texture3d_half"));
+      EXPECT_FALSE(dispatched(kernels, "conv2d_im2col_texture3d_half"));
+    }
+  }
+}
+
+// Without dead taps and with dilation 1 the route dispatches exactly the node
+// sequence of change conv2d-gemm-coopmat: conv2d_im2col, the variant and the
+// zero-work conv2d_gemm fallback per tile, then the merge for split-K.
+TEST(VulkanComputeGraphTest, conv2d_im2col_coopmat_no_dead_taps_unchanged) {
+  const auto variants = runnable_im2col_coopmat_variants();
+  if (variants.empty()) {
+    GTEST_SKIP() << "no _i2c variant runs here";
+  }
+  for (const Conv2dPwCoopmatVariant* v : variants) {
+    SCOPED_TRACE(v->name);
+    Im2colCoopmatConvGraph g(*v, 256, 256, 14, 14, 3, 3, 1, 1, 1);
+    std::vector<std::string> expected = {
+        "conv2d_im2col_texture3d_half", v->name};
+    if (v->k_slices > 1u) {
+      expected.push_back(conv2d_pw_coopmat_merge_shader(*v));
+    }
+    // Without the input and output staging copies; the fallback conv2d_gemm
+    // node dispatches nothing at 14x14.
+    std::vector<std::string> kernels = g.execute_and_check();
+    kernels.erase(
+        std::remove_if(
+            kernels.begin(),
+            kernels.end(),
+            [](const std::string& k) {
+              return k.rfind("nchw_to_", 0) == 0 ||
+                  k.rfind("image_to_", 0) == 0;
+            }),
+        kernels.end());
+    EXPECT_EQ(kernels, expected);
+  }
+}
+
+// A convolution none of whose taps reads the input (1x8 output of a 2x1
+// kernel with height dilation 4 and padding 2 on a 1-row input) is refused
+// with the reason, before any node is registered.
+TEST(VulkanComputeGraphTest, conv2d_im2col_coopmat_refuses_all_taps_dead) {
+  const auto variants = runnable_im2col_coopmat_variants();
+  if (variants.empty()) {
+    GTEST_SKIP() << "no _i2c variant runs here";
+  }
+  for (const Conv2dPwCoopmatVariant* v : variants) {
+    SCOPED_TRACE(v->name);
+    ComputeGraph graph{GraphConfig()};
+    const ValueRef in = graph.add_tensor(
+        {1, 16, 1, 8}, vkapi::kHalf, utils::kTexture3D, utils::kChannelsPacked);
+    const ValueRef out = graph.add_tensor(
+        {1, 16, 1, 8}, vkapi::kHalf, utils::kTexture3D, utils::kChannelsPacked);
+    const std::vector<executorch::aten::Half> w(16 * 16 * 2, 0.5f);
+    const ValueRef weight =
+        graph.add_tensorref({16, 16, 2, 1}, vkapi::kHalf, w.data());
+    const ValueRef stride = graph.add_scalar_list<int64_t>({1, 1});
+    const ValueRef padding = graph.add_scalar_list<int64_t>({2, 0});
+    const ValueRef dilation = graph.add_scalar_list<int64_t>({4, 1});
+    const auto reason = conv2d_im2col_coopmat_ineligible(
+        graph,
+        *v,
+        in,
+        weight,
+        graph.add_none(),
+        stride,
+        padding,
+        dilation,
+        out,
+        /*transposed=*/false);
+    ASSERT_TRUE(reason.has_value());
+    EXPECT_NE(reason->find("no kernel tap reads the input"), std::string::npos)
+        << *reason;
+    const size_t prepacks = graph.prepack_nodes().size();
+    const size_t nodes = graph.execute_nodes().size();
+    EXPECT_ANY_THROW(conv2d_gemm_impl(
+        graph,
+        in,
+        weight,
+        graph.add_none(),
+        stride,
+        padding,
+        dilation,
+        out,
+        Conv2dEpilogue{},
+        utils::kTexture3D,
+        v));
+    EXPECT_EQ(graph.prepack_nodes().size(), prepacks);
+    EXPECT_EQ(graph.execute_nodes().size(), nodes);
+  }
+}
+
+// The DeepLabV3 ASPP layer with few output channels: 2048 input channels (more
+// where K 18432 fits the 3D image limit), 3x3, dilation 12 and padding 12 on
+// 28x28 runs in input-channel chunks on the _ck form of each chunkable _i2c
+// variant (split-K ones included), with bias and a clamp that partial sums
+// exceed, against the CPU reference: bias and clamp are applied once.
+TEST(VulkanComputeGraphTest, conv2d_im2col_coopmat_chunks) {
+  const auto variants = chunkable_im2col_coopmat_variants();
+  if (variants.empty()) {
+    GTEST_SKIP() << "no chunkable _i2c variant runs here";
+  }
+  const int64_t C_in = im2col_coopmat_chunked_channels();
+  for (const Conv2dPwCoopmatVariant* v : variants) {
+    SCOPED_TRACE(v->name);
+    const Conv2dIm2colCoopmatPlan plan = im2col_coopmat_plan_of(
+        *v,
+        {1, C_in, 28, 28},
+        {16, C_in, 3, 3},
+        {1, 16, 28, 28},
+        {1, 1},
+        {12, 12},
+        {12, 12});
+    ASSERT_NE(plan.multiply, nullptr);
+    EXPECT_GT(plan.chunks, 1);
+    EXPECT_TRUE(plan.multiply->has(Conv2dPwCoopmatVariant::kChunked));
+    Im2colCoopmatConvGraph g(
+        *v,
+        C_in,
+        16,
+        28,
+        28,
+        3,
+        3,
+        1,
+        12,
+        12,
+        {0, 12, 12},
+        std::make_pair(-0.25f, 0.25f));
+    const auto kernels = g.execute_and_check();
+    EXPECT_EQ(
+        std::count(
+            kernels.begin(), kernels.end(), std::string(plan.multiply->name)),
+        plan.chunks * plan.num_tiles);
+    EXPECT_EQ(
+        std::count(
+            kernels.begin(),
+            kernels.end(),
+            std::string("conv2d_im2col_sub_texture3d_half")),
+        plan.chunks * plan.num_tiles);
+    EXPECT_TRUE(dispatched(
+        kernels,
+        std::string("conv2d_pw_coopmat_skn_merge_") +
+            (v->fp32_accumulation ? "f32" : "f16") + "_half"));
+    EXPECT_FALSE(dispatched(kernels, "conv2d_gemm_texture3d_half"));
+  }
+}
+
+// Every requestable _i2c variant has a chunked form.
+TEST(VulkanComputeGraphTest, conv2d_im2col_coopmat_every_variant_chunks) {
+  for (const Conv2dPwCoopmatVariant& v : conv2d_pw_coopmat_variants()) {
+    if (v.has(Conv2dPwCoopmatVariant::kIm2col) &&
+        !v.has(Conv2dPwCoopmatVariant::kChunked)) {
+      const std::string name = v.name;
+      EXPECT_NE(
+          find_conv2d_pw_coopmat_variant(
+              name.substr(0, name.size() - 5) + "_ck_half"),
+          nullptr)
+          << name;
+    }
+  }
+}
+
+// A convolution that needs chunks computes a single-pixel output: 2048 (or
+// more, see im2col_coopmat_chunked_channels) -> 16, 3x3, dilation 2, no padding
+// on 5x5 (output 1x1) built at that size, and built at 6x6 (output 2x2) then
+// resized to 5x5 and back. The chunked multiplies and the merge run at 1x1;
+// there is no conv2d_gemm.
+TEST(VulkanComputeGraphTest, conv2d_im2col_coopmat_chunks_one_pixel) {
+  const auto variants = chunkable_im2col_coopmat_variants();
+  if (variants.empty()) {
+    GTEST_SKIP() << "no chunkable _i2c variant runs here";
+  }
+  const int64_t C_in = im2col_coopmat_chunked_channels();
+  for (const Conv2dPwCoopmatVariant* v : variants) {
+    SCOPED_TRACE(v->name);
+    const std::string ck =
+        std::string(v->name).substr(0, std::strlen(v->name) - 5) + "_ck_half";
+    const std::string merge = std::string("conv2d_pw_coopmat_skn_merge_") +
+        (v->fp32_accumulation ? "f32" : "f16") + "_half";
+    const Conv2dIm2colCoopmatPlan plan = im2col_coopmat_plan_of(
+        *v,
+        {1, C_in, 5, 5},
+        {16, C_in, 3, 3},
+        {1, 16, 1, 1},
+        {1, 1},
+        {0, 0},
+        {2, 2});
+    EXPECT_GT(plan.chunks, 1);
+    {
+      Im2colCoopmatConvGraph g(*v, C_in, 16, 5, 5, 3, 3, 1, 0, 0, {0, 2, 2});
+      const auto kernels = g.execute_and_check();
+      EXPECT_EQ(std::count(kernels.begin(), kernels.end(), ck), plan.chunks);
+      EXPECT_TRUE(dispatched(kernels, merge));
+      EXPECT_FALSE(dispatched(kernels, "conv2d_gemm_texture3d_half"));
+    }
+    Im2colCoopmatConvGraph g(*v, C_in, 16, 6, 6, 3, 3, 1, 0, 0, {0, 2, 2});
+    for (const int64_t size : {6, 5, 6}) {
+      SCOPED_TRACE(size);
+      g.resize(size, size);
+      const auto kernels = g.execute_and_check();
+      EXPECT_TRUE(dispatched(kernels, ck));
+      EXPECT_TRUE(dispatched(kernels, merge));
+      EXPECT_FALSE(dispatched(kernels, "conv2d_gemm_texture3d_half"));
+    }
+  }
+}
+
+// The route keeps the smallest rectangle holding every tap that reads the
+// input; a dead row inside it stays and reads zeros. 3x1 kernel, height
+// stride 2 and padding 2 on a 1-row input: output row 0 reads input row 0
+// through kernel row 2, output row 1 through kernel row 0, kernel row 1 reads
+// rows -1 and 1 (padding only). All three rows are computed (the full kernel:
+// the unchanged gather) and the output matches the reference.
+TEST(VulkanComputeGraphTest, conv2d_im2col_coopmat_interior_dead_row) {
+  const auto variants = runnable_im2col_coopmat_variants();
+  if (variants.empty()) {
+    GTEST_SKIP() << "no _i2c variant runs here";
+  }
+  for (const Conv2dPwCoopmatVariant* v : variants) {
+    SCOPED_TRACE(v->name);
+    const Conv2dIm2colCoopmatPlan plan = im2col_coopmat_plan_of(
+        *v,
+        {1, 128, 1, 8},
+        {32, 128, 3, 1},
+        {1, 32, 2, 8},
+        {2, 1},
+        {2, 0},
+        {1, 1});
+    EXPECT_EQ(plan.ki0, 0);
+    EXPECT_EQ(plan.kh, 3);
+    EXPECT_EQ(plan.kw, 1);
+    EXPECT_EQ(plan.chunks, 1);
+    Im2colCoopmatConvGraph g(*v, 128, 32, 1, 8, 3, 1, 2, 2, 0, {1, 1, 1});
+    const auto kernels = g.execute_and_check();
+    EXPECT_TRUE(dispatched(kernels, v->name));
+    EXPECT_TRUE(dispatched(kernels, "conv2d_im2col_texture3d_half"));
+  }
 }
 
 // A request with FP16 input and output but FP32 weights is refused with its
@@ -7316,4 +8132,691 @@ TEST(VulkanComputeGraphTest, conv2d_im2col_coopmat_refuses_int32_overflow) {
     ASSERT_TRUE(reason.has_value());
     EXPECT_NE(reason->find(want), std::string::npos) << *reason;
   }
+}
+
+// The packed weights of route direct_coopmat: the im2col K order of
+// prepack_conv2d_gemm_weight, zero up to packed_k4 rows (whole K steps of 16
+// and of 32), against a CPU packing.
+TEST(VulkanComputeGraphTest, conv2d_direct_coopmat_weight_packing) {
+  ComputeGraph probe{GraphConfig()};
+  if (!probe.float16_buffers_enabled()) {
+    GTEST_SKIP() << "16-bit storage buffers are not enabled";
+  }
+  for (const int64_t C_in : {3, 24, 64, 120}) {
+    for (const std::pair<int64_t, int64_t> kernel :
+         {std::pair<int64_t, int64_t>{1, 1}, {3, 3}, {1, 7}}) {
+      for (const int64_t k_step : {16, 32}) {
+        const int64_t N = 40, K_h = kernel.first, K_w = kernel.second;
+        SCOPED_TRACE(
+            std::to_string(C_in) + " " + std::to_string(K_h) + "x" +
+            std::to_string(K_w) + " step " + std::to_string(k_step));
+        const int64_t Cin_p = utils::align_up_4(C_in);
+        const int64_t K = K_h * K_w * Cin_p;
+        const int64_t packed_k4 = utils::align_up(K, k_step) / 4;
+        const int64_t N4 = utils::div_up_4(N);
+        const int64_t scratch_rows = 3;
+        std::vector<executorch::aten::Half> w(N * C_in * K_h * K_w);
+        for (size_t i = 0; i < w.size(); ++i) {
+          w[i] = executorch::aten::Half(float(int(i % 2039) - 1019) / 1024.0f);
+        }
+        ComputeGraph graph{GraphConfig()};
+        const ValueRef packed = prepack_conv2d_gemm_weight(
+            graph,
+            graph.add_tensorref({N, C_in, K_h, K_w}, vkapi::kHalf, w.data()),
+            utils::kBuffer,
+            scratch_rows,
+            packed_k4);
+        ASSERT_EQ(
+            graph.sizes_of(packed),
+            (std::vector<int64_t>{packed_k4 + scratch_rows, N4 * 16}));
+        const ValueRef staging = graph.set_output_tensor(packed);
+        graph.prepare();
+        graph.prepack();
+        graph.execute();
+        std::vector<executorch::aten::Half> out(
+            (packed_k4 + scratch_rows) * N4 * 16);
+        graph.maybe_cast_and_copy_from_staging(
+            staging, out.data(), out.size(), vkapi::kHalf);
+        size_t mismatches = 0;
+        for (int64_t k4 = 0; k4 < packed_k4; ++k4) {
+          for (int64_t n4 = 0; n4 < N4; ++n4) {
+            for (int64_t dk = 0; dk < 4; ++dk) {
+              for (int64_t dn = 0; dn < 4; ++dn) {
+                const int64_t n = n4 * 4 + dn, k = k4 * 4 + dk;
+                const int64_t ci = k % Cin_p, tap = k / Cin_p;
+                const float expected = n < N && k < K && ci < C_in
+                    ? float(
+                          w[((n * C_in + ci) * K_h + tap / K_w) * K_w +
+                            tap % K_w])
+                    : 0.0f;
+                mismatches +=
+                    float(out[((k4 * N4 + n4) * 4 + dk) * 4 + dn]) != expected;
+              }
+            }
+          }
+        }
+        EXPECT_EQ(mismatches, 0u);
+      }
+    }
+  }
+}
+
+// More packed rows than 16 x maxComputeWorkGroupCount.y: the _padk prepack
+// continues the rows in z; every row matches a CPU packing (1x1 kernel, the
+// rows past the weights zero).
+TEST(VulkanComputeGraphTest, conv2d_direct_coopmat_weight_packing_wraps_rows) {
+  ComputeGraph probe{GraphConfig()};
+  if (!probe.float16_buffers_enabled()) {
+    GTEST_SKIP() << "16-bit storage buffers are not enabled";
+  }
+  const int64_t max_y =
+      probe.context()->adapter_ptr()->max_compute_workgroup_count()[1];
+  const int64_t N = 4, C_in = 4 * (16 * max_y + 1000);
+  const int64_t K4 = C_in / 4, packed_k4 = K4 + 40;
+  std::vector<executorch::aten::Half> w(N * C_in);
+  for (size_t i = 0; i < w.size(); ++i) {
+    w[i] = executorch::aten::Half(float(int(i % 2039) - 1019) / 1024.0f);
+  }
+  ComputeGraph graph{GraphConfig()};
+  const ValueRef packed = prepack_conv2d_gemm_weight(
+      graph,
+      graph.add_tensorref({N, C_in, 1, 1}, vkapi::kHalf, w.data()),
+      utils::kBuffer,
+      0,
+      packed_k4);
+  const ValueRef staging = graph.set_output_tensor(packed);
+  graph.prepare();
+  graph.prepack();
+  graph.execute();
+  std::vector<executorch::aten::Half> out(packed_k4 * 16);
+  graph.maybe_cast_and_copy_from_staging(
+      staging, out.data(), out.size(), vkapi::kHalf);
+  size_t mismatches = 0;
+  for (int64_t k = 0; k < packed_k4 * 4; ++k) {
+    for (int64_t n = 0; n < N; ++n) {
+      const float expected = k < C_in ? float(w[n * C_in + k]) : 0.0f;
+      mismatches += float(out[k * 4 + n]) != expected;
+    }
+  }
+  EXPECT_EQ(mismatches, 0u);
+}
+
+namespace {
+
+// With `controls`, also the _dg_simt controls (the test graphs allow them).
+std::vector<const Conv2dPwCoopmatVariant*> runnable_direct_coopmat_variants(
+    const bool controls = false) {
+  ComputeGraph probe{GraphConfig()};
+  std::vector<const Conv2dPwCoopmatVariant*> out;
+  for (const Conv2dPwCoopmatVariant& v : conv2d_pw_coopmat_variants()) {
+    if (v.has(Conv2dPwCoopmatVariant::kDirect) &&
+        (controls || !v.has(Conv2dPwCoopmatVariant::kSimt)) &&
+        probe.float16_buffers_enabled() &&
+        conv2d_pw_coopmat_device_supports(probe, v)) {
+      out.push_back(&v);
+    }
+  }
+  return out;
+}
+
+// Checks that the direct route ran the variant (and, for split-K, the
+// run-time slice count merge) and no im2col or GEMM shader.
+void expect_direct_coopmat_dispatch(
+    const std::vector<std::string>& kernels,
+    const Conv2dPwCoopmatVariant& v) {
+  EXPECT_EQ(std::count(kernels.begin(), kernels.end(), std::string(v.name)), 1);
+  EXPECT_EQ(
+      dispatched(
+          kernels,
+          std::string("conv2d_pw_coopmat_skn_merge_") +
+              (v.fp32_accumulation ? "f32" : "f16") + "_half"),
+      v.k_slices > 1u);
+  EXPECT_FALSE(dispatched_prefix(kernels, "conv2d_im2col"));
+  EXPECT_FALSE(dispatched_prefix(kernels, "conv2d_gemm"));
+}
+
+} // namespace
+
+// Route direct_coopmat on every runnable _dg variant against the CPU
+// reference (bias in every case, a clamp after it in some): the edsr 3x3
+// 64 -> 64 layer on a 224x224 plane, stride 2, asymmetric padding, dilation 2
+// and (2, 3), dilation above the plane (only some taps live), 2048 input
+// channels with dilation 12, 3, 24 and 120 input channels, one-pixel outputs
+// (1x1 on a 1x1 plane, 3x3 without padding on 3x3) and 1x1 with stride 2.
+// Every _dg variant, the _dg_simt controls included.
+TEST(VulkanComputeGraphTest, conv2d_direct_coopmat_shapes) {
+  const auto variants = runnable_direct_coopmat_variants(/*controls=*/true);
+  if (variants.empty()) {
+    GTEST_SKIP() << "no _dg variant runs here";
+  }
+  struct Case {
+    const char* what;
+    int64_t C_in, C_out, H, W, K_h, K_w, stride, pad_h, pad_w;
+    std::array<int64_t, 3> stride_w_dilation;
+    bool clamp;
+  };
+  // clang-format off
+  const Case cases[] = {
+      {"3x3 64-64 224x224", 64, 64, 224, 224, 3, 3, 1, 1, 1, {0, 1, 1}, false},
+      {"3x3 s2 64-48 15x15", 64, 48, 15, 15, 3, 3, 2, 1, 1, {0, 1, 1}, true},
+      {"3x3 p(2,0) 32-40 13x17", 32, 40, 13, 17, 3, 3, 1, 2, 0, {0, 1, 1}, false},
+      {"3x3 d2 256-256 28x28", 256, 256, 28, 28, 3, 3, 1, 2, 2, {0, 2, 2}, false},
+      {"3x3 d(2,3) 64-48 14x14", 64, 48, 14, 14, 3, 3, 1, 2, 3, {0, 2, 3}, true},
+      {"3x3 s2 d2 64-48 15x15", 64, 48, 15, 15, 3, 3, 2, 2, 2, {0, 2, 2}, false},
+      {"3x3 d36 256-64 28x28", 256, 64, 28, 28, 3, 3, 1, 36, 36, {0, 36, 36}, false},
+      {"3x3 d(1,20) 64-40 9x9", 64, 40, 9, 9, 3, 3, 1, 1, 20, {0, 1, 20}, true},
+      {"3x3 d12 2048-40 28x28", 2048, 40, 28, 28, 3, 3, 1, 12, 12, {0, 12, 12}, true},
+      {"3x3 s2 3-32 33x33", 3, 32, 33, 33, 3, 3, 2, 1, 1, {0, 1, 1}, false},
+      {"7x7 s2 3-64 64x64", 3, 64, 64, 64, 7, 7, 2, 3, 3, {0, 1, 1}, false},
+      {"3x3 24-40 20x20", 24, 40, 20, 20, 3, 3, 1, 1, 1, {0, 1, 1}, false},
+      {"3x3 120-40 14x14", 120, 40, 14, 14, 3, 3, 1, 1, 1, {0, 1, 1}, true},
+      {"1x7 120-24 9x9", 120, 24, 9, 9, 1, 7, 1, 0, 3, {0, 1, 1}, false},
+      {"1x1 64-96 1x1", 64, 96, 1, 1, 1, 1, 1, 0, 0, {0, 1, 1}, false},
+      {"3x3 p0 256-64 3x3", 256, 64, 3, 3, 3, 3, 1, 0, 0, {0, 1, 1}, true},
+      {"1x1 s2 64-128 28x28", 64, 128, 28, 28, 1, 1, 2, 0, 0, {0, 1, 1}, false},
+      {"1x1 s2 3-24 15x15", 3, 24, 15, 15, 1, 1, 2, 0, 0, {0, 1, 1}, false},
+  };
+  // clang-format on
+  for (const Conv2dPwCoopmatVariant* v : variants) {
+    SCOPED_TRACE(v->name);
+    int ran = 0;
+    for (const Case& c : cases) {
+      SCOPED_TRACE(c.what);
+      std::optional<Im2colCoopmatConvGraph> g;
+      try {
+        g.emplace(
+            *v,
+            c.C_in,
+            c.C_out,
+            c.H,
+            c.W,
+            c.K_h,
+            c.K_w,
+            c.stride,
+            c.pad_h,
+            c.pad_w,
+            c.stride_w_dilation,
+            c.clamp ? std::make_optional(std::make_pair(-0.25f, 0.25f))
+                    : std::nullopt,
+            /*direct=*/true);
+      } catch (const vkapi::Error& e) {
+        // The one refusal a case may get: too few K steps for the slices.
+        const std::string what = e.what();
+        EXPECT_TRUE(
+            v->k_slices > 1u &&
+            what.find("fewer than two K steps") != std::string::npos)
+            << what;
+        continue;
+      }
+      expect_direct_coopmat_dispatch(g->execute_and_check(), *v);
+      ++ran;
+    }
+    EXPECT_GE(ran, v->k_slices > 1u ? 10 : int(std::size(cases)));
+  }
+}
+
+// A _dg variant keeps running on resizes, a one-pixel plane included (no
+// fallback kernel), with the taps of the build-time sizes.
+TEST(VulkanComputeGraphTest, conv2d_direct_coopmat_resize) {
+  const auto variants = runnable_direct_coopmat_variants();
+  if (variants.empty()) {
+    GTEST_SKIP() << "no _dg variant runs here";
+  }
+  for (const Conv2dPwCoopmatVariant* v : variants) {
+    SCOPED_TRACE(v->name);
+    Im2colCoopmatConvGraph g(
+        *v,
+        256,
+        256,
+        14,
+        14,
+        3,
+        3,
+        1,
+        1,
+        1,
+        {0, 1, 1},
+        std::nullopt,
+        /*direct=*/true);
+    for (const int64_t size : {14, 1, 9, 14}) {
+      SCOPED_TRACE(size);
+      g.resize(size, size);
+      expect_direct_coopmat_dispatch(g.execute_and_check(), *v);
+    }
+  }
+}
+
+// The route refuses variants without _dg, every _dg variant is refused by
+// the pointwise and im2col routes, and a convolution whose taps all read
+// padding is refused.
+TEST(VulkanComputeGraphTest, conv2d_direct_coopmat_refusals) {
+  const auto variants = runnable_direct_coopmat_variants();
+  if (variants.empty()) {
+    GTEST_SKIP() << "no _dg variant runs here";
+  }
+  EXPECT_ANY_THROW(Im2colCoopmatConvGraph(
+      *find_conv2d_pw_coopmat_variant(
+          "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"),
+      64,
+      64,
+      14,
+      14,
+      3,
+      3,
+      1,
+      1,
+      1,
+      {0, 1, 1},
+      std::nullopt,
+      /*direct=*/true));
+  for (const Conv2dPwCoopmatVariant* v : variants) {
+    SCOPED_TRACE(v->name);
+    EXPECT_ANY_THROW(PointwiseConvGraph(
+        vkapi::kHalf, 64, 64, 14, 14, 1, {Conv2dPwRequest::Kind::kCoopmat, v}));
+    EXPECT_ANY_THROW(Im2colCoopmatConvGraph(*v, 64, 64, 14, 14, 3, 3, 1, 1, 1));
+    // A 2x1 kernel with padding (2, 0) and dilation (4, 1) on a 1x8 plane:
+    // both taps read padding only.
+    ComputeGraph graph{GraphConfig()};
+    const ValueRef in = graph.add_tensor(
+        {1, 16, 1, 8}, vkapi::kHalf, utils::kTexture3D, utils::kChannelsPacked);
+    const ValueRef out = graph.add_tensor(
+        {1, 16, 1, 8}, vkapi::kHalf, utils::kTexture3D, utils::kChannelsPacked);
+    const std::vector<executorch::aten::Half> w(16 * 16 * 2, 0.5f);
+    const auto reason = conv2d_direct_coopmat_ineligible(
+        graph,
+        *v,
+        in,
+        graph.add_tensorref({16, 16, 2, 1}, vkapi::kHalf, w.data()),
+        graph.add_none(),
+        graph.add_scalar_list<int64_t>({1, 1}),
+        graph.add_scalar_list<int64_t>({2, 0}),
+        graph.add_scalar_list<int64_t>({4, 1}),
+        out,
+        /*transposed=*/false);
+    ASSERT_TRUE(reason.has_value());
+    EXPECT_NE(reason->find("no kernel tap reads the input"), std::string::npos)
+        << *reason;
+  }
+}
+
+namespace {
+
+// The opt-in switch ETVK_CONV2D_COOPMAT (change conv2d-coopmat-model-switch)
+// is read once per process: the _off tests run without it, the _on tests with
+// ETVK_CONV2D_COOPMAT=1, each skipping in the other setting.
+bool conv2d_coopmat_switch_set() {
+  const char* value = std::getenv("ETVK_CONV2D_COOPMAT");
+  return value != nullptr && std::strcmp(value, "1") == 0;
+}
+
+// A 2D convolution built by automatic routing (aten.convolution.default) in
+// FP16 or FP32, checked against a CPU reference (atol 0.1, rtol 0.01).
+class AutoConv2dGraph final {
+ public:
+  AutoConv2dGraph(
+      const vkapi::ScalarType dtype,
+      const int64_t C_in,
+      const int64_t C_out,
+      const int64_t H,
+      const int64_t W,
+      const int64_t K_h,
+      const int64_t K_w,
+      const std::array<int64_t, 2> stride,
+      const std::array<int64_t, 2> pad,
+      const std::array<int64_t, 2> dil,
+      const bool transposed_input_view = false)
+      : dtype_(dtype),
+        C_in_(C_in),
+        C_out_(C_out),
+        H_(H),
+        W_(W),
+        K_h_(K_h),
+        K_w_(K_w),
+        stride_(stride),
+        pad_(pad),
+        dil_(dil),
+        transposed_input_view_(transposed_input_view),
+        Ho_((H + 2 * pad[0] - dil[0] * (K_h - 1) - 1) / stride[0] + 1),
+        Wo_((W + 2 * pad[1] - dil[1] * (K_w - 1) - 1) / stride[1] + 1),
+        graph_(make_config()) {
+    std::mt19937 rng(4099);
+    std::uniform_real_distribution<float> unit(-1.0f, 1.0f);
+    const float s = 1.0f / std::sqrt(float(C_in * K_h * K_w));
+    weight_.resize(C_out * C_in * K_h * K_w);
+    for (float& v : weight_) {
+      v = round(unit(rng) * s);
+    }
+    bias_.resize(C_out);
+    for (float& v : bias_) {
+      v = round(unit(rng));
+    }
+    weight_half_.assign(weight_.begin(), weight_.end());
+    bias_half_.assign(bias_.begin(), bias_.end());
+    const bool half = dtype == vkapi::kHalf;
+    input_ = graph_.add_input_tensor(
+        {1, C_in, H, W}, dtype, utils::kTexture3D, utils::kChannelsPacked);
+    // The convolution reads a view of the input with H and W swapped by its
+    // axis map (square planes only): element (c, h, w) is input (c, w, h).
+    ValueRef conv_in = input_.value;
+    if (transposed_input_view) {
+      VK_CHECK_COND(H == W);
+      conv_in = graph_.add_tensor_view(input_.value);
+      graph_.virtual_transpose(conv_in, 2, 3);
+      VK_CHECK_COND(!graph_.has_standard_axis_map(conv_in));
+    }
+    out_ = graph_.add_tensor(
+        {1, C_out, Ho_, Wo_}, dtype, utils::kTexture3D, utils::kChannelsPacked);
+    const std::vector<int64_t> w_sizes = {C_out, C_in, K_h, K_w};
+    VK_GET_OP_FN("aten.convolution.default")
+    (graph_,
+     {conv_in,
+      half ? graph_.add_tensorref(w_sizes, dtype, weight_half_.data())
+           : graph_.add_tensorref(w_sizes, dtype, weight_.data()),
+      half ? graph_.add_tensorref({C_out}, dtype, bias_half_.data())
+           : graph_.add_tensorref({C_out}, dtype, bias_.data()),
+      graph_.add_scalar_list<int64_t>({stride[0], stride[1]}),
+      graph_.add_scalar_list<int64_t>({pad[0], pad[1]}),
+      graph_.add_scalar_list<int64_t>({dil[0], dil[1]}),
+      graph_.add_scalar<bool>(false),
+      graph_.add_scalar_list<int64_t>({0, 0}),
+      graph_.add_scalar<int64_t>(1),
+      out_});
+    out_staging_ = graph_.set_output_tensor(out_);
+    graph_.prepare();
+    graph_.prepack();
+  }
+
+  // `view_reference`: with a transposed input view, compare with the
+  // convolution of the view (true) or of the input as stored (false).
+  std::vector<std::string> execute_and_check(const bool view_reference = true) {
+    const bool transposed_reference = transposed_input_view_ && view_reference;
+    std::mt19937 rng(13 + H_ * 131 + W_);
+    std::uniform_real_distribution<float> unit(-1.0f, 1.0f);
+    std::vector<float> x(C_in_ * H_ * W_);
+    for (float& v : x) {
+      v = round(unit(rng));
+    }
+    std::vector<float> y(C_out_ * Ho_ * Wo_);
+    if (dtype_ == vkapi::kHalf) {
+      std::vector<executorch::aten::Half> xh(x.begin(), x.end());
+      graph_.maybe_cast_and_copy_into_staging(
+          input_.staging, xh.data(), xh.size(), dtype_);
+      graph_.execute();
+      std::vector<executorch::aten::Half> yh(y.size());
+      graph_.maybe_cast_and_copy_from_staging(
+          out_staging_, yh.data(), yh.size(), dtype_);
+      y.assign(yh.begin(), yh.end());
+    } else {
+      graph_.maybe_cast_and_copy_into_staging(
+          input_.staging, x.data(), x.size(), dtype_);
+      graph_.execute();
+      graph_.maybe_cast_and_copy_from_staging(
+          out_staging_, y.data(), y.size(), dtype_);
+    }
+    size_t mismatches = 0;
+    for (int64_t n = 0; n < C_out_; ++n) {
+      for (int64_t oy = 0; oy < Ho_; ++oy) {
+        for (int64_t ox = 0; ox < Wo_; ++ox) {
+          double expected = bias_[n];
+          for (int64_t c = 0; c < C_in_; ++c) {
+            for (int64_t ki = 0; ki < K_h_; ++ki) {
+              const int64_t iy = oy * stride_[0] - pad_[0] + ki * dil_[0];
+              if (iy < 0 || iy >= H_) {
+                continue;
+              }
+              for (int64_t kj = 0; kj < K_w_; ++kj) {
+                const int64_t ix = ox * stride_[1] - pad_[1] + kj * dil_[1];
+                if (ix >= 0 && ix < W_) {
+                  expected +=
+                      double(
+                          weight_[((n * C_in_ + c) * K_h_ + ki) * K_w_ + kj]) *
+                      (transposed_reference ? x[(c * H_ + ix) * W_ + iy]
+                                            : x[(c * H_ + iy) * W_ + ix]);
+                }
+              }
+            }
+          }
+          const double actual = y[(n * Ho_ + oy) * Wo_ + ox];
+          mismatches += !std::isfinite(actual) ||
+              !(std::abs(actual - expected) <= 0.1 + 0.01 * std::abs(expected));
+        }
+      }
+    }
+    EXPECT_EQ(mismatches, 0u);
+    std::vector<std::string> kernels;
+    graph_.context()->querypool().extract_results();
+    for (const auto& result :
+         graph_.context()->querypool().get_shader_timestamp_data()) {
+      kernels.push_back(result.kernel_name);
+    }
+    return kernels;
+  }
+
+ private:
+  static GraphConfig make_config() {
+    GraphConfig config;
+    config.enable_querypool = true;
+    return config;
+  }
+
+  float round(const float v) const {
+    return dtype_ == vkapi::kHalf ? float(executorch::aten::Half(v)) : v;
+  }
+
+  const vkapi::ScalarType dtype_;
+  const int64_t C_in_, C_out_, H_, W_, K_h_, K_w_;
+  const std::array<int64_t, 2> stride_, pad_, dil_;
+  const bool transposed_input_view_;
+  const int64_t Ho_, Wo_;
+  std::vector<float> weight_;
+  std::vector<float> bias_;
+  std::vector<executorch::aten::Half> weight_half_;
+  std::vector<executorch::aten::Half> bias_half_;
+  ComputeGraph graph_;
+  IOValueRef input_;
+  ValueRef out_;
+  ValueRef out_staging_;
+};
+
+// A fixture of the switch tests and the shaders automatic routing dispatched
+// for it at commit 1370896300 (before the switch) on Arc B580, recorded with
+// etvk_ops_bench route auto; staging copies excluded.
+struct SwitchFixture final {
+  vkapi::ScalarType dtype;
+  int64_t C_in, C_out, H, W, K, stride, pad, dil;
+  std::vector<std::string> legacy_b580;
+
+  AutoConv2dGraph build(const bool transposed_input_view = false) const {
+    return AutoConv2dGraph(
+        dtype,
+        C_in,
+        C_out,
+        H,
+        W,
+        K,
+        K,
+        {stride, stride},
+        {pad, pad},
+        {dil, dil},
+        transposed_input_view);
+  }
+};
+
+const SwitchFixture kOff1x1 =
+    {vkapi::kHalf, 64, 96, 14, 14, 1, 1, 0, 1, {"conv2d_pw_tiled_bufw_half"}};
+const SwitchFixture kOff3x3 = {
+    vkapi::kHalf,
+    64,
+    128,
+    14,
+    14,
+    3,
+    1,
+    1,
+    1,
+    {"conv2d_im2col_texture2d_half", "conv2d_gemm_texture2d_half"}};
+const SwitchFixture kOffDilated =
+    {vkapi::kHalf, 64, 64, 28, 28, 3, 1, 2, 2, {"conv2d_2x2x8_border_half"}};
+// No table row on any device.
+const SwitchFixture kMiss =
+    {vkapi::kHalf, 64, 96, 13, 13, 1, 1, 0, 1, {"conv2d_pw_tiled_bufw_half"}};
+// Configurations with a B580 table row, in FP16 (the row's dtype) and in FP32,
+// which both routes refuse.
+const SwitchFixture kRow1x1 =
+    {vkapi::kHalf, 96, 40, 14, 14, 1, 1, 0, 1, {"conv2d_pw_tiled_bufw_half"}};
+const SwitchFixture kRow1x1Fp32 = {
+    vkapi::kFloat,
+    96,
+    40,
+    14,
+    14,
+    1,
+    1,
+    0,
+    1,
+    {"conv2d_pw_tiled_4x8_bufw_float"}};
+const SwitchFixture kRow3x3 =
+    {vkapi::kHalf, 192, 48, 7, 7, 3, 1, 1, 1, {"conv2d_1x1x4_half"}};
+const SwitchFixture kRow3x3Fp32 =
+    {vkapi::kFloat, 192, 48, 7, 7, 3, 1, 1, 1, {"conv2d_1x1x4_float"}};
+
+VkPhysicalDeviceProperties device_properties() {
+  VkPhysicalDeviceProperties props;
+  vkGetPhysicalDeviceProperties(
+      api::context()->adapter_ptr()->physical_handle(), &props);
+  return props;
+}
+
+bool device_is_b580() {
+  const VkPhysicalDeviceProperties props = device_properties();
+  return props.vendorID == 0x8086 && props.deviceID == 0xe20b;
+}
+
+// The table row of the running device for the fixture's configuration and
+// precision.
+const Conv2dCoopmatTableRow* table_row(const SwitchFixture& f) {
+  const VkPhysicalDeviceProperties props = device_properties();
+  const char* const precision = f.dtype == vkapi::kHalf ? "fp16" : "fp32";
+  for (const Conv2dCoopmatTableRow& r : kConv2dCoopmatTable) {
+    if (r.vendor_id == props.vendorID && r.device_id == props.deviceID &&
+        std::strcmp(r.precision, precision) == 0 && r.c_in == f.C_in &&
+        r.c_out == f.C_out && r.in_h == f.H && r.in_w == f.W && r.k_h == f.K &&
+        r.k_w == f.K && r.stride_h == f.stride && r.stride_w == f.stride &&
+        r.padding_h == f.pad && r.padding_w == f.pad && r.dilation_h == f.dil &&
+        r.dilation_w == f.dil) {
+      return &r;
+    }
+  }
+  return nullptr;
+}
+
+// Builds and runs the fixture (output checked against the CPU reference) and
+// checks it dispatches no cooperative-matrix shader and, on B580, exactly the
+// shaders of automatic routing at 1370896300.
+// With `transposed_input_view` the input is a view with H and W swapped, and
+// the output is checked against the convolution of the input as stored (what
+// the stock kernels compute).
+void expect_legacy_dispatch(
+    const SwitchFixture& f,
+    const bool transposed_input_view = false) {
+  SCOPED_TRACE(
+      std::to_string(f.C_in) + "-" + std::to_string(f.C_out) + " k" +
+      std::to_string(f.K) + " " + std::to_string(f.H) + "x" +
+      std::to_string(f.W) + (f.dtype == vkapi::kHalf ? " fp16" : " fp32") +
+      (transposed_input_view ? " transposed view" : ""));
+  AutoConv2dGraph g = f.build(transposed_input_view);
+  std::vector<std::string> kernels =
+      g.execute_and_check(/*view_reference=*/!transposed_input_view);
+  kernels.erase(
+      std::remove_if(
+          kernels.begin(),
+          kernels.end(),
+          [](const std::string& k) {
+            return k.rfind("nchw_to_", 0) == 0 || k.rfind("image_to_", 0) == 0;
+          }),
+      kernels.end());
+  EXPECT_FALSE(dispatched_prefix(kernels, "conv2d_pw_coopmat"));
+  if (device_is_b580()) {
+    EXPECT_EQ(kernels, f.legacy_b580);
+  }
+}
+
+} // namespace
+
+// Switch off: automatic routing dispatches the shaders it dispatched before the
+// switch existed, also for configurations that have a table row on this
+// device.
+TEST(VulkanComputeGraphTest, conv2d_coopmat_switch_off) {
+  if (conv2d_coopmat_switch_set()) {
+    GTEST_SKIP() << "ETVK_CONV2D_COOPMAT=1";
+  }
+  for (const SwitchFixture* f :
+       {&kOff1x1, &kOff3x3, &kOffDilated, &kMiss, &kRow1x1, &kRow3x3}) {
+    expect_legacy_dispatch(*f);
+  }
+  expect_legacy_dispatch(kRow1x1, /*transposed_input_view=*/true);
+}
+
+// Switch on: a table configuration dispatches the row's variant; a
+// configuration without a row dispatches the switch-off shaders; the same
+// configuration in FP32 dispatches the switch-off shaders, or the variant of
+// its own fp32 row where it has one; every output matches the CPU reference.
+TEST(VulkanComputeGraphTest, conv2d_coopmat_switch_on) {
+  if (!conv2d_coopmat_switch_set()) {
+    GTEST_SKIP() << "needs ETVK_CONV2D_COOPMAT=1";
+  }
+  expect_legacy_dispatch(kMiss);
+  bool any_row = false;
+  for (const auto& [hit, refused] :
+       {std::pair{&kRow1x1, &kRow1x1Fp32}, std::pair{&kRow3x3, &kRow3x3Fp32}}) {
+    const Conv2dCoopmatTableRow* row = table_row(*hit);
+    if (row == nullptr) {
+      continue;
+    }
+    any_row = true;
+    SCOPED_TRACE(row->variant);
+    {
+      AutoConv2dGraph g = hit->build();
+      const auto kernels = g.execute_and_check();
+      EXPECT_TRUE(
+          dispatched(kernels, row->variant) ||
+          dispatched(
+              kernels,
+              std::string(row->variant)
+                      .substr(0, std::strlen(row->variant) - 5) +
+                  "_ck_half"));
+    }
+    if (const Conv2dCoopmatTableRow* fp32_row = table_row(*refused)) {
+      SCOPED_TRACE(fp32_row->variant);
+      AutoConv2dGraph g = refused->build();
+      EXPECT_TRUE(dispatched(g.execute_and_check(), fp32_row->variant));
+    } else {
+      expect_legacy_dispatch(*refused);
+    }
+  }
+  if (!any_row) {
+    GTEST_SKIP() << "the fixtures have no table row on this device";
+  }
+}
+
+// Switch on, a pointwise configuration with a table row whose input is a view
+// with H and W swapped by its axis map: the pointwise route refuses it
+// (design D1 of conv2d-coopmat-evidence-hardening) and the stock route runs it
+// with the switch-off shaders. The stock 1x1 kernel also reads texels (w, h,
+// c4) directly, so its output is the convolution of the input as stored, not
+// of the view, as with the switch off.
+TEST(VulkanComputeGraphTest, conv2d_coopmat_switch_on_refuses_transposed_view) {
+  if (!conv2d_coopmat_switch_set()) {
+    GTEST_SKIP() << "needs ETVK_CONV2D_COOPMAT=1";
+  }
+  const Conv2dCoopmatTableRow* row = table_row(kRow1x1);
+  if (row == nullptr) {
+    GTEST_SKIP() << "the fixture has no table row on this device";
+  }
+  SCOPED_TRACE(row->variant);
+  {
+    AutoConv2dGraph g = kRow1x1.build();
+    EXPECT_TRUE(dispatched(g.execute_and_check(), row->variant));
+  }
+  expect_legacy_dispatch(kRow1x1, /*transposed_input_view=*/true);
 }

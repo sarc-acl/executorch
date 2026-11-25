@@ -913,6 +913,28 @@ def register_max_pool2d_with_indices():
 # =============================================================================
 
 
+def conv_operands_are_constant(
+    node: torch.fx.Node, constant_nodes: AbstractSet[torch.fx.Node]
+) -> bool:
+    """
+    Every convolution route prepacks the weights and the bias on the host
+    (PrepackNode reads a TensorRef), so both must be constants; a weight or bias
+    computed in the graph or fed in as a model input stays on the CPU. Also
+    holds for et_vk.conv2d.with_epilogue, whose first nine arguments are the
+    convolution's and whose residual scale is prepacked as well.
+    """
+    weight, bias = node.args[1], node.args[2]
+    scale = (
+        node.args[10]
+        if node.target == exir_ops.edge.et_vk.conv2d.with_epilogue
+        else None
+    )
+    return all(
+        operand is None or utils.is_constant_operand(operand, constant_nodes)
+        for operand in (bias, scale)
+    ) and utils.is_constant_operand(weight, constant_nodes)
+
+
 @update_features(
     [
         exir_ops.edge.aten.convolution.default,
@@ -981,6 +1003,11 @@ def register_convolution_cpp_ops():
         inputs = [input_storage] + [utils.NO_STORAGE] * 10
         return inputs, output_storage
 
+    def check_conv_constants(
+        node: torch.fx.Node, constant_nodes: AbstractSet[torch.fx.Node]
+    ) -> bool:
+        return conv_operands_are_constant(node, constant_nodes)
+
     return OpFeatures(
         inputs_storage=[
             utils.CHANNELS_PACKED_TEXTURE,  # input
@@ -999,6 +1026,7 @@ def register_convolution_cpp_ops():
         supports_resize=True,
         supports_prepacking=True,
         are_node_inputs_supported_fn=check_conv_node,
+        are_node_inputs_supported_with_constants_fn=check_conv_constants,
         pick_io_storage_fn=pick_conv_storage,
     )
 
@@ -1027,6 +1055,7 @@ def register_conv2d_with_epilogue():
         inputs_dtypes=utils.FP_T,
         supports_resize=True,
         supports_prepacking=True,
+        are_node_inputs_supported_with_constants_fn=conv_operands_are_constant,
     )
 
 

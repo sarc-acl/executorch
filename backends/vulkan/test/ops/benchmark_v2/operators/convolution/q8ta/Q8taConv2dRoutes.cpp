@@ -5,7 +5,10 @@
 // LICENSE file in the root directory of this source tree.
 
 #include <executorch/backends/vulkan/runtime/graph/ops/OperatorRegistry.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/q8ta/Q8taConv2d.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/q8ta/Q8taConv2dCommon.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/q8ta/Q8taConv2dCoopmat.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/q8ta/Q8taConv2dDW.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/q8ta/Q8taConv2dDirect.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/q8ta/Q8taConv2dPW.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/q8ta/im2col/Q8taConv2dIm2Col.h>
@@ -200,6 +203,83 @@ Json build_pw_auto(
   return build_pointwise(graph, args, options, DotRoute::Auto, "pw_auto");
 }
 
+// Change conv2d-all-used-kernels: a q8ta_conv2d_pw_coopmat variant by name
+// (route pw_coopmat for a 1x1 variant, im2col_coopmat for a _dg variant).
+Json build_coopmat(
+    ComputeGraph& graph,
+    const std::vector<ValueRef>& args,
+    const Json& options,
+    const bool direct,
+    const bool pw_operator) {
+  check_options(options, {"variant"});
+  if (!options.contains("variant") || !options.at("variant").is_string()) {
+    throw std::invalid_argument("the coopmat routes require a variant name");
+  }
+  const std::string name = options.at("variant");
+  const Q8taConv2dCoopmatVariant* const variant =
+      find_q8ta_conv2d_coopmat_variant(name);
+  supported(
+      variant != nullptr, "Unknown q8ta_conv2d_pw_coopmat variant: " + name);
+  supported(
+      variant->direct == direct,
+      direct ? "route im2col_coopmat requires a _dg variant"
+             : "route pw_coopmat requires a variant without _dg");
+  conv_shape(graph, args);
+  if (const auto reason =
+          q8ta_conv2d_coopmat_ineligible(graph, *variant, args)) {
+    throw UnsupportedRoute(name + " cannot run this case: " + *reason);
+  }
+  // The requantization of the route stock takes for this operator call.
+  const bool direct_requant = !pw_operator &&
+      (!q8ta_conv2d_uses_im2col(graph, args) ||
+       !q8ta_conv2d_im2col_feasible(graph, args));
+  q8ta_conv2d_coopmat_impl(graph, *variant, args, direct_requant);
+  return selected(
+      direct ? "im2col_coopmat" : "pw_coopmat",
+      {{"variant", name}, {"direct_requant", direct_requant}});
+}
+Json build_pw_coopmat(
+    ComputeGraph& graph,
+    const std::vector<ValueRef>& args,
+    const Json& options) {
+  return build_coopmat(graph, args, options, false, true);
+}
+Json build_pw_coopmat_conv(
+    ComputeGraph& graph,
+    const std::vector<ValueRef>& args,
+    const Json& options) {
+  return build_coopmat(graph, args, options, false, false);
+}
+Json build_im2col_coopmat(
+    ComputeGraph& graph,
+    const std::vector<ValueRef>& args,
+    const Json& options) {
+  return build_coopmat(graph, args, options, true, false);
+}
+
+// Change conv2d-all-used-kernels, part D: q8ta_conv2d_dw with a width tile
+// (variant q8ta_conv2d_dw, q8ta_conv2d_dw_w2 or q8ta_conv2d_dw_w1).
+Json build_dw_tile(
+    ComputeGraph& graph,
+    const std::vector<ValueRef>& args,
+    const Json& options) {
+  check_options(options, {"variant"});
+  if (!options.contains("variant") || !options.at("variant").is_string()) {
+    throw std::invalid_argument("route dw_tile requires a variant name");
+  }
+  const std::string name = options.at("variant");
+  const uint32_t tile_w = name == "q8ta_conv2d_dw" ? 4u
+      : name == "q8ta_conv2d_dw_w2"                ? 2u
+      : name == "q8ta_conv2d_dw_w1"                ? 1u
+                                                   : 0u;
+  supported(tile_w != 0u, "Unknown q8ta_conv2d_dw variant: " + name);
+  supported(
+      args.size() == 16u && graph.size_at<int64_t>(-4, args.at(0)) == 1,
+      "route dw_tile requires a batch-1 q8ta_conv2d_dw call");
+  q8ta_conv2d_dw_tiled_impl(graph, args, tile_w);
+  return selected("dw_tile", {{"variant", name}});
+}
+
 Json build_legacy_4w4c(
     ComputeGraph& graph,
     const std::vector<ValueRef>& args,
@@ -247,6 +327,9 @@ Json inspect_q8ta_conv2d_route(
     if (name == "q8ta_im2col") {
       return selected("im2col");
     }
+    if (name.rfind("q8ta_conv2d_pw_coopmat", 0) == 0) {
+      return selected("coopmat");
+    }
     if (name.rfind("q8ta_conv2d_pw", 0) == 0) {
       return selected("pointwise");
     }
@@ -280,6 +363,7 @@ REGISTER_OPERATOR_ROUTES {
       et_vk.q8ta_conv2d.default, legacy_4w4c, build_legacy_4w4c);
   REGISTER_OPERATOR_ROUTE(
       et_vk.q8ta_conv2d_dw.default, legacy_4w4c, build_legacy_4w4c);
+  REGISTER_OPERATOR_ROUTE(et_vk.q8ta_conv2d_dw.default, dw_tile, build_dw_tile);
   REGISTER_OPERATOR_ROUTE(
       et_vk.q8ta_conv2d_pw.default, legacy_4w4c, build_legacy_4w4c);
   REGISTER_OPERATOR_ROUTE(
@@ -287,6 +371,12 @@ REGISTER_OPERATOR_ROUTES {
   REGISTER_OPERATOR_ROUTE(
       et_vk.q8ta_conv2d_pw.default, pw_unsigned, build_pw_unsigned);
   REGISTER_OPERATOR_ROUTE(et_vk.q8ta_conv2d_pw.default, pw_auto, build_pw_auto);
+  REGISTER_OPERATOR_ROUTE(
+      et_vk.q8ta_conv2d_pw.default, pw_coopmat, build_pw_coopmat);
+  REGISTER_OPERATOR_ROUTE(
+      et_vk.q8ta_conv2d.default, pw_coopmat, build_pw_coopmat_conv);
+  REGISTER_OPERATOR_ROUTE(
+      et_vk.q8ta_conv2d.default, im2col_coopmat, build_im2col_coopmat);
   REGISTER_ROUTE_INSPECTOR(
       et_vk.q8ta_conv2d.default, inspect_q8ta_conv2d_route);
   REGISTER_ROUTE_INSPECTOR(

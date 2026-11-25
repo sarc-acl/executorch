@@ -66,7 +66,7 @@ $if W16:
   // The packed weights as uvec4: one element is two adjacent k entries
   // (4 output channels each) of a 4OC x 4IC block.
   ${layout_declare_buffer(B, "r", "t_weight_u4", "uint", is_scalar_array=False)}
-$elif K_SLICES > 1:
+$elif K_SLICES > 1 or CHUNKED:
   // The packed weights followed by the split-K scratch, as uvec2: one element
   // is one f16vec4 weight entry, or one fp16 (half an fp32) scratch texel.
   ${layout_declare_buffer(B, "rw", "t_weight_u2", "uint", is_scalar_array=False, vec_size=2)}
@@ -113,6 +113,15 @@ ${layout_declare_spec_const(C, "int", "activation_op", "0")}
 ${layout_declare_spec_const(C, "bool", "has_residual", "false")}
 ${layout_declare_spec_const(C, "bool", "has_scale", "false")}
 ${layout_declare_spec_const(C, "int", "residual_op", "0")}
+$if DIRECT:
+  // Direct gather (_dg): input channels, the live kernel taps (rows x
+  // columns) and the dilation. stride_h, stride_w are the stride and
+  // padding_h, padding_w the padding less the first live tap's offset.
+  ${layout_declare_spec_const(C, "uint", "dg_in_channels", "4")}
+  ${layout_declare_spec_const(C, "uint", "dg_taps_h", "1")}
+  ${layout_declare_spec_const(C, "uint", "dg_taps_w", "1")}
+  ${layout_declare_spec_const(C, "uint", "dg_dilation_h", "1")}
+  ${layout_declare_spec_const(C, "uint", "dg_dilation_w", "1")}
 
 #include "conv2d_epilogue.glslh"
 
@@ -125,6 +134,12 @@ $if ALIGNED:
   #define ALIGNED
 $if CLAMP_N:
   #define CLAMP_N
+$if ASYNC_A:
+  #define ASYNC_A
+$if A_PAD_SINK:
+  #define A_PAD_SINK
+$if SG_DRAIN:
+  #define SG_DRAIN
 $if W16:
   #define W16
 $if IMG_INPUT:
@@ -141,9 +156,20 @@ $if I2C:
   #define I2C
   // The first push constant carries the tile's first output row.
   #define I2C_OH_OFFSET stride_h
-$if K_SLICES > 1:
+$if DIRECT:
+  #define DIRECT
+$if SIMT:
+  #define SIMT
+$if K_SLICES > 1 or CHUNKED:
   #define SPLIT_K
   const uint K_SLICES = ${K_SLICES};
+$if CHUNKED:
+  // The tile's first K slice in the scratch, the chunk's first weight row and
+  // the weight rows before the scratch (stride_h carries I2C_OH_OFFSET).
+  #define CHUNKED
+  #define CHUNK_SLICE_BASE stride_w
+  #define CHUNK_W_K4_BASE padding_h
+  #define CHUNK_SCRATCH_K4 padding_w
 
 $if globals().get("PHASE_TIMING", "0") not in ("", "0"):
   // Debug-only phase ablation (task 5.2): emitted only in an instrumented

@@ -30,6 +30,9 @@ conv2d_pw_coopmat:
     DIAG_ONCE: false
     ALIGNED: false
     CLAMP_N: false
+    ASYNC_A: false
+    A_PAD_SINK: false
+    SG_DRAIN: false
     W16: false
     IMG_INPUT: false
     NO_EPILOGUE: false
@@ -38,6 +41,9 @@ conv2d_pw_coopmat:
     DIRECT_B: false
     K_SLICES: 1
     I2C: false
+    CHUNKED: false
+    DIRECT: false
+    SIMT: false
   shader_variants:
     # Intel Xe2 (Arc B580, Arc Pro B70): MMA 8x16x16, subgroup 16, K step 16,
     # fragment-contiguous shared memory. Subgroup grids: OUT/DEVICES.md rule
@@ -1831,3 +1837,1853 @@ conv2d_pw_coopmat:
       SUBGROUP_SIZE: 32
       ACC_TYPE: f32
       I2C: true
+    # Chunked forms (_ck, body option CHUNKED) of the timed _i2c variants: route im2col_coopmat runs one
+    # per input-channel chunk when the gathered matrix is deeper than the 3D image limit
+    # (conv2d-dilated-coopmat). Each is its _i2c form plus CHUNKED.
+    - NAME: conv2d_pw_coopmat_xe2_t128x128_f16_alc_i2c_ck_half
+      MMA_M: 8
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk2_i2c_ck_half
+      MMA_M: 8
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_i2c_ck_half
+      MMA_M: 8
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_i2c_ck_half
+      MMA_M: 8
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk2_i2c_ck_half
+      MMA_M: 8
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_ck_half
+      MMA_M: 8
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_sk4_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f32_alc_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f32_alc_sk2_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f16_alc_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f16_alc_sk2_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f16_alc_sk4_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_sk2_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk2_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk4_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk2_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f16_alc_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f16_alc_sk2_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f16_alc_sk4_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f32_alc_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk2_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      I2C: true
+      CHUNKED: true
+    # Chunked forms of the remaining requestable _i2c variants (conv2d-dilated-coopmat review): every _i2c
+    # variant can run a gathered matrix deeper than the 3D image limit.
+    - NAME: conv2d_pw_coopmat_xe2_t128x128_f16_i2c_ck_half
+      MMA_M: 8
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_i2c_ck_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_i2c_ck_half
+      MMA_M: 8
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f32_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f16_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f32_i2c_ck_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f16_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      I2C: true
+      CHUNKED: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f32_i2c_ck_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      I2C: true
+      CHUNKED: true
+    # Direct-gather forms (_dg, body option DIRECT) of the short-list variants: route direct_coopmat reads
+    # A from the convolution input with stride, padding and dilation in the shader, no im2col scratch
+    # (conv2d-coopmat-direct-gather). Each is its parent plus DIRECT.
+    - NAME: conv2d_pw_coopmat_xe2_t128x128_f16_alc_dg_half
+      MMA_M: 8
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk2_dg_half
+      MMA_M: 8
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half
+      MMA_M: 8
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half
+      MMA_M: 8
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk2_dg_half
+      MMA_M: 8
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half
+      MMA_M: 8
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_dg_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_dg_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_dg_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_sk2_dg_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_dg_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk2_dg_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f32_alc_dg_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk2_dg_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    # Matrix-instruction controls (_simt, conv2d-coopmat-evidence-hardening
+    # design D5): each the parent above plus SIMT, benchmark-only.
+    - NAME: conv2d_pw_coopmat_xe2_t128x128_f16_alc_simt_half
+      MMA_M: 8
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_simt_half
+      MMA_M: 8
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_xe2_t128x128_f16_alc_dg_simt_half
+      MMA_M: 8
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_simt_half
+      MMA_M: 8
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_simt_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_simt_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_dg_simt_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_dg_simt_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_simt_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f32_alc_simt_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_dg_simt_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+      SIMT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t128x128_f32_alc_dg_simt_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+      SIMT: true
+    # N-tile-32 forms for layers of at most 32 output channels (change
+    # conv2d-all-used-kernels, part C): _alc, split-K and _dg of the 64x32 tile
+    # (Xe2 on a 2x4 subgroup grid, so that every subgroup owns 16x16 of real columns).
+    - NAME: conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+    - NAME: conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+    - NAME: conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_sk2_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_sk4_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+    - NAME: conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_sk2_dg_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_sk4_dg_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t64x32_f16_alc_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+    - NAME: conv2d_pw_coopmat_amd_t64x32_f16_alc_sk2_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_amd_t64x32_f16_alc_sk4_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+    - NAME: conv2d_pw_coopmat_amd_t64x32_f16_alc_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t64x32_f16_alc_sk2_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t64x32_f16_alc_sk4_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t64x32_f16_alc_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+    - NAME: conv2d_pw_coopmat_nvidia_t64x32_f16_alc_sk2_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_nvidia_t64x32_f16_alc_sk4_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+    - NAME: conv2d_pw_coopmat_nvidia_t64x32_f16_alc_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t64x32_f16_alc_sk2_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t64x32_f16_alc_sk4_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      DIRECT: true
+    # N-tile-64 forms for layers of 33 to 64 output channels (change
+    # conv2d-all-used-kernels, part C): _dg and split-K of the 64x64 tile.
+    - NAME: conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_sk2_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_sk2_dg_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_sk4_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+    - NAME: conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_sk4_dg_half
+      MMA_M: 8
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 16
+      ACC_TYPE: f16
+      FRAG_LAYOUT: true
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 4
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t64x64_f16_alc_half
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+    - NAME: conv2d_pw_coopmat_nvidia_t64x64_f16_alc_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t64x64_f16_alc_sk2_half
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_nvidia_t64x64_f16_alc_sk2_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 16
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      K_SLICES: 2
+      DIRECT: true
+    # Radeon 780M: no wait for the input prefetch (_af).
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_af_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 32
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_sk2_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_sk2_dg_half
+      WG_TILE_M: 16
+      WG_TILE_N: 32
+      WG_TILE_K: 16
+      SG_GRID_X: 1
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f16
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_af_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_af_sk2_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_af_dg_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_af_sk2_dg_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_af_sk4_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 4
+    - NAME: conv2d_pw_coopmat_amd_t128x128_f32_alc_af_sk4_dg_half
+      WG_TILE_M: 128
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 4
+      DIRECT: true
+    # Radeon 780M: _af tiles of at most 32 KiB of shared memory, so a compute unit holds two work groups.
+    - NAME: conv2d_pw_coopmat_amd_t96x128_f32_alc_af_half
+      WG_TILE_M: 96
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t128x64_f32_alc_af_half
+      WG_TILE_M: 128
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+    - NAME: conv2d_pw_coopmat_amd_t128x64_f32_alc_af_dg_half
+      WG_TILE_M: 128
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+    # Radeon 780M: split-K forms of the 32 KiB _af tiles.
+    - NAME: conv2d_pw_coopmat_amd_t96x128_f32_alc_af_sk2_half
+      WG_TILE_M: 96
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_amd_t96x128_f32_alc_af_sk4_half
+      WG_TILE_M: 96
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 4
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk2_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk2_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk4_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 4
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk4_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 4
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk2_half
+      WG_TILE_M: 128
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk2_dg_half
+      WG_TILE_M: 128
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk4_half
+      WG_TILE_M: 128
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 4
+    - NAME: conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk4_dg_half
+      WG_TILE_M: 128
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 4
+      DIRECT: true
+    # Radeon 780M: mid-size _af tiles.
+    - NAME: conv2d_pw_coopmat_amd_t32x64_f32_alc_af_half
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+    - NAME: conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_half
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sk2_half
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sk2_dg_half
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t64x64_f32_alc_af_half
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+    - NAME: conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sk2_half
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sk2_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      DIRECT: true
+    # Radeon 780M: t96x128 staging store without a branch per pass (_ps).
+    - NAME: conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_half
+      WG_TILE_M: 96
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      A_PAD_SINK: true
+    - NAME: conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sk2_half
+      WG_TILE_M: 96
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      A_PAD_SINK: true
+      K_SLICES: 2
+    - NAME: conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sk4_half
+      WG_TILE_M: 96
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      A_PAD_SINK: true
+      K_SLICES: 4
+    # Radeon 780M: subgroup drain (_sd), no work-group barrier after the K loop.
+    - NAME: conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sd_half
+      WG_TILE_M: 96
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      A_PAD_SINK: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sd_half
+      WG_TILE_M: 128
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 4
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk2_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 4
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_half
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_half
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk2_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      DIRECT: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 4
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 4
+      DIRECT: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_half
+      WG_TILE_M: 32
+      WG_TILE_N: 64
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 1
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      K_SLICES: 2
+      DIRECT: true
+      SG_DRAIN: true

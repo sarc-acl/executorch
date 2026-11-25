@@ -26,7 +26,9 @@
  * the bias, apply the epilogue (both in VEC4_T, f32 for ACC_FP32) and imageStore
  * the texels inside the output. The wrapper defines DRAIN_G and DRAIN_PASSES.
  * Options: ALIGNED (no bounds tests in the K loop), CLAMP_N (with ALIGNED, any
- * N), SPLIT_K, W16, IMG_INPUT, NO_EPILOGUE, BCM, DIAG_ONCE, DIRECT_B, I2C.
+ * N), ASYNC_A (with CLAMP_N, no branch or select on the loaded input), SPLIT_K,
+ * W16, IMG_INPUT, NO_EPILOGUE, BCM, DIAG_ONCE, DIRECT_B, I2C, DIRECT, A_PAD_SINK,
+ * SG_DRAIN.
  *
  * I2C: the input is one row tile of an im2col matrix (conv2d_im2col's
  * texture3d scratch, texel (ow, oh_local, k4)) holding in_sizes.y output rows
@@ -34,6 +36,31 @@
  * row and written at output row I2C_OH_OFFSET + m / W_out (split-K: scratch
  * pixel I2C_OH_OFFSET * W_out + m of the whole plane, so one merge covers every
  * tile).
+ *
+ * CHUNKED (with I2C and SPLIT_K, K_SLICES >= 1): the im2col matrix is one
+ * input-channel chunk of a convolution whose gathered matrix is deeper than
+ * the 3D image limit. The chunk's packed weights start at row CHUNK_W_K4_BASE
+ * of the weight buffer, its K slices are slices CHUNK_SLICE_BASE onward of the
+ * scratch, and the scratch starts after CHUNK_SCRATCH_K4 weight rows; one
+ * merge sums the slices of every chunk.
+ *
+ * SIMT (matrix-instruction control, benchmark-only): the staging, the tile,
+ * the K step, the double buffering and the drain of the variant without SIMT;
+ * the cooperative-matrix multiply is replaced by ordinary multiply-adds. Each
+ * invocation owns SIMT_TM consecutive pixels x 8 consecutive output channels
+ * of the tile in registers and adds, per K step, the products of the staged A
+ * and B values read from shared memory (WG_TILE_M x WG_TILE_N x WG_TILE_K
+ * multiply-adds per work group and K step, as the matrix multiplies), in
+ * ACC_T.
+ *
+ * DIRECT: the input is the convolution input and A is gathered from it per K
+ * step. K index k of output pixel (oy, ox) is input channel 4 c4 + k % 4 at
+ * live tap t = (k / 4) / C4 (row-major over the dg_taps_h x dg_taps_w live
+ * taps, C4 = ceil(dg_in_channels / 4)), read at (oy stride_h - padding_h + ty
+ * dg_dilation_h, ox stride_w - padding_w + tx dg_dilation_w); positions
+ * outside the input, channels at or above dg_in_channels and taps past the
+ * last are zero. The weights hold ceil(4 C4 taps / WG_TILE_K) K steps in that
+ * order, zero past the last tap, so ALIGNED needs no tail case.
  */
 
 #ifndef CONV2D_PW_COOPMAT_BODY_GLSLH
@@ -52,6 +79,20 @@ const uint FP16_PER_VEC4 = 8;
 
 #if defined(FRAG_LAYOUT) && (defined(BCM) || defined(BCM2))
 #error "BCM requires the padded row-major layout"
+#endif
+
+#if defined(DIRECT) && \
+    (defined(I2C) || defined(CHUNKED) || defined(DIRECT_B) || \
+     defined(DIAG_ONCE) || defined(W16))
+#error "DIRECT supports neither I2C, CHUNKED, DIRECT_B, DIAG_ONCE nor W16"
+#endif
+
+#ifdef DIRECT
+const uint DG_C4 = (dg_in_channels + 3u) / 4u;
+const uint DG_TAPS = dg_taps_h * dg_taps_w;
+// K4 of the packed weights: whole K steps.
+const uint DG_K4_PACKED =
+    ((4u * DG_TAPS * DG_C4 + WG_TILE_K - 1u) / WG_TILE_K) * (WG_TILE_K / 4u);
 #endif
 
 #ifdef FRAG_LAYOUT
@@ -134,8 +175,34 @@ const uint B_PASSES = (B_ITEMS + WG_SIZE - 1u) / WG_SIZE;
 #define B_TEMP_LEN B_PASSES
 #endif
 
+#ifdef A_PAD_SINK
+#if defined(FRAG_LAYOUT) || defined(BCM)
+#error "A_PAD_SINK requires the padded row-major layout"
+#endif
+// One padding slot per spare invocation: a row of A or of B each.
+const uint A_PAD_SINK_FITS[A_PASSES * WG_SIZE - A_ITEMS <= WG_TILE_M + WG_TILE_K ? 1 : -1] = {1u};
+#endif
+
+#ifdef SIMT
+#if defined(SPLIT_K) || defined(I2C) || defined(CHUNKED) || \
+    defined(DIAG_ONCE) || defined(DIRECT_B) || defined(BCM) || defined(W16)
+#error "SIMT supports neither SPLIT_K, I2C, CHUNKED, DIAG_ONCE, DIRECT_B, BCM nor W16"
+#endif
+// conv2d_pw_coopmat_registry_problems checks that these divide evenly.
+const uint SIMT_TN = 8u;
+const uint SIMT_COLS = WG_TILE_N / SIMT_TN;
+const uint SIMT_TM = (WG_TILE_M * WG_TILE_N) / (WG_SIZE * SIMT_TN);
+#ifdef ACC_FP32
+#define SIMT_VEC vec4
+#else
+#define SIMT_VEC f16vec4
+#endif
+// Channels 8 n0 ... + 3 and + 4 ... + 7 of pixel m0 + r.
+SIMT_VEC simt_acc[SIMT_TM][2];
+#else
 coopmat<ACC_T, gl_ScopeSubgroup, MMA_M, MMA_N, gl_MatrixUseAccumulator>
     result[MMAS_PER_SG_M][MMAS_PER_SG_N];
+#endif
 
 uvec4 pack_f16x8(const f16vec4 lo, const f16vec4 hi) {
   return uvec4(
@@ -171,10 +238,19 @@ void make_staging_map(
     const uint m = min(tile_m_start + map.a_m[p], M - 1u);
     map.a_row_ok[p] = p * WG_SIZE + tid < A_ITEMS;
     map.a_pos[p] = ivec2(m % W_out, m / W_out);
+#ifdef DIRECT
+    // The input position of the pixel's first live tap.
+    map.a_pos[p] = map.a_pos[p] * ivec2(stride_w, stride_h) -
+        ivec2(padding_w, padding_h);
+#endif
 #else
     const uint m = tile_m_start + map.a_m[p];
     map.a_row_ok[p] = m < M && p * WG_SIZE + tid < A_ITEMS;
     map.a_pos[p] = map.a_row_ok[p] ? ivec2(m % W_out, m / W_out) : ivec2(0);
+#ifdef DIRECT
+    map.a_pos[p] = map.a_pos[p] * ivec2(stride_w, stride_h) -
+        ivec2(padding_w, padding_h);
+#endif
 #endif
   }
   [[unroll]] for (uint p = 0; p < B_PASSES; ++p) {
@@ -211,15 +287,63 @@ void make_staging_map(
 #if defined(CLAMP_N) && (!defined(ALIGNED) || defined(W16))
 #error "CLAMP_N requires ALIGNED without W16"
 #endif
+#if defined(ASYNC_A) && !defined(CLAMP_N)
+#error "ASYNC_A requires CLAMP_N"
+#endif
+
+#ifdef DIRECT
+// Texel k4 of the gathered row whose first live tap reads `origin`: zero
+// outside the input, past the last tap and in channels past dg_in_channels,
+// by selects on a fetch at a clamped position.
+f16vec4 fetch_in(const ivec2 origin, const uint k4, const uint K4) {
+  const uint tap = k4 / DG_C4;
+  const uint c4 = k4 - tap * DG_C4;
+  const uint ty = tap / dg_taps_w;
+  const ivec2 pos = origin +
+      ivec2((tap - ty * dg_taps_w) * dg_dilation_w, ty * dg_dilation_h);
+  const bool inside = tap < DG_TAPS && uint(pos.x) < uint(in_sizes.x) &&
+      uint(pos.y) < uint(in_sizes.y);
+  const f16vec4 v = f16vec4(
+      LOAD_IN(ivec3(inside ? pos : ivec2(0), inside ? int(c4) : 0)));
+  const bvec4 lanes =
+      lessThan(uvec4(4u * c4) + uvec4(0u, 1u, 2u, 3u), uvec4(dg_in_channels));
+  return inside ? mix(f16vec4(0), v, lanes) : f16vec4(0);
+}
+
+#ifdef ASYNC_A
+// fetch_in without its selects on the loaded value: `mask` holds the zeroing of
+// the texel's two packed words, from coordinates only, and store_ab applies it
+// after the matrix step, so the wave does not wait for the load before it.
+uvec4 g_a_mask[A_PASSES];
+
+f16vec4 fetch_in_async(const ivec2 origin, const uint k4, out uvec2 mask) {
+  const uint tap = k4 / DG_C4;
+  const uint c4 = k4 - tap * DG_C4;
+  const uint ty = tap / dg_taps_w;
+  const ivec2 pos = origin +
+      ivec2((tap - ty * dg_taps_w) * dg_dilation_w, ty * dg_dilation_h);
+  // all() rather than &&, which would branch and load in_sizes per texel.
+  const bool inside =
+      all(lessThan(uvec3(tap, uvec2(pos)), uvec3(DG_TAPS, uvec2(in_sizes.xy))));
+  const uvec4 lanes = uvec4(
+      lessThan(uvec4(4u * c4) + uvec4(0u, 1u, 2u, 3u), uvec4(dg_in_channels)));
+  const uvec4 m = inside ? lanes * 0xFFFFu : uvec4(0u);
+  mask = uvec2(m.x | (m.y << 16u), m.z | (m.w << 16u));
+  return f16vec4(LOAD_IN(ivec3(inside ? pos : ivec2(0), inside ? int(c4) : 0)));
+}
+#endif
+#endif
 
 #ifdef ALIGNED
 // K % WG_TILE_K == 0 and N % WG_TILE_N == 0 (conv2d_pw_coopmat_ineligible):
 // every fetch is inside the tensors. With CLAMP_N only K % WG_TILE_K == 0
 // holds: weight texels past the last output-channel texel read texel N4 - 1,
 // and the output stage does not store their columns.
+#ifndef DIRECT
 f16vec4 fetch_in(const ivec2 pos, const uint k4, const uint K4) {
   return f16vec4(LOAD_IN(ivec3(pos, int(k4))));
 }
+#endif
 
 #ifdef CLAMP_N
 #define W_N4(n4) min(n4, N4 - 1u)
@@ -227,7 +351,13 @@ f16vec4 fetch_in(const ivec2 pos, const uint k4, const uint K4) {
 #define W_N4(n4) (n4)
 #endif
 
-#ifdef SPLIT_K
+#if defined(SPLIT_K) && defined(CHUNKED)
+f16vec4 fetch_w(const uint k, const uint n4, const uint K4, const uint N4) {
+  const uvec2 u = t_weight_u2
+      [(((k >> 2u) + uint(CHUNK_W_K4_BASE)) * N4 + W_N4(n4)) * 4u + (k & 3u)];
+  return f16vec4(unpackFloat2x16(u.x), unpackFloat2x16(u.y));
+}
+#elif defined(SPLIT_K)
 f16vec4 fetch_w(const uint k, const uint n4, const uint K4, const uint N4) {
   const uvec2 u = t_weight_u2[((k >> 2u) * N4 + W_N4(n4)) * 4u + (k & 3u)];
   return f16vec4(unpackFloat2x16(u.x), unpackFloat2x16(u.y));
@@ -241,11 +371,22 @@ f16vec4 fetch_w(const uint k, const uint n4, const uint K4, const uint N4) {
 #ifdef W16
 #error "W16 requires ALIGNED"
 #endif
+#ifndef DIRECT
 f16vec4 fetch_in(const ivec2 pos, const uint k4, const uint K4) {
   return k4 < K4 ? f16vec4(LOAD_IN(ivec3(pos, int(k4)))) : f16vec4(0);
 }
+#endif
 
-#ifdef SPLIT_K
+#if defined(SPLIT_K) && defined(CHUNKED)
+f16vec4 fetch_w(const uint k, const uint n4, const uint K4, const uint N4) {
+  if ((k >> 2u) < K4 && n4 < N4) {
+    const uvec2 u = t_weight_u2
+        [(((k >> 2u) + uint(CHUNK_W_K4_BASE)) * N4 + n4) * 4u + (k & 3u)];
+    return f16vec4(unpackFloat2x16(u.x), unpackFloat2x16(u.y));
+  }
+  return f16vec4(0);
+}
+#elif defined(SPLIT_K)
 // The packed weights through the uvec2 view of the buffer, which also holds
 // the split-K scratch after the weights.
 f16vec4 fetch_w(const uint k, const uint n4, const uint K4, const uint N4) {
@@ -277,6 +418,20 @@ void load_a(
   }
 #else
   [[unroll]] for (uint p = 0; p < A_PASSES; ++p) {
+#if defined(ASYNC_A)
+    // Items past A_ITEMS read the last item and store_ab does not store them.
+    const uint k4 = k_start / 4u + 2u * map.a_col[p];
+#ifdef DIRECT
+    uvec2 mask0, mask1;
+    const f16vec4 v0 = fetch_in_async(map.a_pos[p], k4, mask0);
+    const f16vec4 v1 = fetch_in_async(map.a_pos[p], k4 + 1u, mask1);
+    temp[p] = pack_f16x8(v0, v1);
+    g_a_mask[p] = uvec4(mask0, mask1);
+#else
+    temp[p] = pack_f16x8(
+        fetch_in(map.a_pos[p], k4, K4), fetch_in(map.a_pos[p], k4 + 1u, K4));
+#endif
+#else
     if (map.a_row_ok[p]) {
       const uint k4 = k_start / 4u + 2u * map.a_col[p];
       temp[p] = pack_f16x8(
@@ -284,6 +439,7 @@ void load_a(
     } else {
       temp[p] = uvec4(0);
     }
+#endif
   }
 #endif
 }
@@ -370,6 +526,12 @@ void load_b(
 #endif
 }
 
+#if defined(ASYNC_A) && defined(DIRECT)
+#define A_STAGED(p) (temp_a[p] & g_a_mask[p])
+#else
+#define A_STAGED(p) (temp_a[p])
+#endif
+
 void store_ab(
     const uint slice,
     const uvec4 temp_a[A_PASSES],
@@ -381,9 +543,23 @@ void store_ab(
 #else
   const uint tid = gl_LocalInvocationID.x;
   [[unroll]] for (uint p = 0; p < A_PASSES; ++p) {
+#ifdef A_PAD_SINK
+    // Without a branch: invocations past the last item store to a row-padding
+    // slot of their own, which no matrix load reads.
+    const uint item = p * WG_SIZE + tid;
+    const uint spare = item - A_ITEMS;
+    const uint sink = spare < WG_TILE_M
+        ? slice * ASH_SLICE + spare * A_STRIDE_VEC4 + A_COLS
+        : BSH_BASE + slice * BSH_SLICE +
+            (spare - WG_TILE_M) * B_STRIDE_VEC4 + B_COLS;
+    sh[item < A_ITEMS
+           ? slice * ASH_SLICE + A_SH_IDX(map.a_m[p], map.a_col[p])
+           : sink] = A_STAGED(p);
+#else
     if (A_ITEMS % WG_SIZE == 0u || p * WG_SIZE + tid < A_ITEMS) {
-      sh[slice * ASH_SLICE + A_SH_IDX(map.a_m[p], map.a_col[p])] = temp_a[p];
+      sh[slice * ASH_SLICE + A_SH_IDX(map.a_m[p], map.a_col[p])] = A_STAGED(p);
     }
+#endif
   }
   [[unroll]] for (uint p = 0; p < B_PASSES; ++p) {
     if (B_ITEMS % WG_SIZE == 0u || p * WG_SIZE + tid < B_ITEMS) {
@@ -435,6 +611,33 @@ void store_ab(
 #endif
 }
 
+#ifdef SIMT
+void mma_step(const uint slice, const uvec2 sg) {
+  const uint tid = gl_LocalInvocationID.x;
+  const uint n0 = (tid % SIMT_COLS) * SIMT_TN;
+  const uint m0 = (tid / SIMT_COLS) * SIMT_TM;
+  const uint a_base = slice * ASH_SLICE;
+  const uint b_base = BSH_BASE + slice * BSH_SLICE;
+  [[unroll]] for (uint c = 0; c < WG_TILE_K / FP16_PER_VEC4; ++c) {
+    uvec4 a[SIMT_TM];
+    [[unroll]] for (uint r = 0; r < SIMT_TM; ++r) {
+      a[r] = sh[a_base + A_SH_IDX(m0 + r, c)];
+    }
+    [[unroll]] for (uint kk = 0; kk < FP16_PER_VEC4; ++kk) {
+      const uvec4 b = sh[b_base + B_SH_IDX(FP16_PER_VEC4 * c + kk, n0 / FP16_PER_VEC4)];
+      const SIMT_VEC b_lo =
+          SIMT_VEC(f16vec4(unpackFloat2x16(b.x), unpackFloat2x16(b.y)));
+      const SIMT_VEC b_hi =
+          SIMT_VEC(f16vec4(unpackFloat2x16(b.z), unpackFloat2x16(b.w)));
+      [[unroll]] for (uint r = 0; r < SIMT_TM; ++r) {
+        const ACC_T v = ACC_T(unpackFloat2x16(a[r][kk / 2u])[kk % 2u]);
+        simt_acc[r][0] = fma(SIMT_VEC(v), b_lo, simt_acc[r][0]);
+        simt_acc[r][1] = fma(SIMT_VEC(v), b_hi, simt_acc[r][1]);
+      }
+    }
+  }
+}
+#else
 void mma_step(const uint slice, const uvec2 sg) {
   const uint a_base = slice * ASH_SLICE;
   const uint b_base = BSH_BASE + slice * BSH_SLICE;
@@ -476,6 +679,7 @@ void mma_step(const uint slice, const uvec2 sg) {
     }
   }
 }
+#endif
 
 #ifdef DIRECT_B
 // Direct weight load (raw-shader probe, design D5): B is not staged. The
@@ -534,6 +738,11 @@ void mma_step_direct(
 #if defined(NO_EPILOGUE) || defined(DIRECT_B) || defined(DIAG_ONCE)
 #error "I2C supports neither NO_EPILOGUE, DIRECT_B nor DIAG_ONCE"
 #endif
+#endif
+#if defined(CHUNKED) && !(defined(I2C) && defined(SPLIT_K))
+#error "CHUNKED requires I2C and SPLIT_K"
+#endif
+#ifdef I2C
 uint g_oh_offset;
 #endif
 
@@ -547,9 +756,17 @@ uint g_oh_offset;
 uint g_k_slice;
 
 void store_scratch(const uint m, const uint n4, const uint M, const uint N4, const VEC4_T v) {
+#ifdef CHUNKED
+  const uint base = uint(CHUNK_SCRATCH_K4) * N4 * 4u;
+  const uint t = ((g_k_slice + uint(CHUNK_SLICE_BASE)) * M + m) * N4 + n4;
+#elif defined(DIRECT)
+  const uint base = DG_K4_PACKED * N4 * 4u;
+  const uint t = (g_k_slice * M + m) * N4 + n4;
+#else
   const uint K4 = uint(div_up_4(in_sizes.z));
   const uint base = K4 * N4 * 4u;
   const uint t = (g_k_slice * M + m) * N4 + n4;
+#endif
 #ifdef ACC_FP32
   const uvec4 bits = floatBitsToUint(v);
   t_weight_u2[base + 2u * t] = bits.xy;
@@ -575,6 +792,31 @@ void drain_pass(
   // previous pass) before it is overwritten.
   memoryBarrierShared();
   barrier();
+#ifdef SIMT
+  // The rows of this pass, at the pool rows the matrix store gives them:
+  // tile row lr is row lr % MMA_M of accumulator row block
+  // (lr % SG_TILE_M) / MMA_M of subgroup grid row lr / SG_TILE_M.
+  {
+    const uint tid = gl_LocalInvocationID.x;
+    const uint n0 = (tid % SIMT_COLS) * SIMT_TN;
+    const uint m0 = (tid / SIMT_COLS) * SIMT_TM;
+    [[unroll]] for (uint r = 0; r < SIMT_TM; ++r) {
+      const uint lr = m0 + r;
+      const uint blk = (lr % SG_TILE_M) / MMA_M;
+      if (blk / DRAIN_G == pass) {
+        const uint cr = (blk % DRAIN_G) * BAND_ROWS +
+            (lr / SG_TILE_M) * MMA_M + lr % MMA_M;
+        const uint h = (cr * WG_TILE_N + n0) / ACC_PER_VEC4;
+#ifdef ACC_FP32
+        sh[h] = floatBitsToUint(simt_acc[r][0]);
+        sh[h + 1u] = floatBitsToUint(simt_acc[r][1]);
+#else
+        sh[h] = pack_f16x8(simt_acc[r][0], simt_acc[r][1]);
+#endif
+      }
+    }
+  }
+#else
   [[unroll]] for (uint g = 0; g < DRAIN_G; ++g) {
     [[unroll]] for (uint j = 0; j < MMAS_PER_SG_N; ++j) {
       const uint c_off = (g * SG_GRID_Y + sg.y) * MMA_M * WG_TILE_N +
@@ -587,6 +829,7 @@ void drain_pass(
           gl_CooperativeMatrixLayoutRowMajor);
     }
   }
+#endif
   memoryBarrierShared();
   barrier();
 
@@ -638,6 +881,73 @@ void drain_pass(
   }
 }
 
+#ifdef SG_DRAIN
+#if !defined(ACC_FP32) || defined(SIMT) || defined(I2C) || \
+    defined(DIAG_ONCE) || defined(DIRECT_B) || defined(FRAG_LAYOUT) || \
+    defined(BCM)
+#error "SG_DRAIN supports fp32 accumulation without SIMT, I2C, DIAG_ONCE, DIRECT_B, FRAG_LAYOUT or BCM"
+#endif
+// Subgroup drain (_sd): after the last barrier of the K loop no subgroup
+// reads the other slice of the A/B pool again, so each subgroup stages its
+// accumulators there one MMA_M x MMA_N fragment at a time, in a region of its
+// own, and writes their output texels with subgroup barriers only.
+const uint SD_FRAG_VEC4 = MMA_M * MMA_N / ACC_PER_VEC4;
+const uint SD_TEXELS = MMA_M * MMA_N / 4u;
+const uint SD_NEED = NUM_SUBGROUPS * SD_FRAG_VEC4;
+const uint SD_FITS[SD_NEED <= ASH_SLICE || SD_NEED <= BSH_SLICE ? 1 : -1] = {1u};
+const uint SD_LANES_FIT[SD_TEXELS % SUBGROUP_SIZE == 0u ? 1 : -1] = {1u};
+
+void drain_subgroup(
+    const uint free_slice,
+    const uvec2 sg,
+    const uint tile_m_start,
+    const uint n4_start,
+    const uint M,
+    const uint N4,
+    const uint W_out) {
+  const uint base = (SD_NEED <= ASH_SLICE
+                         ? free_slice * ASH_SLICE
+                         : BSH_BASE + free_slice * BSH_SLICE) +
+      gl_SubgroupID * SD_FRAG_VEC4;
+  [[unroll]] for (uint i = 0; i < MMAS_PER_SG_M; ++i) {
+    [[unroll]] for (uint j = 0; j < MMAS_PER_SG_N; ++j) {
+      coopMatStore(
+          result[i][j],
+          sh,
+          base,
+          MMA_N / ACC_PER_VEC4,
+          gl_CooperativeMatrixLayoutRowMajor);
+      subgroupMemoryBarrierShared();
+      subgroupBarrier();
+      [[unroll]] for (uint q = 0; q < SD_TEXELS / SUBGROUP_SIZE; ++q) {
+        const uint t = q * SUBGROUP_SIZE + gl_SubgroupInvocationID;
+        const uint m = tile_m_start + MMA_M * (MMAS_PER_SG_M * sg.y + i) +
+            t / (MMA_N / 4u);
+        const uint n4 = n4_start + (MMA_N / 4u) * (MMAS_PER_SG_N * sg.x + j) +
+            t % (MMA_N / 4u);
+        if (m < M && n4 < N4) {
+          VEC4_T v = uintBitsToFloat(sh[base + t]);
+#if defined(SPLIT_K)
+          store_scratch(m, n4, M, N4, v);
+#elif defined(NO_EPILOGUE)
+          imageStore(t_out, ivec3(m % W_out, m / W_out, n4), vec4(v));
+#else
+          v += VEC4_T(texelFetch(t_bias, ivec2(n4, 0), 0));
+          const vec4 scale =
+              has_scale ? texelFetch(t_scale, ivec2(n4, 0), 0) : vec4(1);
+          const ivec3 pos = ivec3(m % W_out, m / W_out, n4);
+          imageStore(t_out, pos, vec4(apply_epilogue(v, pos, scale)));
+#endif
+        }
+      }
+      // The next fragment overwrites the region only after every lane read it.
+      subgroupMemoryBarrierShared();
+      subgroupBarrier();
+    }
+  }
+}
+#endif
+
 void main() {
   const uvec2 sg = uvec2(gl_SubgroupID % SG_GRID_X, gl_SubgroupID / SG_GRID_X);
 
@@ -652,7 +962,11 @@ void main() {
   const uint M = W_out * uint(out_sizes.y);
 #endif
   const uint N4 = uint(div_up_4(out_sizes.z));
+#ifdef DIRECT
+  const uint K4 = DG_TAPS * DG_C4;
+#else
   const uint K4 = uint(div_up_4(in_sizes.z));
+#endif
 
   // Uniform per work group, so the early return precedes every barrier of the
   // work group alike.
@@ -671,6 +985,12 @@ void main() {
   const uint n4_start = tile_n_start / 4u;
   const uint num_k_steps = (4u * K4 + WG_TILE_K - 1u) / WG_TILE_K;
 
+#ifdef SIMT
+  [[unroll]] for (uint r = 0; r < SIMT_TM; ++r) {
+    simt_acc[r][0] = SIMT_VEC(0);
+    simt_acc[r][1] = SIMT_VEC(0);
+  }
+#else
   [[unroll]] for (uint i = 0; i < MMAS_PER_SG_M; ++i) {
     [[unroll]] for (uint j = 0; j < MMAS_PER_SG_N; ++j) {
       result[i][j] = coopmat<
@@ -681,6 +1001,7 @@ void main() {
           gl_MatrixUseAccumulator>(0.0);
     }
   }
+#endif
 
   StagingMap map;
   make_staging_map(map, tile_m_start, M, W_out);
@@ -786,6 +1107,10 @@ void main() {
 #endif
     imageStore(t_out, ivec3(0), vec4(0.0));
   }
+#elif defined(SG_DRAIN) && defined(SPLIT_K)
+  drain_subgroup(1u - (step - s0) % 2u, sg, tile_m_start, n4_start, M, N4, W_out);
+#elif defined(SG_DRAIN)
+  drain_subgroup(1u - step % 2u, sg, tile_m_start, n4_start, M, N4, W_out);
 #else
   drain_pass(0u, sg, tile_m_start, n4_start, M, N4, W_out);
 #if DRAIN_PASSES > 1
@@ -793,10 +1118,12 @@ void main() {
 #endif
 #if DRAIN_PASSES > 2
   drain_pass(2u, sg, tile_m_start, n4_start, M, N4, W_out);
+#endif
+#if DRAIN_PASSES > 3
   drain_pass(3u, sg, tile_m_start, n4_start, M, N4, W_out);
 #endif
-#if DRAIN_PASSES != 1 && DRAIN_PASSES != 2 && DRAIN_PASSES != 4
-#error "DRAIN_PASSES must be 1, 2 or 4"
+#if DRAIN_PASSES < 1 || DRAIN_PASSES > 4
+#error "DRAIN_PASSES must be 1 to 4"
 #endif
 #endif
 }
