@@ -1264,8 +1264,8 @@ small-M and large-plane k x k cells as the next candidates.
 ## 11.8 Fragment-reuse amortization: the existing t128x128 f32 tiles (note 13)
 
 No new shader code: the candidate is the existing `amd_t128x128_f32_alc` and
-`nvidia_t128x128_f32_alc` variants (128x128 workgroup tiles, f32 accumulate, 8x4
-subgroup grid), gated and timed for the first time on the 784/3136 cells. Every arm
+`nvidia_t128x128_f32_alc` variants (128x128 workgroup tiles, f32 accumulate, 4x2
+subgroup grid: 8 waves, each holding 2x4 = 8 accumulator fragments), gated and timed for the first time on the 784/3136 cells. Every arm
 runs on the final binary (one md5 for gate and timing; the t32x32 and fast-gather
 adoptions were re-gated on it in the same loops, closing the review's finding 4).
 
@@ -1442,7 +1442,12 @@ itself, which runs at about half the kk GEMM's absolute time (GEMM share 0.831 -
 K = 9216 cell (0.521 vs 0.564) but would cost a second routed variant; the single
 sk2+fg arm is the route and sk4 is recorded as the alternative for the owner.
 
-**Stage-3 route state after 11.8** (both families, one binary, all arms gated on it):
+**Stage-3 session arm selection after 11.8** (both families, one binary, all arms gated
+on it). This is the arm choice of the timed sessions, not a route: no runtime selector
+implements these predicates, and `auto` still takes the stock path on a layer that meets
+them. A runtime selector would also need the variants' own eligibility checks (for
+example K % 32 for the AMD t128 tile: a layer with K = 36 meets the M and N terms and
+fails it).
 - 1x1: M >= 784 and N >= 256 -> `amd_t128x128_f32_alc`; else the 1x1 parent.
 - kk: M >= 784 and N >= 256 -> `amd_t128x128_f32_alc_sk2_i2c` + fast_gather; else the
   kk parent + fast_gather.
@@ -1579,10 +1584,9 @@ route (the arm both final sessions timed); the nvidia form is the owner's
 faster alternative, and no per-shape mix of the two is taken (note 11: that is
 an oracle).
 
-**Owner decision 2 of 2 - a push blocker:** two earlier, unpushed commit
-messages on this branch state absolute WMMA ops-per-cycle figures, which the
-publication rule does not allow; per the coordinator they are not rewritten,
-and the owner decides before any push. No figures are repeated here.
+**Owner decision 2 of 2 - resolved 2026-11-25:** the two commit messages that
+stated absolute WMMA ops-per-cycle figures were reworded to ratios before the
+push (message-only rewrite; every tree unchanged).
 
 **Superseded first run (s118, the pre-note-18 session):** same protocol on the
 first predicate (the N = 128 cells timed on both arms), 880 rows zero invalid,
@@ -1594,3 +1598,21 @@ Recomputed under the note-18 route, its geomeans (above) agree with s119 on
 every headline. Its full table is in the git history at `fb20315300`; two of
 its three reverted N = 128 rows kept stale amd-arm values through a missed
 edit, and the s119 table above is the corrected record.
+
+## Corrections and open questions (2026-11-25, after the desktop review of 6e398f15b0)
+
+- **Accumulators per wave.** The adopted `t128x128_f32_alc` tiles run a 4x2 subgroup
+  grid, so each of the 8 waves holds 8 accumulator fragments (32 x 64 of the tile), not
+  16. The progression measured in stage 3 is 2 (parent) -> 4 (t32x32) -> 8 (t128). The
+  "16 chains" figure in 11.3 and 11.6a is the M51 linear kernel's, not this one's.
+- **Occupancy is not ruled out.** In 11.8 occupancy rose with the t128 tiles
+  (23.6% -> 28-32%) together with the WMMA rate, so this session cannot separate the two
+  causes. On the Radeon 780M, the desktop branch's `_af` forms (at most 32 KiB of shared
+  memory and at most 128 VGPRs) double the resident work groups against the t128x128 f32
+  forms, and that was the lever of its second round. The "not an occupancy problem"
+  reading in 11.3 and 11.6a is therefore withdrawn as a conclusion and kept as a
+  hypothesis.
+  - Next M51 measurement: occupancy, LDS Busy and WMMA rate for `amd_t128x128_f32_alc`
+    and an `_af` form on the same layer, in one untimed session.
+- **Selection.** The 11.3, 11.6 and 11.8 predicates are session arm selection (see
+  above). Implementing a selector is open work.
