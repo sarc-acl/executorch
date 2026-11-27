@@ -503,6 +503,40 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
       {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_tu_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapUniform, 2u},
       {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform},
       {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_tu_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform, 2u},
+      // Radeon 780M: the _af tiles with column-major B staging (_bcm).
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sk2_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sk4_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB, 4u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_bcm_af_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_bcm_af_sk2_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_bcm_af_sk4_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB, 4u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_bcm_af_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_bcm_af_sk2_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_bcm_af_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_bcm_af_sk2_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_bcm_af_sd_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_bcm_af_sd_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sd_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sd_sk2_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sd_sk4_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kColumnMajorB, 4u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_bcm_af_sd_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_bcm_af_sd_sk2_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sk2_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sk4_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kColumnMajorB, 4u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_bcm_af_dg_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_bcm_af_sk2_dg_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_bcm_af_sk4_dg_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kColumnMajorB, 4u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_bcm_af_dg_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_bcm_af_sk2_dg_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_bcm_af_dg_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_bcm_af_sk2_dg_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_bcm_af_sd_dg_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sd_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sd_sk2_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kColumnMajorB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sd_sk4_dg_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kColumnMajorB, 4u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_bcm_af_sd_dg_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kColumnMajorB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_bcm_af_sd_sk2_dg_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kColumnMajorB, 2u},
   };
   // clang-format on
   return variants;
@@ -556,14 +590,19 @@ constexpr uint32_t kSuffixOrder[] = {
     Conv2dPwCoopmatVariant::kSimt,
 };
 
-// The Radeon 780M occupancy tiles start at _af: their tile or subgroup grid has
-// no form without it, so they have no parent.
+// The Radeon 780M occupancy tiles start at _af, and their column-major-B forms
+// at _bcm_af: their tile or subgroup grid has no form without it, so they have
+// no parent.
 const std::set<std::string> kRootsWithOptions = {
     "conv2d_pw_coopmat_amd_t96x128_f32_alc_af_half",
     "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_half",
     "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_half",
     "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_half",
     "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_half",
+    "conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_half",
+    "conv2d_pw_coopmat_amd_t128x64_f32_alc_bcm_af_half",
+    "conv2d_pw_coopmat_amd_t64x64_f32_alc_bcm_af_half",
+    "conv2d_pw_coopmat_amd_t32x64_f32_alc_bcm_af_half",
 };
 
 bool has_suffix_item(const Conv2dPwCoopmatVariant& v, const uint32_t item) {
@@ -679,15 +718,16 @@ std::vector<std::string> conv2d_pw_coopmat_registry_problems(
     }
     if (v.has(Conv2dPwCoopmatVariant::kSubgroupDrain) &&
         (!v.fp32_accumulation || v.frag_layout ||
-         v.has(Conv2dPwCoopmatVariant::kColumnMajorB) ||
+         (v.has(Conv2dPwCoopmatVariant::kColumnMajorB) &&
+          !v.has(Conv2dPwCoopmatVariant::kAsyncFetch)) ||
          v.has(Conv2dPwCoopmatVariant::kIm2col) ||
          v.has(Conv2dPwCoopmatVariant::kChunked) ||
          v.has(Conv2dPwCoopmatVariant::kDiagOnce) ||
          v.has(Conv2dPwCoopmatVariant::kSimt))) {
       problems.push_back(
           name +
-          ": _sd needs fp32 accumulation and the padded row-major layout, "
-          "without _i2c, _ck, _diag_once and _simt");
+          ": _sd needs fp32 accumulation and the padded layout (column-major B "
+          "only with _af), without _i2c, _ck, _diag_once and _simt");
     }
     if (v.has(Conv2dPwCoopmatVariant::kColumnMajorB) && v.frag_layout) {
       problems.push_back(name + ": _bcm needs the padded row-major layout");
