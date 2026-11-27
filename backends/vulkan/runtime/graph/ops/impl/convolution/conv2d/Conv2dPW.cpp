@@ -543,6 +543,25 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
       {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_tu_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapUniform | kTransposedB, 2u},
       {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
       {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_tu_bt_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
+      // Radeon 780M: _ti with the weights prepacked transposed and B staged column-major (_bt).
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_ti_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk2_dg_ti_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk4_dg_ti_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_dg_ti_bt_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk2_dg_ti_bt_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk4_dg_ti_bt_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_ti_bt_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sk2_dg_ti_bt_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_ti_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sk2_dg_ti_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_ti_bt_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_ti_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk2_dg_ti_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_dg_ti_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_ti_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_ti_bt_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_ti_bt_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem | kTransposedB, 2u},
   };
   // clang-format on
   return variants;

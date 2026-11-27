@@ -61,7 +61,7 @@ NEW = [
 
 
 def dg_variants():
-    return [n for n in i2c.yaml_names() if n.endswith(("_dg_half", "_dg_tu_half", "_dg_ti_half", "_dg_tu_bt_half"))]
+    return [n for n in i2c.yaml_names() if n.endswith(("_dg_half", "_dg_tu_half", "_dg_ti_half", "_dg_tu_bt_half", "_dg_ti_bt_half"))]
 
 
 UNKNOWN = [
