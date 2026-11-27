@@ -172,6 +172,10 @@ struct Conv2dPwCoopmatVariant final {
     // two texels of a staging item lie in one kernel tap: each item computes
     // its tap once and tests one position.
     kTapItem = 1u << 16,
+    // "_bt": with _dg and _af, the route prepacks the weights transposed (the
+    // 8 consecutive K entries of an output channel contiguous) and B is staged
+    // and loaded column-major.
+    kTransposedB = 1u << 17,
   };
 
   const char* name;
@@ -211,8 +215,8 @@ struct Conv2dPwCoopmatVariant final {
 };
 
 // "_g<X>x<Y>", "_al", "_alc", "_w16", "_img", "_epi0", "_bcm", "_af", "_ps",
-// "_sd", "_sk<n>", "_i2c", "_dg", "_tu", "_ti", "_ck", "_diag_once", "_simt"
-// for the variant's options and K slices, in this order.
+// "_sd", "_sk<n>", "_i2c", "_dg", "_tu", "_ti", "_bt", "_ck", "_diag_once",
+// "_simt" for the variant's options and K slices, in this order.
 std::string conv2d_pw_coopmat_option_suffix(
     const Conv2dPwCoopmatVariant& variant);
 

@@ -141,6 +141,7 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
   constexpr uint32_t kSubgroupDrain = V::kSubgroupDrain;
   constexpr uint32_t kTapUniform = V::kTapUniform;
   constexpr uint32_t kTapItem = V::kTapItem;
+  constexpr uint32_t kTransposedB = V::kTransposedB;
   // clang-format off
   static const std::vector<Conv2dPwCoopmatVariant> variants = {
       // Intel Xe2
@@ -523,6 +524,25 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
       {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_ti_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem, 2u},
       {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_ti_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem},
       {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_ti_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem, 2u},
+      // Radeon 780M: _tu with the weights prepacked transposed and B staged column-major (_bt).
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_tu_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk2_dg_tu_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk4_dg_tu_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_dg_tu_bt_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk2_dg_tu_bt_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk4_dg_tu_bt_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_tu_bt_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sk2_dg_tu_bt_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sk2_dg_tu_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_tu_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk2_dg_tu_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapUniform | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_dg_tu_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapUniform | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_tu_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapUniform | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_tu_bt_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
   };
   // clang-format on
   return variants;
@@ -572,6 +592,7 @@ constexpr uint32_t kSuffixOrder[] = {
     Conv2dPwCoopmatVariant::kDirect,
     Conv2dPwCoopmatVariant::kTapUniform,
     Conv2dPwCoopmatVariant::kTapItem,
+    Conv2dPwCoopmatVariant::kTransposedB,
     Conv2dPwCoopmatVariant::kChunked,
     Conv2dPwCoopmatVariant::kDiagOnce,
     Conv2dPwCoopmatVariant::kSimt,
@@ -626,6 +647,8 @@ std::string suffix_item(const Conv2dPwCoopmatVariant& v, const uint32_t item) {
       return "_tu";
     case Conv2dPwCoopmatVariant::kTapItem:
       return "_ti";
+    case Conv2dPwCoopmatVariant::kTransposedB:
+      return "_bt";
     case Conv2dPwCoopmatVariant::kDiagOnce:
       return "_diag_once";
     case Conv2dPwCoopmatVariant::kSimt:
@@ -725,6 +748,13 @@ std::vector<std::string> conv2d_pw_coopmat_registry_problems(
          !v.has(Conv2dPwCoopmatVariant::kAsyncFetch) ||
          v.has(Conv2dPwCoopmatVariant::kTapUniform))) {
       problems.push_back(name + ": _ti needs _dg and _af, without _tu");
+    }
+    if (v.has(Conv2dPwCoopmatVariant::kTransposedB) &&
+        (!v.has(Conv2dPwCoopmatVariant::kDirect) ||
+         !v.has(Conv2dPwCoopmatVariant::kAsyncFetch) || v.frag_layout ||
+         v.has(Conv2dPwCoopmatVariant::kColumnMajorB))) {
+      problems.push_back(
+          name + ": _bt needs _dg and _af and the padded layout, without _bcm");
     }
     if (v.has(Conv2dPwCoopmatVariant::kDirect) &&
         (v.has(Conv2dPwCoopmatVariant::kIm2col) ||
@@ -828,9 +858,9 @@ uint32_t Conv2dPwCoopmatVariant::shared_bytes() const {
   constexpr uint32_t kDrainBudgetBytes = 32768u;
   const uint32_t a_slice =
       frag_layout ? tile_m * (tile_k / 8u) : tile_m * ((tile_k + 8u) / 8u);
-  const uint32_t b_slice = frag_layout ? tile_k * (tile_n / 8u)
-      : has(kColumnMajorB)             ? tile_n * ((tile_k + 8u) / 8u)
-                                       : tile_k * ((tile_n + 8u) / 8u);
+  const uint32_t b_slice = frag_layout          ? tile_k * (tile_n / 8u)
+      : has(kColumnMajorB) || has(kTransposedB) ? tile_n * ((tile_k + 8u) / 8u)
+                                                : tile_k * ((tile_n + 8u) / 8u);
   const uint32_t pool_ab = 2u * a_slice + 2u * b_slice;
   const uint32_t acc_bytes = fp32_accumulation ? 4u : 2u;
   const uint32_t mmas_m = tile_m / sg_grid_y / mma_m;

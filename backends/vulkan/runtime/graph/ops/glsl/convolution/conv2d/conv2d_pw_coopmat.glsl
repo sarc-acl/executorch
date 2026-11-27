@@ -66,6 +66,10 @@ $if W16:
   // The packed weights as uvec4: one element is two adjacent k entries
   // (4 output channels each) of a 4OC x 4IC block.
   ${layout_declare_buffer(B, "r", "t_weight_u4", "uint", is_scalar_array=False)}
+$elif B_T and K_SLICES == 1:
+  // The transposed weights (_bt) as uvec4: the 8 consecutive k entries of one
+  // output channel.
+  ${layout_declare_buffer(B, "r", "t_weight_u4", "uint", is_scalar_array=False)}
 $elif K_SLICES > 1 or CHUNKED:
   // The packed weights followed by the split-K scratch, as uvec2: one element
   // is one f16vec4 weight entry, or one fp16 (half an fp32) scratch texel.
@@ -160,6 +164,8 @@ $if TAP_UNIFORM:
   #define TAP_UNIFORM
 $if TAP_ITEM:
   #define TAP_ITEM
+$if B_T:
+  #define B_T
 $if SIMT:
   #define SIMT
 $if K_SLICES > 1 or CHUNKED:

@@ -179,7 +179,8 @@ ValueRef prepack_conv2d_gemm_weight(
     const ValueRef weight_data,
     const utils::StorageType weight_storage,
     const int64_t scratch_rows,
-    const int64_t packed_k4) {
+    const int64_t packed_k4,
+    const bool transposed_b) {
   const std::vector<int64_t> w_sizes = graph.sizes_of(weight_data);
   VK_CHECK_COND(w_sizes.size() == 4);
   const int64_t C_out = w_sizes[0];
@@ -204,6 +205,8 @@ ValueRef prepack_conv2d_gemm_weight(
   // the rows past K4 zero (the _padk prepack).
   VK_CHECK_COND(
       packed_k4 == 0 || (weight_storage == utils::kBuffer && packed_k4 >= K4));
+  // The transposed layout (_bt) holds 8-entry K blocks of each output channel.
+  VK_CHECK_COND(!transposed_b || (packed_k4 > 0 && packed_k4 % 2 == 0));
   const int64_t weight_rows = packed_k4 > 0 ? packed_k4 : K4;
   const int64_t output_height = weight_rows + scratch_rows;
   const int64_t output_width = N4 * 4 * 4;
@@ -254,6 +257,9 @@ ValueRef prepack_conv2d_gemm_weight(
 
   std::string kernel_name = packed_k4 > 0 ? "pack_conv2d_gemm_weight_padk"
                                           : "pack_conv2d_gemm_weight";
+  if (transposed_b) {
+    kernel_name += "_bt";
+  }
   add_storage_type_suffix(kernel_name, weight_storage);
   add_dtype_suffix(kernel_name, graph.dtype_of(packed_weight));
   add_dtype_suffix(kernel_name, graph.get_staging_dtype_for(weight_data));
@@ -1634,7 +1640,8 @@ void conv2d_direct_coopmat_impl(
       utils::kBuffer,
       conv2d_pw_coopmat_scratch_rows(
           variant, conv2d_pw_coopmat_scratch_capacity(graph, out)),
-      plan.packed_k4);
+      plan.packed_k4,
+      variant.has(Conv2dPwCoopmatVariant::kTransposedB));
   const ValueRef packed_bias = prepack_biases(
       graph,
       bias,

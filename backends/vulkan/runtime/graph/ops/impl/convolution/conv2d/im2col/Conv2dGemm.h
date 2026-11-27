@@ -107,7 +107,8 @@ ValueRef prepack_conv2d_gemm_weight(
     const ValueRef weight_data,
     const utils::StorageType weight_storage = utils::kTexture2D,
     const int64_t scratch_rows = 0,
-    const int64_t packed_k4 = 0);
+    const int64_t packed_k4 = 0,
+    const bool transposed_b = false);
 
 // How route im2col_coopmat runs a convolution on a variant. The live taps are
 // the kernel rows [ki0, ki0 + kh) and columns [kj0, kj0 + kw) that read the
