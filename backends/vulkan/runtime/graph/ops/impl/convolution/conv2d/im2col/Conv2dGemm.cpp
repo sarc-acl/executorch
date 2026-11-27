@@ -1514,6 +1514,10 @@ std::optional<std::string> conv2d_direct_coopmat_ineligible(
         ") are not a multiple of the K step (" + n(variant.tile_k) +
         "), which _tu requires";
   }
+  if (variant.has(Conv2dPwCoopmatVariant::kTapItem) && w_sizes.at(1) % 8 != 0) {
+    return "the input channels (" + n(w_sizes.at(1)) +
+        ") are not a multiple of 8, which _ti requires";
+  }
   vkapi::Adapter* const adapter = graph.context()->adapter_ptr();
   const uint32_t W_out = graph.size_at<uint32_t>(-1, out);
   const uint32_t H_out = graph.size_at<uint32_t>(-2, out);

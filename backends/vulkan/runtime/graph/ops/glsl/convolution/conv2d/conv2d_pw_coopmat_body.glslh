@@ -28,7 +28,7 @@
  * Options: ALIGNED (no bounds tests in the K loop), CLAMP_N (with ALIGNED, any
  * N), ASYNC_A (with CLAMP_N, no branch or select on the loaded input), SPLIT_K,
  * W16, IMG_INPUT, NO_EPILOGUE, BCM, DIAG_ONCE, DIRECT_B, I2C, DIRECT, A_PAD_SINK,
- * SG_DRAIN, TAP_UNIFORM.
+ * SG_DRAIN, TAP_UNIFORM, TAP_ITEM.
  *
  * I2C: the input is one row tile of an im2col matrix (conv2d_im2col's
  * texture3d scratch, texel (ow, oh_local, k4)) holding in_sizes.y output rows
@@ -66,6 +66,10 @@
  * the route checks): every K step lies in one live tap and every channel is
  * live, so the tap's offset and validity are computed once per K step and each
  * staging item tests one input position.
+ *
+ * TAP_ITEM (with DIRECT and ASYNC_A; dg_in_channels % 8 == 0, which the route
+ * checks): the two texels of a staging item lie in one tap and every channel
+ * is live, so each item computes its tap once and tests one input position.
  */
 
 #ifndef CONV2D_PW_COOPMAT_BODY_GLSLH
@@ -313,6 +317,9 @@ f16vec4 fetch_in(const ivec2 origin, const uint k4, const uint K4) {
 #if defined(TAP_UNIFORM) && !(defined(DIRECT) && defined(ASYNC_A))
 #error "TAP_UNIFORM requires DIRECT and ASYNC_A"
 #endif
+#if defined(TAP_ITEM) && (!(defined(DIRECT) && defined(ASYNC_A)) || defined(TAP_UNIFORM))
+#error "TAP_ITEM requires DIRECT and ASYNC_A, without TAP_UNIFORM"
+#endif
 
 #ifdef ASYNC_A
 // fetch_in without its selects on the loaded value: `mask` holds the zeroing of
@@ -433,6 +440,20 @@ void load_a(
         tu_live && all(lessThan(uvec2(pos), uvec2(in_sizes.xy)));
     const ivec2 q = inside ? pos : ivec2(0);
     const int c4 = int(tu_c4 + 2u * map.a_col[p]);
+    temp[p] = pack_f16x8(
+        f16vec4(LOAD_IN(ivec3(q, c4))), f16vec4(LOAD_IN(ivec3(q, c4 + 1))));
+    g_a_mask[p] = uvec4(inside ? 0xFFFFFFFFu : 0u);
+#elif defined(TAP_ITEM)
+    // Items past A_ITEMS read the last item and store_ab does not store them.
+    const uint k4 = k_start / 4u + 2u * map.a_col[p];
+    const uint tap = k4 / DG_C4;
+    const uint ty = tap / dg_taps_w;
+    const ivec2 pos = map.a_pos[p] +
+        ivec2((tap - ty * dg_taps_w) * dg_dilation_w, ty * dg_dilation_h);
+    const bool inside = tap < DG_TAPS &&
+        all(lessThan(uvec2(pos), uvec2(in_sizes.xy)));
+    const ivec2 q = inside ? pos : ivec2(0);
+    const int c4 = inside ? int(k4 - tap * DG_C4) : 0;
     temp[p] = pack_f16x8(
         f16vec4(LOAD_IN(ivec3(q, c4))), f16vec4(LOAD_IN(ivec3(q, c4 + 1))));
     g_a_mask[p] = uvec4(inside ? 0xFFFFFFFFu : 0u);

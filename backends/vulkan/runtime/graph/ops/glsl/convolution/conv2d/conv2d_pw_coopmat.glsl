@@ -158,6 +158,8 @@ $if DIRECT:
   #define DIRECT
 $if TAP_UNIFORM:
   #define TAP_UNIFORM
+$if TAP_ITEM:
+  #define TAP_ITEM
 $if SIMT:
   #define SIMT
 $if K_SLICES > 1 or CHUNKED:

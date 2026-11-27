@@ -168,6 +168,10 @@ struct Conv2dPwCoopmatVariant final {
     // step, so each K step reads one kernel tap: its offset and validity are
     // computed once per K step and each staging item tests one position.
     kTapUniform = 1u << 15,
+    // "_ti": with _dg and _af, the input channels are a multiple of 8, so the
+    // two texels of a staging item lie in one kernel tap: each item computes
+    // its tap once and tests one position.
+    kTapItem = 1u << 16,
   };
 
   const char* name;
@@ -207,8 +211,8 @@ struct Conv2dPwCoopmatVariant final {
 };
 
 // "_g<X>x<Y>", "_al", "_alc", "_w16", "_img", "_epi0", "_bcm", "_af", "_ps",
-// "_sd", "_sk<n>", "_i2c", "_dg", "_tu", "_ck", "_diag_once", "_simt" for the
-// variant's options and K slices, in this order.
+// "_sd", "_sk<n>", "_i2c", "_dg", "_tu", "_ti", "_ck", "_diag_once", "_simt"
+// for the variant's options and K slices, in this order.
 std::string conv2d_pw_coopmat_option_suffix(
     const Conv2dPwCoopmatVariant& variant);
 

@@ -140,6 +140,7 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
   constexpr uint32_t kPadSink = V::kPadSink;
   constexpr uint32_t kSubgroupDrain = V::kSubgroupDrain;
   constexpr uint32_t kTapUniform = V::kTapUniform;
+  constexpr uint32_t kTapItem = V::kTapItem;
   // clang-format off
   static const std::vector<Conv2dPwCoopmatVariant> variants = {
       // Intel Xe2
@@ -503,6 +504,25 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
       {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_tu_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapUniform, 2u},
       {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform},
       {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_tu_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform, 2u},
+      // Radeon 780M: the direct gather with one tap per staging item (_ti).
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_ti_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk2_dg_ti_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk4_dg_ti_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem, 4u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_dg_ti_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk2_dg_ti_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem, 2u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk4_dg_ti_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem, 4u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_ti_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sk2_dg_ti_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem, 2u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_ti_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sk2_dg_ti_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem, 2u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_ti_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_ti_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk2_dg_ti_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_dg_ti_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem, 4u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_ti_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapItem, 2u},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_ti_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem},
+      {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_ti_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapItem, 2u},
       // Radeon 780M: the _af tiles with column-major B staging (_bcm).
       {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB},
       {"conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_sk2_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kColumnMajorB, 2u},
@@ -585,6 +605,7 @@ constexpr uint32_t kSuffixOrder[] = {
     Conv2dPwCoopmatVariant::kIm2col,
     Conv2dPwCoopmatVariant::kDirect,
     Conv2dPwCoopmatVariant::kTapUniform,
+    Conv2dPwCoopmatVariant::kTapItem,
     Conv2dPwCoopmatVariant::kChunked,
     Conv2dPwCoopmatVariant::kDiagOnce,
     Conv2dPwCoopmatVariant::kSimt,
@@ -642,6 +663,8 @@ std::string suffix_item(const Conv2dPwCoopmatVariant& v, const uint32_t item) {
       return "_dg";
     case Conv2dPwCoopmatVariant::kTapUniform:
       return "_tu";
+    case Conv2dPwCoopmatVariant::kTapItem:
+      return "_ti";
     case Conv2dPwCoopmatVariant::kDiagOnce:
       return "_diag_once";
     case Conv2dPwCoopmatVariant::kSimt:
@@ -736,6 +759,12 @@ std::vector<std::string> conv2d_pw_coopmat_registry_problems(
         (!v.has(Conv2dPwCoopmatVariant::kDirect) ||
          !v.has(Conv2dPwCoopmatVariant::kAsyncFetch))) {
       problems.push_back(name + ": _tu needs _dg and _af");
+    }
+    if (v.has(Conv2dPwCoopmatVariant::kTapItem) &&
+        (!v.has(Conv2dPwCoopmatVariant::kDirect) ||
+         !v.has(Conv2dPwCoopmatVariant::kAsyncFetch) ||
+         v.has(Conv2dPwCoopmatVariant::kTapUniform))) {
+      problems.push_back(name + ": _ti needs _dg and _af, without _tu");
     }
     if (v.has(Conv2dPwCoopmatVariant::kDirect) &&
         (v.has(Conv2dPwCoopmatVariant::kIm2col) ||
