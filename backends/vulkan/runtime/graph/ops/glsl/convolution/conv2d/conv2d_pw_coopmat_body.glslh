@@ -256,13 +256,7 @@ void make_staging_map(
   }
   [[unroll]] for (uint p = 0; p < B_PASSES; ++p) {
     const uint item = min(p * WG_SIZE + tid, B_ITEMS - 1u);
-#if defined(BCM) && defined(ASYNC_A)
-    // The input-channel quads of a block column fastest: neighbouring lanes
-    // store neighbouring 8-byte pieces of the same four B rows, and the four
-    // row groups of a wave start 16 banks apart.
-    map.b_k[p] = (item % (WG_TILE_K / 4u)) * 4u;
-    map.b_col[p] = item / (WG_TILE_K / 4u);
-#elif defined(BCM)
+#if defined(BCM)
     map.b_col[p] = item % B_COLS;
     map.b_k[p] = (item / B_COLS) * 4u;
 #elif defined(W16)
