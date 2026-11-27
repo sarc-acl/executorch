@@ -1507,6 +1507,13 @@ std::optional<std::string> conv2d_direct_coopmat_ineligible(
       variant.has(Conv2dPwCoopmatVariant::kDiagOnce)) {
     return "the variant's options are not supported with a gathered input";
   }
+  // _tu reads every K step from one tap and drops the channel lane mask.
+  if (variant.has(Conv2dPwCoopmatVariant::kTapUniform) &&
+      w_sizes.at(1) % int64_t(variant.tile_k) != 0) {
+    return "the input channels (" + n(w_sizes.at(1)) +
+        ") are not a multiple of the K step (" + n(variant.tile_k) +
+        "), which _tu requires";
+  }
   vkapi::Adapter* const adapter = graph.context()->adapter_ptr();
   const uint32_t W_out = graph.size_at<uint32_t>(-1, out);
   const uint32_t H_out = graph.size_at<uint32_t>(-2, out);
