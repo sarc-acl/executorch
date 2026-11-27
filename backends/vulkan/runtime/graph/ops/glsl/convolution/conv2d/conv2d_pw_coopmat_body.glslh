@@ -557,17 +557,6 @@ void store_ab(
       const uint base = BSH_BASE + slice * BSH_SLICE;
       const uint c8 = map.b_k[p] / FP16_PER_VEC4;
       const uint n = 4u * map.b_col[p];
-#ifdef ASYNC_A
-      // Without a branch: the half of the shared vector (input channels
-      // b_k % 8 == 0 or 4) as a component offset, so the two halves of a
-      // wave do not diverge.
-      const uint h = 2u * ((map.b_k[p] >> 2u) & 1u);
-      [[unroll]] for (uint c = 0; c < 4u; ++c) {
-        const uvec4 t = temp_b[2u * p + c / 2u];
-        sh[base + B_SH_IDX(n + c, c8)][h] = (c % 2u == 0u) ? t.x : t.z;
-        sh[base + B_SH_IDX(n + c, c8)][h + 1u] = (c % 2u == 0u) ? t.y : t.w;
-      }
-#else
       if ((map.b_k[p] & 4u) == 0u) {
         sh[base + B_SH_IDX(n, c8)].xy = temp_b[2u * p].xy;
         sh[base + B_SH_IDX(n + 1u, c8)].xy = temp_b[2u * p].zw;
@@ -579,7 +568,6 @@ void store_ab(
         sh[base + B_SH_IDX(n + 2u, c8)].zw = temp_b[2u * p + 1u].xy;
         sh[base + B_SH_IDX(n + 3u, c8)].zw = temp_b[2u * p + 1u].zw;
       }
-#endif
 #elif defined(W16)
       // Rows b_k and b_k + 1, channels 4 * b_col ..: half of an 8-channel
       // shared vector each.
@@ -874,8 +862,8 @@ void drain_pass(
 #ifdef SG_DRAIN
 #if !defined(ACC_FP32) || defined(SIMT) || defined(I2C) || \
     defined(DIAG_ONCE) || defined(DIRECT_B) || defined(FRAG_LAYOUT) || \
-    (defined(BCM) && !defined(ASYNC_A))
-#error "SG_DRAIN supports fp32 accumulation without SIMT, I2C, DIAG_ONCE, DIRECT_B or FRAG_LAYOUT, and BCM only with ASYNC_A"
+    defined(BCM)
+#error "SG_DRAIN supports fp32 accumulation without SIMT, I2C, DIAG_ONCE, DIRECT_B, FRAG_LAYOUT or BCM"
 #endif
 // Subgroup drain (_sd): after the last barrier of the K loop no subgroup
 // reads the other slice of the A/B pool again, so each subgroup stages its
