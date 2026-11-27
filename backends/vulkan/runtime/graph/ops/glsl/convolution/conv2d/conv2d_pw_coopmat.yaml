@@ -3347,6 +3347,55 @@ conv2d_pw_coopmat:
       ASYNC_A: true
       K_SLICES: 4
       DIRECT: true
+    # Radeon 780M: t64x128 on a 2x2 subgroup grid, 2x4 fragments per subgroup (_g2x2).
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_g2x2_alc_af_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_g2x2_alc_af_sd_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      SG_DRAIN: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_g2x2_alc_af_dg_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+    - NAME: conv2d_pw_coopmat_amd_t64x128_f32_g2x2_alc_af_dg_tu_half
+      WG_TILE_M: 64
+      WG_TILE_N: 128
+      WG_TILE_K: 32
+      SG_GRID_X: 2
+      SG_GRID_Y: 2
+      SUBGROUP_SIZE: 32
+      ACC_TYPE: f32
+      ALIGNED: true
+      CLAMP_N: true
+      ASYNC_A: true
+      DIRECT: true
+      TAP_UNIFORM: true
     # Radeon 780M: mid-size _af tiles.
     - NAME: conv2d_pw_coopmat_amd_t32x64_f32_alc_af_half
       WG_TILE_M: 32

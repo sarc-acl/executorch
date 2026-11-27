@@ -449,6 +449,11 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
       {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink},
       {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sk2_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink, 2u},
       {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sk4_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink, 4u},
+      // Radeon 780M: t64x128 on a 2x2 subgroup grid, 2x4 fragments per subgroup (_g2x2).
+      {"conv2d_pw_coopmat_amd_t64x128_f32_g2x2_alc_af_half", 16, 16, 16, 64, 128, 32, 2, 2, 32, true, false, kThreadGrid | kAlignedClampN | kAsyncFetch},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_g2x2_alc_af_sd_half", 16, 16, 16, 64, 128, 32, 2, 2, 32, true, false, kThreadGrid | kAlignedClampN | kAsyncFetch | kSubgroupDrain},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_g2x2_alc_af_dg_half", 16, 16, 16, 64, 128, 32, 2, 2, 32, true, false, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_g2x2_alc_af_dg_tu_half", 16, 16, 16, 64, 128, 32, 2, 2, 32, true, false, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform},
       // Radeon 780M: mid-size _af tiles.
       {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch},
       {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect},
@@ -599,6 +604,7 @@ const std::set<std::string> kRootsWithOptions = {
     "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_half",
     "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_half",
     "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_half",
+    "conv2d_pw_coopmat_amd_t64x128_f32_g2x2_alc_af_half",
     "conv2d_pw_coopmat_amd_t64x128_f32_alc_bcm_af_half",
     "conv2d_pw_coopmat_amd_t128x64_f32_alc_bcm_af_half",
     "conv2d_pw_coopmat_amd_t64x64_f32_alc_bcm_af_half",
