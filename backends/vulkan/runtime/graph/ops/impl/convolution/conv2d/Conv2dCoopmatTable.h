@@ -1569,8 +1569,8 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2798> kConv2dCoopmatTable = {
     {0x8086, 0xe223, "fp16", 1248, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1248-192 7x7, 3.45x
     {0x8086, 0xe223, "fp16", 1248, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 128-512 28x28, 1.66x
-    {0x8086, 0xe223, "fp16", 128, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 128-512 28x28, 1.51x
+    {0x8086, 0xe223, "fp16", 128, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-192 5x5, 3.62x
     {0x8086, 0xe223, "fp16", 1280, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-256 28x28, 3.75x
