@@ -76,7 +76,8 @@
  * are one uvec4. B is staged column-major (as BCM) from one load and one store
  * per item, and its fragments are loaded column-major. Route direct_coopmat
  * (with DIRECT) and route pw_coopmat (without it; the node also keeps the
- * tiled shader's weights for its fallback) prepack it.
+ * tiled shader's weights for its fallback) prepack it. With FRAG_LAYOUT the B
+ * tile is [n][k] without padding, so every fragment stays one contiguous run.
  */
 
 #ifndef CONV2D_PW_COOPMAT_BODY_GLSLH
@@ -96,10 +97,12 @@ const uint FP16_PER_VEC4 = 8;
 #if defined(FRAG_LAYOUT) && defined(BCM)
 #error "BCM requires the padded row-major layout"
 #endif
-#if defined(B_T) && (!defined(ASYNC_A) || defined(BCM) || \
-    defined(FRAG_LAYOUT) || defined(SIMT) || defined(W16) || defined(DIRECT_B) || \
-    defined(I2C) || defined(DIAG_ONCE))
-#error "B_T requires ASYNC_A, without BCM, FRAG_LAYOUT, SIMT, W16, DIRECT_B, I2C or DIAG_ONCE"
+#if defined(B_T) && (!defined(ASYNC_A) || defined(BCM) || defined(SIMT) || \
+    defined(W16) || defined(DIRECT_B) || defined(I2C) || defined(DIAG_ONCE))
+#error "B_T requires ASYNC_A, without BCM, SIMT, W16, DIRECT_B, I2C or DIAG_ONCE"
+#endif
+#if defined(B_T) && defined(FRAG_LAYOUT) && defined(A_PAD_SINK)
+#error "B_T with FRAG_LAYOUT excludes A_PAD_SINK"
 #endif
 
 #if defined(DIRECT) && \
@@ -116,7 +119,19 @@ const uint DG_K4_PACKED =
     ((4u * DG_TAPS * DG_C4 + WG_TILE_K - 1u) / WG_TILE_K) * (WG_TILE_K / 4u);
 #endif
 
-#ifdef FRAG_LAYOUT
+#if defined(FRAG_LAYOUT) && defined(B_T)
+// FRAG_LAYOUT's A; B column-major [n][k] without padding (the K values of an
+// output channel contiguous), so with WG_TILE_K == MMA_K every B fragment is
+// one contiguous run, loaded column-major.
+const uint FRAG_ROW_VEC4 = 16u / FP16_PER_VEC4;
+const uint A_STRIDE_VEC4 = FRAG_ROW_VEC4;
+const uint B_STRIDE_VEC4 = WG_TILE_K / FP16_PER_VEC4;
+const uint ASH_SLICE = WG_TILE_M * (WG_TILE_K / FP16_PER_VEC4);
+const uint BSH_SLICE = WG_TILE_N * B_STRIDE_VEC4;
+#define A_SH_IDX(m, c) \
+  ((((c) / FRAG_ROW_VEC4) * WG_TILE_M + (m)) * FRAG_ROW_VEC4 + ((c) % FRAG_ROW_VEC4))
+#define B_SH_IDX(n, c) ((n) * B_STRIDE_VEC4 + (c))
+#elif defined(FRAG_LAYOUT)
 // Fragment-contiguous layout (Intel Xe2): A as [k16 block][m][16 fp16] and B
 // as [n16 block][k][16 fp16], so every A and B fragment is one contiguous run.
 // Requires MMA_K == MMA_N == 16.
@@ -279,7 +294,12 @@ void make_staging_map(
   }
   [[unroll]] for (uint p = 0; p < B_PASSES; ++p) {
     const uint item = min(p * WG_SIZE + tid, B_ITEMS - 1u);
-#if defined(B_T)
+#if defined(B_T) && defined(FRAG_LAYOUT)
+    // b_col: the output channel in the tile; b_k: its 8-entry K block, fastest,
+    // so neighboring invocations store neighboring vectors of the tile.
+    map.b_k[p] = item % (WG_TILE_K / FP16_PER_VEC4);
+    map.b_col[p] = item / (WG_TILE_K / FP16_PER_VEC4);
+#elif defined(B_T)
     // b_col: the output channel in the tile; b_k: its 8-entry K block.
     map.b_col[p] = item % WG_TILE_N;
     map.b_k[p] = item / WG_TILE_N;

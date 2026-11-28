@@ -615,6 +615,31 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
       {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect, 4u},
       {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform, 4u},
       {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_ti_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapItem, 4u},
+      // Intel Xe2: _bt on the direct-route _af_dg and _af_dg_tu forms.
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_bt_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTransposedB},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_bt_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk2_dg_bt_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk2_dg_tu_bt_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_bt_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_bt_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_bt_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kAsyncFetch | kDirect | kTransposedB},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk2_dg_bt_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kAsyncFetch | kDirect | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk2_dg_tu_bt_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_bt_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kAsyncFetch | kDirect | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_dg_bt_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTransposedB},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_dg_tu_bt_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk2_dg_bt_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk2_dg_tu_bt_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk4_dg_bt_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk4_dg_tu_bt_half", 8, 16, 16, 64, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_bt_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTransposedB},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_tu_bt_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk2_dg_bt_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk2_dg_tu_bt_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_bt_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half", 8, 16, 16, 64, 32, 16, 2, 4, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 4u},
   };
   // clang-format on
   return variants;
@@ -822,15 +847,16 @@ std::vector<std::string> conv2d_pw_coopmat_registry_problems(
       problems.push_back(name + ": _ti needs _dg and _af, without _tu");
     }
     if (v.has(Conv2dPwCoopmatVariant::kTransposedB) &&
-        (!v.has(Conv2dPwCoopmatVariant::kAsyncFetch) || v.frag_layout ||
+        (!v.has(Conv2dPwCoopmatVariant::kAsyncFetch) ||
          v.has(Conv2dPwCoopmatVariant::kColumnMajorB) ||
          v.has(Conv2dPwCoopmatVariant::kIm2col) ||
          v.has(Conv2dPwCoopmatVariant::kChunked) ||
-         v.has(Conv2dPwCoopmatVariant::kDiagOnce))) {
+         v.has(Conv2dPwCoopmatVariant::kDiagOnce) ||
+         (v.frag_layout && v.has(Conv2dPwCoopmatVariant::kPadSink)))) {
       problems.push_back(
           name +
-          ": _bt needs _af and the padded layout, without _bcm, _i2c, _ck "
-          "and _diag_once");
+          ": _bt needs _af, without _bcm, _i2c, _ck and _diag_once, and "
+          "without _ps in the fragment layout");
     }
     if (v.has(Conv2dPwCoopmatVariant::kDirect) &&
         (v.has(Conv2dPwCoopmatVariant::kIm2col) ||
