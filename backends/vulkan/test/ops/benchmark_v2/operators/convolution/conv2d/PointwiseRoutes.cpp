@@ -122,8 +122,15 @@ Json build_pw_coopmat(
   const std::string merge = variant->k_slices > 1u
       ? conv2d_pw_coopmat_merge_shader(*variant)
       : std::string();
+  // A _bt variant's node also holds one tiled node on the tiled weights for a
+  // later resize, which dispatches nothing while the variant is eligible.
+  bool bt_fallback = variant->has(Conv2dPwCoopmatVariant::kTransposedB);
   for (size_t i = first; i < graph.execute_nodes().size(); ++i) {
     const std::string& node = graph.execute_nodes()[i]->name();
+    if (bt_fallback && node.rfind("conv2d_pw_tiled", 0) == 0) {
+      bt_fallback = false;
+      continue;
+    }
     if (node.rfind("conv2d_pw", 0) == 0 && node != name && node != merge) {
       throw std::runtime_error(
           "pw_coopmat picked " + node + " instead of " + name);
