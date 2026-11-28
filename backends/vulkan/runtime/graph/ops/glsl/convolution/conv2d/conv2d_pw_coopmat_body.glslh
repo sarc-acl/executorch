@@ -71,10 +71,12 @@
  * checks): the two texels of a staging item lie in one tap and every channel
  * is live, so each item computes its tap once and tests one input position.
  *
- * B_T (with DIRECT and ASYNC_A): the route prepacked the weights transposed,
+ * B_T (with ASYNC_A): the route prepacked the weights transposed,
  * [packed K / 8][4 N4][8]: the 8 consecutive K entries of one output channel
  * are one uvec4. B is staged column-major (as BCM) from one load and one store
- * per item, and its fragments are loaded column-major.
+ * per item, and its fragments are loaded column-major. Route direct_coopmat
+ * (with DIRECT) and route pw_coopmat (without it; the node also keeps the
+ * tiled shader's weights for its fallback) prepack it.
  */
 
 #ifndef CONV2D_PW_COOPMAT_BODY_GLSLH
@@ -94,9 +96,10 @@ const uint FP16_PER_VEC4 = 8;
 #if defined(FRAG_LAYOUT) && defined(BCM)
 #error "BCM requires the padded row-major layout"
 #endif
-#if defined(B_T) && (!defined(DIRECT) || !defined(ASYNC_A) || defined(BCM) || \
-    defined(FRAG_LAYOUT) || defined(SIMT) || defined(W16) || defined(DIRECT_B))
-#error "B_T requires DIRECT and ASYNC_A, without BCM, FRAG_LAYOUT, SIMT, W16 or DIRECT_B"
+#if defined(B_T) && (!defined(ASYNC_A) || defined(BCM) || \
+    defined(FRAG_LAYOUT) || defined(SIMT) || defined(W16) || defined(DIRECT_B) || \
+    defined(I2C) || defined(DIAG_ONCE))
+#error "B_T requires ASYNC_A, without BCM, FRAG_LAYOUT, SIMT, W16, DIRECT_B, I2C or DIAG_ONCE"
 #endif
 
 #if defined(DIRECT) && \
@@ -195,8 +198,13 @@ const uint B_PASSES = (B_ITEMS + WG_SIZE - 1u) / WG_SIZE;
 #if defined(FRAG_LAYOUT) || defined(BCM)
 #error "A_PAD_SINK requires the padded row-major layout"
 #endif
+#if defined(B_T)
+// One padding slot per spare invocation: a row of A or a column of B each.
+const uint A_PAD_SINK_FITS[A_PASSES * WG_SIZE - A_ITEMS <= WG_TILE_M + WG_TILE_N ? 1 : -1] = {1u};
+#else
 // One padding slot per spare invocation: a row of A or of B each.
 const uint A_PAD_SINK_FITS[A_PASSES * WG_SIZE - A_ITEMS <= WG_TILE_M + WG_TILE_K ? 1 : -1] = {1u};
+#endif
 #endif
 
 #ifdef SIMT
@@ -565,10 +573,19 @@ void store_ab(
     // slot of their own, which no matrix load reads.
     const uint item = p * WG_SIZE + tid;
     const uint spare = item - A_ITEMS;
+#if defined(B_T)
+    // B columns (output channels) are padded by one uvec4 after their
+    // WG_TILE_K / 8 = A_COLS vectors.
+    const uint sink = spare < WG_TILE_M
+        ? slice * ASH_SLICE + spare * A_STRIDE_VEC4 + A_COLS
+        : BSH_BASE + slice * BSH_SLICE +
+            (spare - WG_TILE_M) * B_STRIDE_VEC4 + A_COLS;
+#else
     const uint sink = spare < WG_TILE_M
         ? slice * ASH_SLICE + spare * A_STRIDE_VEC4 + A_COLS
         : BSH_BASE + slice * BSH_SLICE +
             (spare - WG_TILE_M) * B_STRIDE_VEC4 + B_COLS;
+#endif
     sh[item < A_ITEMS
            ? slice * ASH_SLICE + A_SH_IDX(map.a_m[p], map.a_col[p])
            : sink] = A_STAGED(p);

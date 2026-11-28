@@ -172,9 +172,11 @@ struct Conv2dPwCoopmatVariant final {
     // two texels of a staging item lie in one kernel tap: each item computes
     // its tap once and tests one position.
     kTapItem = 1u << 16,
-    // "_bt": with _dg and _af, the route prepacks the weights transposed (the
-    // 8 consecutive K entries of an output channel contiguous) and B is staged
-    // and loaded column-major.
+    // "_bt": with _af, the route prepacks the weights transposed (the 8
+    // consecutive K entries of an output channel contiguous) and B is staged
+    // and loaded column-major. With _dg route direct_coopmat; without it route
+    // pw_coopmat, whose node also keeps the tiled shader's weights for the
+    // fallback.
     kTransposedB = 1u << 17,
   };
 

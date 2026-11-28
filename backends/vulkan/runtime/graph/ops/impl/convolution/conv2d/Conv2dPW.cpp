@@ -11,6 +11,7 @@
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/Common.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/Staging.h>
 #include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/Convolution.h>
+#include <executorch/backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/im2col/Conv2dGemm.h>
 
 #include <executorch/backends/vulkan/runtime/graph/ops/utils/ShaderNameUtils.h>
 
@@ -543,6 +544,28 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
       {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_tu_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kDirect | kSubgroupDrain | kTapUniform | kTransposedB, 2u},
       {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB},
       {"conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_tu_bt_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kAlignedClampN | kAsyncFetch | kDirect | kTapUniform | kTransposedB, 2u},
+      // Radeon 780M: the pointwise _af forms with the weights prepacked transposed and B staged column-major (_bt).
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_bt_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sk2_bt_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_bt_half", 16, 16, 16, 64, 64, 32, 2, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sk2_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_bt_half", 16, 16, 16, 32, 64, 32, 2, 1, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk2_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sk4_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk2_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_bt_half", 16, 16, 16, 64, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_bt_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk2_bt_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sk4_bt_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sd_bt_half", 16, 16, 16, 128, 64, 32, 2, 4, 32, true, false, kAlignedClampN | kAsyncFetch | kSubgroupDrain | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_bt_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink | kTransposedB},
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sk2_bt_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink | kTransposedB, 2u},
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sk4_bt_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink | kTransposedB, 4u},
+      {"conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sd_bt_half", 16, 16, 16, 96, 128, 32, 4, 2, 32, true, false, kAlignedClampN | kAsyncFetch | kPadSink | kSubgroupDrain | kTransposedB},
       // Intel Xe2: _af on the direct-route tiles (with the pointwise parent), _af_dg, _af_dg_tu and _af_dg_ti.
       {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch},
       {"conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_half", 8, 16, 16, 32, 64, 16, 4, 2, 16, false, true, kThreadGrid | kAlignedClampN | kAsyncFetch | kDirect},
@@ -799,11 +822,15 @@ std::vector<std::string> conv2d_pw_coopmat_registry_problems(
       problems.push_back(name + ": _ti needs _dg and _af, without _tu");
     }
     if (v.has(Conv2dPwCoopmatVariant::kTransposedB) &&
-        (!v.has(Conv2dPwCoopmatVariant::kDirect) ||
-         !v.has(Conv2dPwCoopmatVariant::kAsyncFetch) || v.frag_layout ||
-         v.has(Conv2dPwCoopmatVariant::kColumnMajorB))) {
+        (!v.has(Conv2dPwCoopmatVariant::kAsyncFetch) || v.frag_layout ||
+         v.has(Conv2dPwCoopmatVariant::kColumnMajorB) ||
+         v.has(Conv2dPwCoopmatVariant::kIm2col) ||
+         v.has(Conv2dPwCoopmatVariant::kChunked) ||
+         v.has(Conv2dPwCoopmatVariant::kDiagOnce))) {
       problems.push_back(
-          name + ": _bt needs _dg and _af and the padded layout, without _bcm");
+          name +
+          ": _bt needs _af and the padded layout, without _bcm, _i2c, _ck "
+          "and _diag_once");
     }
     if (v.has(Conv2dPwCoopmatVariant::kDirect) &&
         (v.has(Conv2dPwCoopmatVariant::kIm2col) ||
@@ -1563,7 +1590,8 @@ void add_conv2d_pw_tiled_node(
     const Conv2dEpilogue& epilogue,
     const Conv2dEpilogueArgs& epilogue_args,
     const Conv2dPwRequest& request,
-    const bool transposed) {
+    const bool transposed,
+    const ValueRef bt_weight = kDummyValueRef) {
   const bool has_bias = !graph.val_is_none(bias);
   int32_t stride_h, stride_w, padding_h, padding_w;
   {
@@ -1604,6 +1632,92 @@ void add_conv2d_pw_tiled_node(
 
   const bool has_bias_or_epilogue = has_bias || epilogue.has_activation() ||
       epilogue.has_residual() || epilogue.has_scale();
+
+  // A _bt variant reads the weights prepacked transposed (bt_weight, followed
+  // by the split-K scratch), which the tiled shader cannot read. Its coopmat
+  // nodes bind bt_weight and dispatch nothing while the convolution is not
+  // eligible for the variant; a separate tiled node binds the tiled shader's
+  // own packed weights and dispatches only then.
+  const bool bt = request.kind == Conv2dPwRequest::Kind::kCoopmat &&
+      request.coopmat_variant->has(Conv2dPwCoopmatVariant::kTransposedB);
+  VK_CHECK_COND(bt == (bt_weight != kDummyValueRef));
+  const ValueRef coopmat_weight = bt ? bt_weight : packed_weight;
+  const auto bt_eligible = [request, bias, transposed, has_bias_or_epilogue,
+                            bt_weight](
+                               ComputeGraph* graph,
+                               const std::vector<ArgGroup>& args,
+                               const std::vector<ValueRef>& resize_args) {
+    return conv2d_pw_coopmat_eligible(
+        *graph,
+        *request.coopmat_variant,
+        args.at(1).refs.at(0),
+        resize_args.at(0),
+        bias,
+        bt_weight,
+        resize_args.at(1),
+        resize_args.at(2),
+        args.at(0).refs.at(0),
+        transposed,
+        has_bias_or_epilogue,
+        request.allow_diagnostic);
+  };
+  if (bt) {
+    // The fallback: the tiled shader on its own weights, while the coopmat
+    // nodes below dispatch nothing.
+    graph.execute_nodes().emplace_back(new DynamicDispatchNode(
+        graph,
+        [bias, transposed, has_bias_or_epilogue](
+            ComputeGraph* graph,
+            const std::vector<ArgGroup>& args,
+            const std::vector<ValueRef>& resize_args) {
+          return pick_conv2d_pw_tiled_shader(
+              graph,
+              args,
+              resize_args,
+              {},
+              bias,
+              transposed,
+              has_bias_or_epilogue);
+        },
+        [bt_eligible](
+            ComputeGraph* graph,
+            const vkapi::ShaderInfo& shader,
+            const std::vector<ArgGroup>& args,
+            const std::vector<ValueRef>& resize_args) {
+          if (bt_eligible(graph, args, resize_args)) {
+            return GlobalWorkGrid({0u, 0u, 0u}, kExplicitWorkGrid);
+          }
+          return pick_conv2d_pw_tiled_gwg(graph, shader, args, resize_args);
+        },
+        [](ComputeGraph* graph,
+           const vkapi::ShaderInfo& shader,
+           const GlobalWorkGrid& gwg,
+           const std::vector<ArgGroup>& args,
+           const std::vector<ValueRef>& resize_args) {
+          (void)gwg;
+          // From the tiled grid also while this node dispatches nothing.
+          return pick_conv2d_pw_tiled_lwg(
+              graph,
+              shader,
+              pick_conv2d_pw_tiled_gwg(graph, shader, args, resize_args),
+              args,
+              resize_args);
+        },
+        {{out, vkapi::kWrite},
+         {in, in_access},
+         {{packed_weight, packed_bias}, vkapi::kRead},
+         {epilogue_args.residual,
+          epilogue_args.residual == in ? in_access : vkapi::kRead},
+         {epilogue_args.scale, vkapi::kRead}},
+        {graph.sizes_ubo(in), graph.sizes_ubo(out)},
+        {PushConstantDataInfo(&stride_padding, sizeof(stride_padding)),
+         PushConstantDataInfo(&epilogue_params, sizeof(epilogue_params)),
+         PushConstantDataInfo(
+             &epilogue_params_f32, sizeof(epilogue_params_f32))},
+        spec_vars,
+        {weight_data, stride, padding, epilogue.residual},
+        resize_conv2d_pw_tiled_node));
+  }
 
   if (request.kind == Conv2dPwRequest::Kind::kCoopmat &&
       request.coopmat_variant->k_slices > 1u) {
@@ -1650,7 +1764,7 @@ void add_conv2d_pw_tiled_node(
         pick_conv2d_pw_tiled_lwg,
         {{out, vkapi::kWrite},
          {in, in_access},
-         {packed_weight, vkapi::kReadWrite},
+         {coopmat_weight, vkapi::kReadWrite},
          {packed_bias, vkapi::kRead},
          {epilogue_args.residual,
           epilogue_args.residual == in ? in_access : vkapi::kRead},
@@ -1666,11 +1780,13 @@ void add_conv2d_pw_tiled_node(
     const std::string merge = conv2d_pw_coopmat_merge_shader(variant);
     graph.execute_nodes().emplace_back(new DynamicDispatchNode(
         graph,
-        [eligible, merge, bias, transposed, has_bias_or_epilogue](
+        [eligible, merge, bias, transposed, has_bias_or_epilogue, bt](
             ComputeGraph* graph,
             const std::vector<ArgGroup>& args,
             const std::vector<ValueRef>& resize_args) {
-          if (eligible(graph, args, resize_args)) {
+          // With _bt the merge node binds the transposed weights, so it never
+          // runs the tiled shader: the separate tiled node does.
+          if (bt || eligible(graph, args, resize_args)) {
             return VK_KERNEL_FROM_STR(merge);
           }
           return pick_conv2d_pw_tiled_shader(
@@ -1682,13 +1798,16 @@ void add_conv2d_pw_tiled_node(
               transposed,
               has_bias_or_epilogue);
         },
-        [merge](
+        [merge, eligible, bt](
             ComputeGraph* graph,
             const vkapi::ShaderInfo& shader,
             const std::vector<ArgGroup>& args,
             const std::vector<ValueRef>& resize_args) {
           if (shader.kernel_name != merge) {
             return pick_conv2d_pw_tiled_gwg(graph, shader, args, resize_args);
+          }
+          if (bt && !eligible(graph, args, resize_args)) {
+            return GlobalWorkGrid({0u, 0u, 0u}, kExplicitWorkGrid);
           }
           // One invocation per output texel.
           const ValueRef out = args.at(0).refs.at(0);
@@ -1713,7 +1832,43 @@ void add_conv2d_pw_tiled_node(
         },
         {{out, vkapi::kWrite},
          {in, in_access},
-         {{packed_weight, packed_bias}, vkapi::kRead},
+         {{coopmat_weight, packed_bias}, vkapi::kRead},
+         {epilogue_args.residual,
+          epilogue_args.residual == in ? in_access : vkapi::kRead},
+         {epilogue_args.scale, vkapi::kRead}},
+        {graph.sizes_ubo(in), graph.sizes_ubo(out)},
+        {PushConstantDataInfo(&stride_padding, sizeof(stride_padding)),
+         PushConstantDataInfo(&epilogue_params, sizeof(epilogue_params)),
+         PushConstantDataInfo(
+             &epilogue_params_f32, sizeof(epilogue_params_f32))},
+        spec_vars,
+        {weight_data, stride, padding, epilogue.residual},
+        resize_conv2d_pw_tiled_node));
+    return;
+  }
+
+  if (bt) {
+    const std::string name = request.coopmat_variant->name;
+    graph.execute_nodes().emplace_back(new DynamicDispatchNode(
+        graph,
+        [name](
+            ComputeGraph*,
+            const std::vector<ArgGroup>&,
+            const std::vector<ValueRef>&) { return VK_KERNEL_FROM_STR(name); },
+        [bt_eligible](
+            ComputeGraph* graph,
+            const vkapi::ShaderInfo& shader,
+            const std::vector<ArgGroup>& args,
+            const std::vector<ValueRef>& resize_args) {
+          if (!bt_eligible(graph, args, resize_args)) {
+            return GlobalWorkGrid({0u, 0u, 0u}, kExplicitWorkGrid);
+          }
+          return pick_conv2d_pw_tiled_gwg(graph, shader, args, resize_args);
+        },
+        pick_conv2d_pw_tiled_lwg,
+        {{out, vkapi::kWrite},
+         {in, in_access},
+         {{coopmat_weight, packed_bias}, vkapi::kRead},
          {epilogue_args.residual,
           epilogue_args.residual == in ? in_access : vkapi::kRead},
          {epilogue_args.scale, vkapi::kRead}},
@@ -1817,14 +1972,29 @@ void conv2d_pw_impl(
   }
   const bool split_k = request.kind == Conv2dPwRequest::Kind::kCoopmat &&
       request.coopmat_variant->k_slices > 1u;
+  const bool bt = request.kind == Conv2dPwRequest::Kind::kCoopmat &&
+      request.coopmat_variant->has(Conv2dPwCoopmatVariant::kTransposedB);
+  const int64_t scratch_rows = split_k
+      ? conv2d_pw_coopmat_scratch_rows(
+            *request.coopmat_variant,
+            conv2d_pw_coopmat_scratch_capacity(graph, out))
+      : 0;
+  // With _bt the split-K scratch follows the transposed weights, and the
+  // tiled weights are only the fallback's.
   ValueRef packed_weight = prepack_conv2d_pw_weight(
-      graph,
-      weight_data,
-      out,
-      split_k ? conv2d_pw_coopmat_scratch_rows(
-                    *request.coopmat_variant,
-                    conv2d_pw_coopmat_scratch_capacity(graph, out))
-              : 0);
+      graph, weight_data, out, bt ? 0 : scratch_rows);
+  // _bt: the weights transposed in the layout of route direct_coopmat's _bt
+  // forms (pack_conv2d_gemm_weight_padk_bt; for a 1x1 kernel K is the input
+  // channel), K4 rows, even since the K step divides the input channels.
+  const ValueRef bt_weight = bt
+      ? prepack_conv2d_gemm_weight(
+            graph,
+            weight_data,
+            utils::kBuffer,
+            scratch_rows,
+            utils::div_up_4(graph.sizes_of(weight_data).at(1)),
+            /*transposed_b=*/true)
+      : kDummyValueRef;
 
   ValueRef packed_bias = prepack_biases(
       graph,
@@ -1856,7 +2026,8 @@ void conv2d_pw_impl(
       epilogue,
       Conv2dEpilogueArgs(epilogue, in, packed_bias, packed_scale),
       request,
-      transposed_val);
+      transposed_val,
+      bt_weight);
 }
 
 } // namespace vkcompute
