@@ -3187,8 +3187,8 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2798> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "fp16", 384, 64, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-96 14x14, 1.60x
     {0x1002, 0x15bf, "fp16", 384, 96, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-96 35x35, 1.44x
-    {0x1002, 0x15bf, "fp16", 384, 96, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-96 35x35, 1.20x
+    {0x1002, 0x15bf, "fp16", 384, 96, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 432-192 28x28, 1.51x
     {0x1002, 0x15bf, "fp16", 432, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_dg_ti_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 480-192 28x28, 1.73x
