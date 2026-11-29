@@ -209,8 +209,8 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2798> kConv2dCoopmatTable = {
     {0x8086, 0xe20b, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2064-192 7x7, 5.00x
     {0x8086, 0xe20b, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2112-1056 14x14, 5.37x
-    {0x8086, 0xe20b, "fp16", 2112, 1056, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2112-1056 14x14, 4.99x
+    {0x8086, 0xe20b, "fp16", 2112, 1056, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2112-192 7x7, 5.10x
     {0x8086, 0xe20b, "fp16", 2112, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2160-192 7x7, 5.15x
