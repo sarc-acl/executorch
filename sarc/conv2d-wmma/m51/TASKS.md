@@ -242,3 +242,53 @@ the roofline (`THRESHOLDS.md`, stage 3). The input facts are in the local `ROOFL
   t128_sk2+fg (plain adoption; supersedes the 11.4 flat cell; 64-256 224x224 crosses to 0.98). kk cells behind
   stock fall to two (the 11.5 cells). No f32xp drain: the 784 losers already cross parity with the two-pass form,
   and no new candidate after 16:45.)
+
+## 12. Stage 4: the 780M's winning forms on the merged tree (owner, 2026-11-30)
+Goal: port the desktop branch's winning conv2d forms to the merged tree, measure them on the M51
+(`THRESHOLDS.md`, stage 4), land the winners as rows of `Conv2dCoopmatTable.h` (M51 vendor and device
+keyed, no other device touched), and gate the rows with the switch-on/switch-off model check. The stage
+contract, coordinator notes and the raw data are in the local stage-4 record.
+- [x] 12.1 Merged-tree gate and re-baseline (4.1). Gate the stage-3 after-state arms 10/10 on the merged
+  binary, then one interleaved session of the after state against all stock routes on the 45 shapes.
+  (RESULTS 12.1: gates 10/10 every after-state arm, both grids, both epilogues; re-baseline zero invalid
+  rows, A/A geomeans within 1%, per-family geomeans against best stock reproduce s119 to 0.1% (all 45
+  0.541 vs 0.541; 1x1 0.551 vs 0.552; kxk 0.519 vs 0.518) - no merge regression.)
+- [x] 12.2 kxk direct gather, the 780M's `_af_dg` forms (4.2, coordinator note 2). Gate, time against the
+  kxk after state, then discriminate the fused-residual gate failures.
+  (RESULTS 12.2: the dg forms win on 13 of 14 shapes (0.23-0.67 of the kxk after state) - but the
+  fused-residual gate FAILs systematically and the note-2 discrimination shows a kernel/route bug on this
+  driver: the direct-route epilogue computes conv+bias exactly and never reads the residual. **Not
+  routed** (coordinator note 4): a table row carries no epilogue key, so a shape-matched dg row would
+  corrupt any fused-residual layer. Routing them needs a runtime eligibility check (the direct route
+  refusing a fused residual) or a fix of the residual path - a desktop decision.)
+- [x] 12.3 The occupancy measurement the desktop asked for (4.3, note 4's padding correction).
+  (RESULTS 12.3: one untimed argus session, nvidia t128 against `t64x64_af_bt` on the 784-pixel 1x1
+  losers; deviations recorded (nvidia instead of amd per note 1; the large 3x3 captured as i2c-vs-dg).
+  With the padded-row share per arm accounted (12.5% vs 5.8% of dispatched rows at M=784), the
+  issued-WMMA-rate ratio 0.90x becomes 0.97x on useful WMMAs: the `_af` win is LDS-ops-per-WMMA
+  efficiency (-24%) at useful-WMMA parity and lower occupancy. RESULTS' stage-3 open question is closed
+  on this device.)
+- [x] 12.4 1x1 short list on every MobileNetV2/V3 FP16 1x1 layer shape (4.4, coordinator note 1).
+  (RESULTS 12.4: 58 shapes, arms rotated over 5 rounds, per-shape bands. New winners beyond the after
+  state: `t64x64_af_bt` on seven shapes (0.70-0.90 of the after state), nvidia t128 on the two
+  large-plane thin-channel shapes (0.60, 0.79), `t32x64_af` on one (0.73) and `t32x64_af_sk2` on one
+  (0.93); the stage-3 after-state arms keep the rest. Argus before/after captured for every adopted arm
+  (RESULTS 12.6).)
+- [x] 12.5 The `_sa` ordering fix (4.5). (No M51 FP16 route form uses atomic split-K - registry grep
+  clean; `_sa` exists only in families the M51 cannot run. Recorded and skipped, per the task. If a
+  future q8ta `_sa` form is adopted, the desktop's `memoryBarrierBuffer()` ordering fix applies and the
+  780M re-check is pending.)
+- [ ] 12.6 INT8 (4.6), only if time remains. (Not run this stage; the q8ta probe case set is prepared in
+  the local record.)
+- [x] 12.7 Land the winners and run the model check (4.7, coordinator notes 1 and 4).
+  (RESULTS 12.7: 27 pointwise 1x1 rows landed in `Conv2dCoopmatTable.h` for the M51's vendor/device key,
+  conservative row ratios 1.16x-4.10x, every (shape, variant) pair gated 10/10 on the landing binary
+  including the nine pairs no earlier gate had covered. Hand-appended with the provenance recorded in the
+  header (the stage-4 sessions are not in the generator's confirmation format) - regenerating the table
+  without a generator-format confirmation session would drop them; open owner decision. Model check per
+  note 1 on MobileNetV2/V3 FP16 with ResNet-50 secondary: RESULTS 12.8.)
+- [x] 12.8 Final interleaved session from the committed HEAD: the stage-4 after state against the
+  stage-3 after state and stock; board teardown. (RESULTS 12.8: 60 shapes, routing verified at the
+  kernel level on all 27 row shapes, row geomeans 0.423 vs best stock and 0.904 vs the stage-3 after
+  state, off-row measurements reproduce the stage-3 record, A/A within 1%. Board left canonical and
+  pinned, argus fully disabled.)

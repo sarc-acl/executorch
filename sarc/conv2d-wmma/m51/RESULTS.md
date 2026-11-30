@@ -1616,3 +1616,201 @@ edit, and the s119 table above is the corrected record.
     and an `_af` form on the same layer, in one untimed session.
 - **Selection.** The 11.3, 11.6 and 11.8 predicates are session arm selection (see
   above). Implementing a selector is open work.
+
+## 12. Stage 4: the 780M's winning forms on the merged tree (2026-11-30)
+
+Stage-4 record. Thresholds: `THRESHOLDS.md`, stage 4. All values relative; the raw sessions, argus
+traces and per-run readbacks are in the local stage-4 record.
+
+### 12.1 Merged-tree gate and re-baseline (4.1)
+
+Gate: the four stage-3 after-state arms (1x1 parent; `amd_t128x128_f32_alc` under the 1x1 predicate;
+kxk parent + fast gather; `amd_t128x128_f32_alc_sk2_i2c` + fast gather under the kxk predicate) each
+10/10 on the merged binary, full and reduced grids, bias and fused-residual epilogues. One failing rep
+would fail the arm; there were none.
+
+Re-baseline (all 45 stage-3 shapes, arms rotated over 5 rounds, A/A open and close): zero invalid
+rows, A/A geomeans 1.001 open / 1.004 close (both within 1%). Per-family geomeans against best stock
+reproduce s119 (stage 3) to a rounding step - **no merge regression**:
+
+| family | stage-4 re-baseline | s119 (stage 3) |
+|---|---|---|
+| all 45 | 0.541 | 0.541 |
+| 1x1 | 0.551 | 0.552 |
+| kxk | 0.519 | 0.518 |
+
+Same-session t128 arms on the 8 predicate cells: nvidia 0.683, amd 0.721 against the parent; nvidia
+faster on all 8 with no losing shape - note 1's choice of the nvidia arm as the 1x1 after state holds
+on the merged tree.
+
+### 12.2 kxk direct gather: measured wins, NOT ROUTED (4.2, coordinator notes 2 and 4)
+
+The 780M's `_af_dg` direct-gather forms (fp32 accumulation, tiles t64x64/t128x64/t64x128 and their
+split-K variants), gated bias-only and timed against the kxk after state (im2col t128_sk2 + fast
+gather) on the 14 kxk shapes: **wins on 13 of 14, at 0.23-0.67 of the after state** - the largest
+kernel-level gains of the stage, matching the 780M's fetch-arithmetic share.
+
+The fused-residual gate FAILs systematically (all residual dispatches of every dg candidate; bias
+passes 10/10). The note-2 discrimination (residual-only in its own process, and residual-after-bias in
+reverse order) settles it as a **kernel/route bug on this driver, not a cache-key bug**: the
+direct-route epilogue's output equals conv+bias exactly - the residual is never read - in any process
+order, on both the direct node and the sk2-merge node. Error signature: mean absolute error 0.50
+(the mean of |U(-1,1)| - i.e. the missing residual term), max 1.0, ~89% of elements mismatched, zero
+non-finite. The failure is specific to the `direct_coopmat` route; the im2col and pointwise coopmat
+routes pass the same fused-residual cases on the same board.
+
+**Not routed.** A `Conv2dCoopmatTable.h` row carries no epilogue key, so a shape-matched dg row would
+produce wrong output on any model whose fused-residual layer hits it (ResNet-18 basic blocks, EDSR) -
+a model check on models without such layers cannot catch it. Routing these forms needs a runtime
+eligibility check (the direct route refusing a fused residual) or a fix of the residual path; both
+touch other devices and are the desktop's or owner's decision. Until then the dg wins stay
+kernel-level record only.
+
+### 12.3 Occupancy and padding: the `_af` mechanism on the 784-pixel 1x1 shapes (4.3, note 4)
+
+One untimed argus session: `nvidia_t128x128_f32_alc` against `amd_t64x64_f32_alc_af_bt` on the
+784-pixel 1x1 shapes. Deviations from the task text, recorded: the nvidia arm was captured instead of
+`amd_t128x128_f32_alc` (defensible under note 1 - it is the adopted 1x1 after state and it beat amd on
+all 8 predicate cells in 4.1); the "one large 3x3 layer" was captured as the kxk after state (im2col +
+fast gather) against the dg winners, not t128 against `_af`.
+
+| metric | nvidia t128 | t64x64_af_bt |
+|---|---|---|
+| wave occupancy | 39.8% | 29.5% |
+| launch limiter | LDS 61.2% | LDS 72.1% |
+| shared memory per workgroup | 32 KiB | 20 KiB |
+| LDS Busy | 60.0% | 69.8% |
+| LDS instructions per WMMA | 3.39 | 2.59 (-24%) |
+| WMMA rate | 1.00x | 0.90x |
+| padded rows at M=784 | 112 of 896 dispatched (12.5%) | 48 of 832 (5.8%) |
+
+With the padded-row share accounted (note 4), the 0.90x issued-WMMA-rate ratio becomes **0.97x on
+useful WMMAs** (padding narrows the gap to near-parity but does not reverse it). The `_af` time win on
+these shapes is therefore **LDS-ops-per-WMMA efficiency at useful-WMMA parity, at lower occupancy** -
+occupancy is not the driver, and the accumulator count is not needed once padding is accounted. This
+closes the stage-3 open question (11.7/11.8, "occupancy is not ruled out") on this device: the
+next-lever reading for the t128 family here is its LDS pressure (32 KiB, LDS-limited launch), not its
+wave count.
+
+### 12.4 1x1 short list on the MobileNetV2/V3 FP16 layer shapes (4.4, note 1)
+
+Every MobileNetV2 and MobileNetV3 FP16 1x1 layer shape of the stage-1 survey (58 shapes with the 8
+predicate cells), against all stock routes and the stage-3 after state; arms rotated over 5 rounds;
+per-shape noise band widened to the measured A/A spread where above 2% (widened cells: ten MobileNet
+cells at 2.4-4.6% and one kxk cell at 4.6%, listed in the local record; no row decision changed).
+
+New winners beyond the after state, all fp32 accumulation, all gated 10/10 bias and residual on the
+timing binary:
+- `amd_t64x64_f32_alc_af_bt` on seven shapes, 0.70-0.90 of the after state;
+- `nvidia_t128x128_f32_alc` on the two large-plane thin-channel shapes (K=16), 0.79 and 0.60 of best
+  stock (the parent cannot run K=16; these shapes had no coopmat route before);
+- `amd_t32x64_f32_alc_af` on 96-40 14x14, 0.73 of best stock (the parent cannot run N=40);
+- `amd_t32x64_f32_alc_af_sk2` on 960-160 7x7, 0.93 of the parent.
+The stage-3 after-state arms keep the remaining shapes. M=1 squeeze-excitation shapes and the
+K%32-non-zero shapes stay stock-fallback (the registry's eligibility refuses them).
+
+### 12.5 The `_sa` ordering fix (4.5)
+
+No M51 FP16 route form uses atomic split-K (`_sa` appears only in families the M51 cannot run).
+Recorded and skipped, per the task. If a future INT8 `_sa` form is adopted, the desktop's
+`memoryBarrierBuffer()` ordering fix applies to it and the 780M re-check is pending.
+
+### 12.6 Argus confirmation of every adopted arm (4.3 and the 4.4 adoptions)
+
+"Timing alone never adopts": every arm adopted in 12.4 has an untimed argus before/after whose
+targeted metric (LDS instructions per WMMA for the `_af` family) moved in the predicted direction.
+- `t64x64_af_bt` vs nvidia t128 (12.3's session): -24% LDS ops per WMMA at 0.90x issued / 0.97x
+  useful WMMA rate.
+- `t64x128_af_bt` vs nvidia t128 on 256-1024 28x28: -24% LDS ops per WMMA at 0.98x WMMA rate, higher
+  occupancy (45.4% vs 43.8%) - same mechanism as above.
+- `t32x64_af_sk2` vs the parent on 960-160 7x7: split-K halves the K loop per pass - -44% LDS ops
+  per WMMA, 1.53x WMMA rate on the GEMM pass; the extra merge dispatch is paid back (0.90 of the
+  parent per op in the trace, 0.93 in the timing session).
+- `t32x64_af` on 96-40 14x14 and nvidia t128 on the two K=16 shapes: the before state is the stock
+  tiled kernel (no WMMA; the parent is ineligible on all three shapes). The win is the compute path
+  itself - the stock VALU-FMA inner loop replaced by tensor-path WMMA: 0.48 / 0.80 / 0.60 of the
+  stock kernel's per-dispatch time in the trace (0.74 / 0.79 / 0.60 in the timing session).
+- kxk side (the not-routed dg forms, for the desktop's record): LDS ops per WMMA 10.8 -> 2.53-2.65,
+  WMMA rate 1.88-2.06x the after state's GEMM, the gather's fetch share (VALU busy 44.5%, SALU 9.9%)
+  collapses to SALU 1.3-1.6% in the fused kernel.
+- Note for a future pass: at K=16 the t128 kernel's LDS ops per WMMA is ~9 (one full tile load per
+  single-K-step WMMA) and it is LDS-launch-limited on the larger plane - a K-step-16-specific LDS
+  layout pass is the stage-5 candidate.
+
+### 12.7 The landed table rows (4.7, notes 1 and 4)
+
+27 pointwise 1x1 rows in `Conv2dCoopmatTable.h` under the M51's vendor/device key; no other device's
+rows touched. Row ratio (the generator's conservative basis: the fastest stock run of the session
+over the slowest run of the row's arm): **1.16x-4.10x** - every row's worst run beat every stock run
+of its session. The 13 measured dg kxk wins are deliberately absent (12.2).
+
+Gate coverage: every landed (shape, variant) pair is 10/10 on the timing binary's kernels, both
+grids, bias and fused-residual - including the nine pairs no earlier M51 gate had covered (nvidia
+t128 on the two K=16 shapes; the parent on seven shapes), gated separately on the landed 27-row
+build (36 cells, 10/10 each).
+
+Provenance, recorded as an open owner decision: the rows are hand-appended from the stage-4 timing
+sessions (the same selection rule as the generator's), because those sessions are not saved in the
+generator's confirmation format. `gen_conv2d_coopmat_table.py table --check` therefore reports the
+table out of date, and regenerating it without a generator-format M51 confirmation session (auto/A',
+paired-reverse, 5 runs) would silently drop the M51 rows. Either run that confirmation session and
+generate the rows, or accept the hand append with the header's provenance note - the desktop's or
+owner's decision.
+
+### 12.8 Model check and final session (4.7 and 4.8)
+
+**Model check (the last gate).** On the committed binaries, `ETVK_CONV2D_COOPMAT=1` against `0`, interleaved,
+5 repetitions, switch order alternated per repetition, 3 executions per invocation with the first discarded,
+after 10 minutes of idle; driver, runner, bench, layer settings and pins read back canonical before and after;
+per-run driver checksums all canonical; 30 of 30 invocations clean.
+
+| model | GPU time on/off | execute call on/off | dispatches on/off | coopmat share (on) |
+|---|---|---|---|---|
+| MobileNetV2 FP16 | 0.677 | 0.677 | 1.034 | 34.0% |
+| MobileNetV3 FP16 | 0.933 | 0.969 | 1.000 | 6.5% |
+| ResNet-50 FP16 | 0.982 | 0.985 | 1.000 | 2.3% |
+
+Every model is **faster** with the switch on; the same-switch noise bands are 4.0% / 3.0% / 1.1%, so MobileNetV2
+and MobileNetV3 improve beyond their bands and ResNet-50 sits on the favorable side within its band. **No row is
+withdrawn.** MobileNetV2's dispatch count rises 3.4% with the switch on (the cooperative-matrix route adds stage
+dispatches) and it still wins by a third of its GPU time. The coopmat share explains the reach per model: the
+landed 1x1 rows cover a third of MobileNetV2's GPU time, while MobileNetV3's conv time is dominated by the
+M=1 squeeze-excitation and depthwise layers the 1x1 forms cannot touch (12.4's lever split), and ResNet-50's by
+3x3 layers with no routed rows.
+
+Output comparison (cross-switch drift against same-switch run-to-run spread): PASS on all three models. The
+stock switch-off route is itself run-to-run nondeterministic on this device (same-switch mean absolute logit
+difference up to 0.074 on MobileNetV2, 0.060 on ResNet-50) - a baseline finding of this check; MobileNetV3's
+switch-off route is deterministic and the cross-switch drift there is 0.0075, an order of magnitude below the
+comparison floor. No fused-residual signature appears anywhere (the 12.2 bug is unreachable: no `_dg` row was
+landed).
+
+**Final session (the stage-4 after state against the stage-3 after state and stock).** One interleaved session
+from the committed HEAD: 60 shapes (the 45-shape stage-3 session set plus the 15 landed-row shapes outside it),
+5 rounds with the arm order rotated, A/A open and close over all 60 shapes, driver checksum canonical after
+every run, post-session readback canonical (pins held, layers off).
+
+The three states, all timed in the same invocation with the model switch on: the stage-4 after state is route
+`auto`, which the committed table routes (an explicit route request bypasses the table, so the stage-3 after
+arms and the stock arms are requested explicitly alongside); stock is the stage-3 session's stock set
+(the tiled 4x8 pointwise kernel for the 1x1 shapes, the direct and im2col routes for kxk); the stage-3 after
+state is the stage-3 session's after arm per shape, which on the three row shapes whose parent is ineligible is
+the stock fallback itself.
+
+- **Routing, verified at the kernel level: `auto` dispatched the landed row's variant on all 27 row shapes.**
+  The route inspector's metadata cannot show this - it reports "pointwise" for both the tiled and the
+  cooperative-matrix pointwise kernels - so the evidence is the dispatched shader name per run. A three-shape
+  control with the switch on versus off dispatched identical kernels: the switch is a no-op off the rows.
+- A/A geomeans: 1.008 open, 1.009 close.
+- **Row shapes (27): the stage-4 after state takes 0.423 of the best stock arm's time (geomean; every row shape
+  0.20-0.78)** and **0.904 of the stage-3 after state** - the 4.4 adoptions hold on the landed binary, and the
+  rows that carry the stage-3 arm's variant sit at parity with it.
+- Non-row shapes: the stage-4 after state equals the stage-3 after state by construction (the table adds no row
+  there, and the control confirms it), and the stage-3 arms' standing against stock is reproduced. Today's
+  routing (auto without a row) keeps the same standing against the explicit stock arms as in the stage-3
+  session, with the same kernels - a baseline property, unchanged by the switch.
+- The two stage-3 open kxk cells remain open and unchanged (1.811 and 1.477 of best stock; no row lands there).
+- Seven cells were judged with the band widened to their measured A/A spread (2.2%-6.3%); no decision changed.
+
+Verdict: the final session passes - no landed row slows anything, the after state beats stock on every row
+shape, and every off-row measurement reproduces the stage-3 record.
