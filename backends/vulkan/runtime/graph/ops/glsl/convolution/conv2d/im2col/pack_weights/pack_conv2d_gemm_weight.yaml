@@ -10,6 +10,7 @@ pack_conv2d_gemm_weight:
     BUF_DTYPE: float
     PACKED_STORAGE: texture2d
     PAD_K: false
+    B_T: false
   generate_variant_forall:
     combination:
       parameter_names: [PACKED_STORAGE, DTYPE, BUF_DTYPE]
@@ -28,3 +29,7 @@ pack_conv2d_gemm_weight:
     # Zero rows after the weights up to dims1.z (route direct_coopmat).
     - NAME: pack_conv2d_gemm_weight_padk
       PAD_K: true
+    # The transposed form of _padk for the _bt variants of route direct_coopmat.
+    - NAME: pack_conv2d_gemm_weight_padk_bt
+      PAD_K: true
+      B_T: true

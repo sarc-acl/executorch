@@ -28,7 +28,7 @@
  * Options: ALIGNED (no bounds tests in the K loop), CLAMP_N (with ALIGNED, any
  * N), ASYNC_A (with CLAMP_N, no branch or select on the loaded input), SPLIT_K,
  * W16, IMG_INPUT, NO_EPILOGUE, BCM, DIAG_ONCE, DIRECT_B, I2C, DIRECT, A_PAD_SINK,
- * SG_DRAIN.
+ * SG_DRAIN, TAP_UNIFORM, TAP_ITEM, B_T.
  *
  * I2C: the input is one row tile of an im2col matrix (conv2d_im2col's
  * texture3d scratch, texel (ow, oh_local, k4)) holding in_sizes.y output rows
@@ -61,6 +61,23 @@
  * outside the input, channels at or above dg_in_channels and taps past the
  * last are zero. The weights hold ceil(4 C4 taps / WG_TILE_K) K steps in that
  * order, zero past the last tap, so ALIGNED needs no tail case.
+ *
+ * TAP_UNIFORM (with DIRECT and ASYNC_A; dg_in_channels % WG_TILE_K == 0, which
+ * the route checks): every K step lies in one live tap and every channel is
+ * live, so the tap's offset and validity are computed once per K step and each
+ * staging item tests one input position.
+ *
+ * TAP_ITEM (with DIRECT and ASYNC_A; dg_in_channels % 8 == 0, which the route
+ * checks): the two texels of a staging item lie in one tap and every channel
+ * is live, so each item computes its tap once and tests one input position.
+ *
+ * B_T (with ASYNC_A): the route prepacked the weights transposed,
+ * [packed K / 8][4 N4][8]: the 8 consecutive K entries of one output channel
+ * are one uvec4. B is staged column-major (as BCM) from one load and one store
+ * per item, and its fragments are loaded column-major. Route direct_coopmat
+ * (with DIRECT) and route pw_coopmat (without it; the node also keeps the
+ * tiled shader's weights for its fallback) prepack it. With FRAG_LAYOUT the B
+ * tile is [n][k] without padding, so every fragment stays one contiguous run.
  */
 
 #ifndef CONV2D_PW_COOPMAT_BODY_GLSLH
@@ -80,6 +97,13 @@ const uint FP16_PER_VEC4 = 8;
 #if defined(FRAG_LAYOUT) && (defined(BCM) || defined(BCM2))
 #error "BCM requires the padded row-major layout"
 #endif
+#if defined(B_T) && (!defined(ASYNC_A) || defined(BCM) || defined(SIMT) || \
+    defined(W16) || defined(DIRECT_B) || defined(I2C) || defined(DIAG_ONCE))
+#error "B_T requires ASYNC_A, without BCM, SIMT, W16, DIRECT_B, I2C or DIAG_ONCE"
+#endif
+#if defined(B_T) && defined(FRAG_LAYOUT) && defined(A_PAD_SINK)
+#error "B_T with FRAG_LAYOUT excludes A_PAD_SINK"
+#endif
 
 #if defined(DIRECT) && \
     (defined(I2C) || defined(CHUNKED) || defined(DIRECT_B) || \
@@ -95,7 +119,19 @@ const uint DG_K4_PACKED =
     ((4u * DG_TAPS * DG_C4 + WG_TILE_K - 1u) / WG_TILE_K) * (WG_TILE_K / 4u);
 #endif
 
-#ifdef FRAG_LAYOUT
+#if defined(FRAG_LAYOUT) && defined(B_T)
+// FRAG_LAYOUT's A; B column-major [n][k] without padding (the K values of an
+// output channel contiguous), so with WG_TILE_K == MMA_K every B fragment is
+// one contiguous run, loaded column-major.
+const uint FRAG_ROW_VEC4 = 16u / FP16_PER_VEC4;
+const uint A_STRIDE_VEC4 = FRAG_ROW_VEC4;
+const uint B_STRIDE_VEC4 = WG_TILE_K / FP16_PER_VEC4;
+const uint ASH_SLICE = WG_TILE_M * (WG_TILE_K / FP16_PER_VEC4);
+const uint BSH_SLICE = WG_TILE_N * B_STRIDE_VEC4;
+#define A_SH_IDX(m, c) \
+  ((((c) / FRAG_ROW_VEC4) * WG_TILE_M + (m)) * FRAG_ROW_VEC4 + ((c) % FRAG_ROW_VEC4))
+#define B_SH_IDX(n, c) ((n) * B_STRIDE_VEC4 + (c))
+#elif defined(FRAG_LAYOUT)
 // Fragment-contiguous layout (Intel Xe2): A as [k16 block][m][16 fp16] and B
 // as [n16 block][k][16 fp16], so every A and B fragment is one contiguous run.
 // Requires MMA_K == MMA_N == 16.
@@ -108,7 +144,7 @@ const uint BSH_SLICE = WG_TILE_K * (WG_TILE_N / FP16_PER_VEC4);
   ((((c) / FRAG_ROW_VEC4) * WG_TILE_M + (m)) * FRAG_ROW_VEC4 + ((c) % FRAG_ROW_VEC4))
 #define B_SH_IDX(k, c) \
   ((((c) / FRAG_ROW_VEC4) * WG_TILE_K + (k)) * FRAG_ROW_VEC4 + ((c) % FRAG_ROW_VEC4))
-#elif defined(BCM) || defined(BCM2)
+#elif defined(BCM) || defined(BCM2) || defined(B_T)
 // A row-major and B column-major ([n][k], the K values of an output channel
 // contiguous), each row or column padded by one uvec4. B_SH_IDX(n, c): output
 // channel n, input channels 8c ...
@@ -161,6 +197,12 @@ const uint B_COLS = WG_TILE_N / 4u;
 const uint B_ITEMS = B_COLS * (WG_TILE_K / FP16_PER_VEC4);
 const uint B_PASSES = (B_ITEMS + WG_SIZE - 1u) / WG_SIZE;
 #define B_TEMP_LEN (4u * B_PASSES)
+#elif defined(B_T)
+// B item = the 8 consecutive K entries of one output channel (one uvec4 of the
+// transposed weights), output channels fastest.
+const uint B_ITEMS = WG_TILE_N * (WG_TILE_K / FP16_PER_VEC4);
+const uint B_PASSES = (B_ITEMS + WG_SIZE - 1u) / WG_SIZE;
+#define B_TEMP_LEN B_PASSES
 #elif defined(BCM)
 // B item = one packed 4OC x 4IC block: four consecutive f16vec4, transposed
 // into four output channels of four input channels each (two uvec4).
@@ -179,8 +221,13 @@ const uint B_PASSES = (B_ITEMS + WG_SIZE - 1u) / WG_SIZE;
 #if defined(FRAG_LAYOUT) || defined(BCM)
 #error "A_PAD_SINK requires the padded row-major layout"
 #endif
+#if defined(B_T)
+// One padding slot per spare invocation: a row of A or a column of B each.
+const uint A_PAD_SINK_FITS[A_PASSES * WG_SIZE - A_ITEMS <= WG_TILE_M + WG_TILE_N ? 1 : -1] = {1u};
+#else
 // One padding slot per spare invocation: a row of A or of B each.
 const uint A_PAD_SINK_FITS[A_PASSES * WG_SIZE - A_ITEMS <= WG_TILE_M + WG_TILE_K ? 1 : -1] = {1u};
+#endif
 #endif
 
 #ifdef SIMT
@@ -258,6 +305,15 @@ void make_staging_map(
 #if defined(BCM2)
     map.b_col[p] = 4u * (item % B_COLS);
     map.b_k[p] = (item / B_COLS) * FP16_PER_VEC4;
+#elif defined(B_T) && defined(FRAG_LAYOUT)
+    // b_col: the output channel in the tile; b_k: its 8-entry K block, fastest,
+    // so neighboring invocations store neighboring vectors of the tile.
+    map.b_k[p] = item % (WG_TILE_K / FP16_PER_VEC4);
+    map.b_col[p] = item / (WG_TILE_K / FP16_PER_VEC4);
+#elif defined(B_T)
+    // b_col: the output channel in the tile; b_k: its 8-entry K block.
+    map.b_col[p] = item % WG_TILE_N;
+    map.b_k[p] = item / WG_TILE_N;
 #elif defined(BCM)
     map.b_col[p] = item % B_COLS;
     map.b_k[p] = (item / B_COLS) * 4u;
@@ -309,6 +365,13 @@ f16vec4 fetch_in(const ivec2 origin, const uint k4, const uint K4) {
       lessThan(uvec4(4u * c4) + uvec4(0u, 1u, 2u, 3u), uvec4(dg_in_channels));
   return inside ? mix(f16vec4(0), v, lanes) : f16vec4(0);
 }
+
+#if defined(TAP_UNIFORM) && !(defined(DIRECT) && defined(ASYNC_A))
+#error "TAP_UNIFORM requires DIRECT and ASYNC_A"
+#endif
+#if defined(TAP_ITEM) && (!(defined(DIRECT) && defined(ASYNC_A)) || defined(TAP_UNIFORM))
+#error "TAP_ITEM requires DIRECT and ASYNC_A, without TAP_UNIFORM"
+#endif
 
 #ifdef ASYNC_A
 // fetch_in without its selects on the loaded value: `mask` holds the zeroing of
@@ -362,7 +425,7 @@ f16vec4 fetch_w(const uint k, const uint n4, const uint K4, const uint N4) {
   const uvec2 u = t_weight_u2[((k >> 2u) * N4 + W_N4(n4)) * 4u + (k & 3u)];
   return f16vec4(unpackFloat2x16(u.x), unpackFloat2x16(u.y));
 }
-#elif !defined(W16)
+#elif !defined(W16) && !defined(B_T)
 f16vec4 fetch_w(const uint k, const uint n4, const uint K4, const uint N4) {
   return f16vec4(t_weight_packed[((k >> 2u) * N4 + W_N4(n4)) * 4u + (k & 3u)]);
 }
@@ -410,6 +473,17 @@ void load_a(
     const StagingMap map,
     const uint k_start,
     const uint K4) {
+#ifdef TAP_UNIFORM
+  // The K step's tap, the same for every invocation: its texels are texel
+  // channels tu_c4 to tu_c4 + WG_TILE_K / 4 - 1 of that tap.
+  const uint tu_k4 = k_start / 4u;
+  const uint tu_tap = tu_k4 / DG_C4;
+  const uint tu_c4 = tu_k4 - tu_tap * DG_C4;
+  const uint tu_ty = tu_tap / dg_taps_w;
+  const ivec2 tu_off = ivec2(
+      (tu_tap - tu_ty * dg_taps_w) * dg_dilation_w, tu_ty * dg_dilation_h);
+  const bool tu_live = tu_tap < DG_TAPS;
+#endif
 #ifdef ABLATE_FETCH
   // Phase ablation (debug build only): no input reads; two fp16 1.0 per
   // component so the staged data is not all-zero.
@@ -418,7 +492,31 @@ void load_a(
   }
 #else
   [[unroll]] for (uint p = 0; p < A_PASSES; ++p) {
-#if defined(ASYNC_A)
+#if defined(TAP_UNIFORM)
+    // Items past A_ITEMS read the last item and store_ab does not store them.
+    const ivec2 pos = map.a_pos[p] + tu_off;
+    const bool inside =
+        tu_live && all(lessThan(uvec2(pos), uvec2(in_sizes.xy)));
+    const ivec2 q = inside ? pos : ivec2(0);
+    const int c4 = int(tu_c4 + 2u * map.a_col[p]);
+    temp[p] = pack_f16x8(
+        f16vec4(LOAD_IN(ivec3(q, c4))), f16vec4(LOAD_IN(ivec3(q, c4 + 1))));
+    g_a_mask[p] = uvec4(inside ? 0xFFFFFFFFu : 0u);
+#elif defined(TAP_ITEM)
+    // Items past A_ITEMS read the last item and store_ab does not store them.
+    const uint k4 = k_start / 4u + 2u * map.a_col[p];
+    const uint tap = k4 / DG_C4;
+    const uint ty = tap / dg_taps_w;
+    const ivec2 pos = map.a_pos[p] +
+        ivec2((tap - ty * dg_taps_w) * dg_dilation_w, ty * dg_dilation_h);
+    const bool inside = tap < DG_TAPS &&
+        all(lessThan(uvec2(pos), uvec2(in_sizes.xy)));
+    const ivec2 q = inside ? pos : ivec2(0);
+    const int c4 = inside ? int(k4 - tap * DG_C4) : 0;
+    temp[p] = pack_f16x8(
+        f16vec4(LOAD_IN(ivec3(q, c4))), f16vec4(LOAD_IN(ivec3(q, c4 + 1))));
+    g_a_mask[p] = uvec4(inside ? 0xFFFFFFFFu : 0u);
+#elif defined(ASYNC_A)
     // Items past A_ITEMS read the last item and store_ab does not store them.
     const uint k4 = k_start / 4u + 2u * map.a_col[p];
 #ifdef DIRECT
@@ -491,6 +589,16 @@ void load_b(
         packFloat2x16(f16vec2(r2.w, r3.w)),
         packFloat2x16(f16vec2(r4.w, r5.w)),
         packFloat2x16(f16vec2(r6.w, r7.w)));
+#elif defined(B_T)
+    // Output channels past the last texel read the last channel (CLAMP_N); the
+    // output stage does not store their columns.
+    const uint n = min(4u * n4_start + map.b_col[p], 4u * N4 - 1u);
+    const uint i = (k_start / FP16_PER_VEC4 + map.b_k[p]) * (4u * N4) + n;
+#ifdef SPLIT_K
+    temp[p] = uvec4(t_weight_u2[2u * i], t_weight_u2[2u * i + 1u]);
+#else
+    temp[p] = t_weight_u4[i];
+#endif
 #elif defined(BCM)
     // Entries k .. k + 3 of texel n4 (one packed block); temp[2p] holds
     // channels 4 n4 + 0, 1 and temp[2p + 1] channels 2, 3, each as the four
@@ -548,10 +656,19 @@ void store_ab(
     // slot of their own, which no matrix load reads.
     const uint item = p * WG_SIZE + tid;
     const uint spare = item - A_ITEMS;
+#if defined(B_T)
+    // B columns (output channels) are padded by one uvec4 after their
+    // WG_TILE_K / 8 = A_COLS vectors.
+    const uint sink = spare < WG_TILE_M
+        ? slice * ASH_SLICE + spare * A_STRIDE_VEC4 + A_COLS
+        : BSH_BASE + slice * BSH_SLICE +
+            (spare - WG_TILE_M) * B_STRIDE_VEC4 + A_COLS;
+#else
     const uint sink = spare < WG_TILE_M
         ? slice * ASH_SLICE + spare * A_STRIDE_VEC4 + A_COLS
         : BSH_BASE + slice * BSH_SLICE +
             (spare - WG_TILE_M) * B_STRIDE_VEC4 + B_COLS;
+#endif
     sh[item < A_ITEMS
            ? slice * ASH_SLICE + A_SH_IDX(map.a_m[p], map.a_col[p])
            : sink] = A_STAGED(p);
@@ -572,6 +689,9 @@ void store_ab(
       sh[base + B_SH_IDX(map.b_col[p] + 1u, c8)] = temp_b[4u * p + 1u];
       sh[base + B_SH_IDX(map.b_col[p] + 2u, c8)] = temp_b[4u * p + 2u];
       sh[base + B_SH_IDX(map.b_col[p] + 3u, c8)] = temp_b[4u * p + 3u];
+#elif defined(B_T)
+      sh[BSH_BASE + slice * BSH_SLICE + B_SH_IDX(map.b_col[p], map.b_k[p])] =
+          temp_b[p];
 #elif defined(BCM)
       // Output channels 4 b_col + c, input channels b_k .. b_k + 3: half of a
       // shared vector of channel 4 b_col + c each.
@@ -656,7 +776,7 @@ void mma_step(const uint slice, const uvec2 sg) {
     }
     coopmat<float16_t, gl_ScopeSubgroup, MMA_K, MMA_N, gl_MatrixUseB> mat_b;
     [[unroll]] for (uint j = 0; j < MMAS_PER_SG_N; ++j) {
-#if defined(BCM) || defined(BCM2)
+#if defined(BCM) || defined(BCM2) || defined(B_T)
       const uint n = MMA_N * (MMAS_PER_SG_N * sg.x + j);
       coopMatLoad(
           mat_b,

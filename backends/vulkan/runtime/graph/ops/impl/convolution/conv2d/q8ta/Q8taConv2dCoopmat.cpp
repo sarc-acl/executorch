@@ -80,6 +80,9 @@ utils::uvec3 workgroups(
     const Q8taConv2dCoopmatVariant& v,
     const ValueRef out) {
   const uint32_t m_tiles = utils::div_up(gemm_rows(graph, out), v.tile_m);
+  if (m_tiles == 0u) {
+    return {0u, 0u, 0u};
+  }
   const uint32_t max_y =
       graph.context()->adapter_ptr()->max_compute_workgroup_count()[1];
   const uint32_t y = std::min(m_tiles, max_y);
@@ -191,32 +194,86 @@ std::pair<ValueRef, ValueRef> live_tap_weights(
       add_tref_copy(graph, {sums_len}, vkapi::kInt, sums, size_t(sums_len))};
 }
 
+// The variant a direct-gather _af form falls back to while its input plane is
+// empty (height or width 0 after a resize): the same form without _af, whose
+// gather loads nothing for positions outside the input. The _af gather reads
+// every texel at its position clamped into the input, which needs at least one
+// row and one column. Empty for every other variant.
+std::string empty_input_variant(const Q8taConv2dCoopmatVariant& v) {
+  const std::string name = v.name;
+  const size_t at = name.find("_af_dg");
+  if (!v.direct || at == std::string::npos) {
+    return "";
+  }
+  const std::string parent =
+      name.substr(0, at) + "_dg" + name.substr(at + std::strlen("_af_dg"));
+  const Q8taConv2dCoopmatVariant* const p =
+      find_q8ta_conv2d_coopmat_variant(parent);
+  VK_CHECK_COND(
+      p != nullptr && p->tile_m == v.tile_m && p->tile_n == v.tile_n &&
+          p->tile_k == v.tile_k && p->sg_grid_x == v.sg_grid_x &&
+          p->sg_grid_y == v.sg_grid_y && p->k_slices == v.k_slices &&
+          p->atomic == v.atomic && p->direct && !p->bytes,
+      "q8ta conv2d coopmat: no matching form without _af for ",
+      name);
+  return parent;
+}
+
+// pw_operator: the output H/W is the input's, 0 included (the node then
+// dispatches nothing), as resize_q8ta_conv2d_pw_node; otherwise as
+// resize_q8ta_conv2d_node. build_time_bound: the node gathers the live taps of
+// its build-time output or keeps split-K scratch, counters and M_pad for the
+// build-time rows, so its output must not grow past its build-time height or
+// width. Without it (unsplit 1x1 forms, which index by the current sizes only)
+// the tensors' allocations alone bound the resize, as in stock.
+// batch_from_input: the output batch follows the input's, as
+// resize_q8ta_conv2d_pw_im2col_node (the stock im2col route); the standalone
+// pointwise and direct routes keep the output batch, as their stock resizes.
+// split_k_rows: the build-time M_pad of a split-K node (0 otherwise), which the
+// padded rows must not exceed.
 void resize_q8ta_conv2d_coopmat_node(
     ComputeGraph* graph,
     const std::vector<ArgGroup>& args,
-    const std::vector<ValueRef>& resize_args) {
-  const ValueRef out = args.at(0).refs.at(0);
-  const std::vector<int64_t> out_hw = calc_out_sizes_hw(
-      *graph,
-      graph->sizes_of(resize_args.at(0)),
-      resize_args.at(1),
-      /*kernel_size_only=*/true,
-      {resize_args.at(2),
-       resize_args.at(3),
-       resize_args.at(4),
-       resize_args.at(4)},
-      /*transposed=*/false);
-  // The live taps, the padded row count and the split-K scratch are fixed
-  // when the node is built: an output that grows past its build-time height
-  // or width would need taps that were left out and rows that have no scratch.
+    const std::vector<ValueRef>& resize_args,
+    const bool pw_operator,
+    const bool build_time_bound,
+    const bool batch_from_input,
+    const int64_t split_k_rows,
+    const uint32_t tile_m) {
+  const ValueRef in = resize_args.at(0);
+  std::vector<int64_t> out_hw = {
+      graph->size_at<int64_t>(-2, in), graph->size_at<int64_t>(-1, in)};
+  if (!pw_operator) {
+    out_hw = calc_out_sizes_hw(
+        *graph,
+        graph->sizes_of(in),
+        resize_args.at(1),
+        /*kernel_size_only=*/true,
+        {resize_args.at(2),
+         resize_args.at(3),
+         resize_args.at(4),
+         resize_args.at(4)},
+        /*transposed=*/false);
+  }
   VK_CHECK_COND(
-      out_hw.at(0) <= graph->extract_scalar<int64_t>(resize_args.at(5)) &&
-          out_hw.at(1) <= graph->extract_scalar<int64_t>(resize_args.at(6)),
+      !build_time_bound ||
+          (out_hw.at(0) <= graph->extract_scalar<int64_t>(resize_args.at(5)) &&
+           out_hw.at(1) <= graph->extract_scalar<int64_t>(resize_args.at(6))),
       "q8ta conv2d coopmat: the output grew past its build-time size");
+  const ValueRef out = args.at(0).refs.at(0);
   std::vector<int64_t> new_sizes = graph->sizes_of(out);
   const size_t ndim = new_sizes.size();
+  if (batch_from_input) {
+    new_sizes.at(ndim - 4) = graph->size_at<int64_t>(-4, in);
+  }
   new_sizes.at(ndim - 2) = out_hw.at(0);
   new_sizes.at(ndim - 1) = out_hw.at(1);
+  const int64_t rows = 4 * utils::div_up_4(new_sizes.at(ndim - 1)) *
+      new_sizes.at(ndim - 2) * new_sizes.at(ndim - 4);
+  VK_CHECK_COND(
+      split_k_rows == 0 ||
+          utils::align_up(rows, int64_t(tile_m)) <= split_k_rows,
+      "q8ta conv2d coopmat: the output rows exceed the split-K scratch");
   graph->virtual_resize(out, new_sizes);
 }
 
@@ -335,6 +392,24 @@ const std::vector<Q8taConv2dCoopmatVariant>& q8ta_conv2d_coopmat_variants() {
       {"q8ta_conv2d_pw_coopmat_amd_t128x128_dg", 16, 16, 16, 128, 128, 32, 4, 2, 32, 1, true, false, false},
       {"q8ta_conv2d_pw_coopmat_amd_t128x128_dg_sk2", 16, 16, 16, 128, 128, 32, 4, 2, 32, 2, true, false, false},
       {"q8ta_conv2d_pw_coopmat_amd_t128x128_dg_sk4", 16, 16, 16, 128, 128, 32, 4, 2, 32, 4, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg", 16, 16, 16, 32, 32, 32, 1, 1, 32, 1, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg_sk2", 16, 16, 16, 32, 32, 32, 1, 1, 32, 2, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg_sk4", 16, 16, 16, 32, 32, 32, 1, 1, 32, 4, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg_sk8", 16, 16, 16, 32, 32, 32, 1, 1, 32, 8, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg", 16, 16, 16, 64, 64, 32, 2, 2, 32, 1, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg_sk2", 16, 16, 16, 64, 64, 32, 2, 2, 32, 2, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg_sk4", 16, 16, 16, 64, 64, 32, 2, 2, 32, 4, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg_sk8", 16, 16, 16, 64, 64, 32, 2, 2, 32, 8, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t128x64_af_dg", 16, 16, 16, 128, 64, 32, 2, 2, 32, 1, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t128x64_af_dg_sk2", 16, 16, 16, 128, 64, 32, 2, 2, 32, 2, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t128x64_af_dg_sk4", 16, 16, 16, 128, 64, 32, 2, 2, 32, 4, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t128x128_af_dg", 16, 16, 16, 128, 128, 32, 4, 2, 32, 1, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t128x128_af_dg_sk2", 16, 16, 16, 128, 128, 32, 4, 2, 32, 2, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t128x128_af_dg_sk4", 16, 16, 16, 128, 128, 32, 4, 2, 32, 4, true, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t32x32_af", 16, 16, 16, 32, 32, 32, 1, 1, 32, 1, false, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t32x32_af_sk2", 16, 16, 16, 32, 32, 32, 1, 1, 32, 2, false, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t32x32_af_sk4", 16, 16, 16, 32, 32, 32, 1, 1, 32, 4, false, false, false},
+      {"q8ta_conv2d_pw_coopmat_amd_t32x32_af_sk8", 16, 16, 16, 32, 32, 32, 1, 1, 32, 8, false, false, false},
       {"q8ta_conv2d_pw_coopmat_nvidia_t32x32", 16, 16, 32, 32, 32, 32, 1, 1, 32, 1, false, false, false},
       {"q8ta_conv2d_pw_coopmat_nvidia_t32x32_sk2", 16, 16, 32, 32, 32, 32, 1, 1, 32, 2, false, false, false},
       {"q8ta_conv2d_pw_coopmat_nvidia_t32x32_sk4", 16, 16, 32, 32, 32, 32, 1, 1, 32, 4, false, false, false},
@@ -547,7 +622,8 @@ void q8ta_conv2d_coopmat_impl(
     ComputeGraph& graph,
     const Q8taConv2dCoopmatVariant& v,
     const std::vector<ValueRef>& args,
-    const bool direct_requant) {
+    const bool direct_requant,
+    const bool pw_operator) {
   const ValueRef in = args.at(0);
   const ValueRef weight_data = args.at(3);
   const ValueRef bias_data = args.at(8);
@@ -645,7 +721,37 @@ void q8ta_conv2d_coopmat_impl(
       args.at(12),
       graph.add_scalar<int64_t>(graph.size_at<int64_t>(-2, out)),
       graph.add_scalar<int64_t>(graph.size_at<int64_t>(-1, out))};
+  const bool build_time_bound = v.direct || v.k_slices > 1u;
+  const bool batch_from_input = !pw_operator && !direct_requant;
+  const int64_t split_k_rows = v.k_slices > 1u ? M_pad : 0;
+  const uint32_t tile_m = v.tile_m;
+  const ExecuteNode::ResizeFunction resize_fn =
+      [pw_operator, build_time_bound, batch_from_input, split_k_rows, tile_m](
+          ComputeGraph* graph,
+          const std::vector<ArgGroup>& args,
+          const std::vector<ValueRef>& resize_args) {
+        resize_q8ta_conv2d_coopmat_node(
+            graph,
+            args,
+            resize_args,
+            pw_operator,
+            build_time_bound,
+            batch_from_input,
+            split_k_rows,
+            tile_m);
+      };
   const std::string name = v.name;
+  const std::string empty_name = empty_input_variant(v);
+  const auto pick_shader = [name, empty_name](
+                               ComputeGraph* graph,
+                               const std::vector<ArgGroup>& args,
+                               const std::vector<ValueRef>&) {
+    const ValueRef in = args.at(1).refs.at(0);
+    const bool empty_plane = !empty_name.empty() &&
+        (graph->size_at<int64_t>(-1, in) == 0 ||
+         graph->size_at<int64_t>(-2, in) == 0);
+    return VK_KERNEL_FROM_STR(empty_plane ? empty_name : name);
+  };
 
   const auto kernel_gwg = [&v](
                               ComputeGraph* graph,
@@ -668,7 +774,7 @@ void q8ta_conv2d_coopmat_impl(
   if (v.k_slices <= 1u) {
     graph.execute_nodes().emplace_back(new DynamicDispatchNode(
         graph,
-        VK_KERNEL_FROM_STR(name),
+        pick_shader,
         kernel_gwg,
         kernel_lwg,
         {{out, vkapi::kWrite},
@@ -682,7 +788,7 @@ void q8ta_conv2d_coopmat_impl(
         push_constants,
         spec_vars,
         resize_args,
-        resize_q8ta_conv2d_coopmat_node));
+        resize_fn));
     return;
   }
 
@@ -709,7 +815,7 @@ void q8ta_conv2d_coopmat_impl(
         prepack_standard(graph, zeros_ref, utils::kBuffer, utils::kWidthPacked);
     graph.execute_nodes().emplace_back(new DynamicDispatchNode(
         graph,
-        VK_KERNEL_FROM_STR(name),
+        pick_shader,
         kernel_gwg,
         kernel_lwg,
         {{out, vkapi::kWrite},
@@ -724,12 +830,12 @@ void q8ta_conv2d_coopmat_impl(
         push_constants,
         spec_vars,
         resize_args,
-        resize_q8ta_conv2d_coopmat_node));
+        resize_fn));
     return;
   }
   graph.execute_nodes().emplace_back(new DynamicDispatchNode(
       graph,
-      VK_KERNEL_FROM_STR(name),
+      pick_shader,
       kernel_gwg,
       kernel_lwg,
       {{out, vkapi::kWrite},
@@ -744,7 +850,7 @@ void q8ta_conv2d_coopmat_impl(
       push_constants,
       spec_vars,
       resize_args,
-      resize_q8ta_conv2d_coopmat_node));
+      resize_fn));
   graph.execute_nodes().emplace_back(new DynamicDispatchNode(
       graph,
       VK_KERNEL_FROM_STR(kMergeShader),
@@ -778,7 +884,7 @@ void q8ta_conv2d_coopmat_impl(
       push_constants,
       spec_vars,
       resize_args,
-      resize_q8ta_conv2d_coopmat_node));
+      resize_fn));
 }
 
 const Q8taConv2dCoopmatVariant* q8ta_conv2d_coopmat_table_variant(

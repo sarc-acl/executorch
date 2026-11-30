@@ -8320,6 +8320,7 @@ TEST(VulkanComputeGraphTest, conv2d_direct_coopmat_shapes) {
   for (const Conv2dPwCoopmatVariant* v : variants) {
     SCOPED_TRACE(v->name);
     int ran = 0;
+    int refused_channels = 0;
     for (const Case& c : cases) {
       SCOPED_TRACE(c.what);
       std::optional<Im2colCoopmatConvGraph> g;
@@ -8340,18 +8341,29 @@ TEST(VulkanComputeGraphTest, conv2d_direct_coopmat_shapes) {
                     : std::nullopt,
             /*direct=*/true);
       } catch (const vkapi::Error& e) {
-        // The one refusal a case may get: too few K steps for the slices.
+        // The refusals a case may get: too few K steps for the slices, and
+        // input channels that a _tu or _ti gather does not take.
         const std::string what = e.what();
+        const bool channels =
+            (v->has(Conv2dPwCoopmatVariant::kTapUniform) &&
+             c.C_in % int64_t(v->tile_k) != 0 &&
+             what.find("which _tu requires") != std::string::npos) ||
+            (v->has(Conv2dPwCoopmatVariant::kTapItem) && c.C_in % 8 != 0 &&
+             what.find("which _ti requires") != std::string::npos);
         EXPECT_TRUE(
-            v->k_slices > 1u &&
-            what.find("fewer than two K steps") != std::string::npos)
+            channels ||
+            (v->k_slices > 1u &&
+             what.find("fewer than two K steps") != std::string::npos))
             << what;
+        refused_channels += channels ? 1 : 0;
         continue;
       }
       expect_direct_coopmat_dispatch(g->execute_and_check(), *v);
       ++ran;
     }
-    EXPECT_GE(ran, v->k_slices > 1u ? 10 : int(std::size(cases)));
+    EXPECT_GE(
+        ran,
+        (v->k_slices > 1u ? 10 : int(std::size(cases))) - refused_channels);
   }
 }
 

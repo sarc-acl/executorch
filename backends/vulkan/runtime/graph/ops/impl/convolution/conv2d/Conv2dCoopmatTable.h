@@ -44,213 +44,215 @@ struct Conv2dCoopmatTableRow final {
 };
 
 // clang-format off
-inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {{
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1008-192 14x14, 2.99x
+inline constexpr std::array<Conv2dCoopmatTableRow, 2798> kConv2dCoopmatTable = {{
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1008-192 14x14, 2.97x
     {0x8086, 0xe20b, "fp16", 1008, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-128 17x17, 2.95x
-    {0x8086, 0xe20b, "fp16", 1024, 128, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-192 17x17, 2.76x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-128 17x17, 3.18x
+    {0x8086, 0xe20b, "fp16", 1024, 128, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-192 17x17, 2.78x
     {0x8086, 0xe20b, "fp16", 1024, 192, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-2048 28x28, 4.21x
     {0x8086, 0xe20b, "fp16", 1024, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 14x14, 3.01x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 14x14, 2.95x
     {0x8086, 0xe20b, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 17x17, 2.79x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 17x17, 2.83x
     {0x8086, 0xe20b, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 28x28, 2.94x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 28x28, 2.95x
     {0x8086, 0xe20b, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-384 17x17, 2.53x
-    {0x8086, 0xe20b, "fp16", 1024, 384, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-512 14x14, 2.67x
-    {0x8086, 0xe20b, "fp16", 1024, 512, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-384 17x17, 2.75x
+    {0x8086, 0xe20b, "fp16", 1024, 384, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-512 14x14, 2.86x
+    {0x8086, 0xe20b, "fp16", 1024, 512, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-512 28x28, 2.74x
     {0x8086, 0xe20b, "fp16", 1024, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk2_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1056-192 14x14, 3.05x
-    {0x8086, 0xe20b, "fp16", 1056, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1056-192 7x7, 3.27x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1056-192 14x14, 3.25x
+    {0x8086, 0xe20b, "fp16", 1056, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1056-192 7x7, 3.28x
     {0x8086, 0xe20b, "fp16", 1056, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1104-192 14x14, 3.11x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1104-192 14x14, 3.07x
     {0x8086, 0xe20b, "fp16", 1104, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1104-192 7x7, 3.34x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1104-192 7x7, 3.32x
     {0x8086, 0xe20b, "fp16", 1104, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1152-192 14x14, 3.17x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1152-192 14x14, 3.22x
     {0x8086, 0xe20b, "fp16", 1152, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1152-192 7x7, 3.47x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1152-192 7x7, 3.44x
     {0x8086, 0xe20b, "fp16", 1152, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 120-32 1x1, 1.56x
-    {0x8086, 0xe20b, "fp16", 120, 32, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 120-48 14x14, 1.30x
-    {0x8086, 0xe20b, "fp16", 120, 48, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1200-192 14x14, 3.22x
-    {0x8086, 0xe20b, "fp16", 1200, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1200-192 7x7, 3.53x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 120-32 1x1, 1.64x
+    {0x8086, 0xe20b, "fp16", 120, 32, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 120-48 14x14, 1.49x
+    {0x8086, 0xe20b, "fp16", 120, 48, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1200-192 14x14, 3.53x
+    {0x8086, 0xe20b, "fp16", 1200, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1200-192 7x7, 3.52x
     {0x8086, 0xe20b, "fp16", 1200, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1248-192 14x14, 3.27x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1248-192 14x14, 3.35x
     {0x8086, 0xe20b, "fp16", 1248, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1248-192 7x7, 3.60x
-    {0x8086, 0xe20b, "fp16", 1248, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 128-512 28x28, 1.43x
-    {0x8086, 0xe20b, "fp16", 128, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-192 5x5, 3.67x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1248-192 7x7, 3.84x
+    {0x8086, 0xe20b, "fp16", 1248, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 128-512 28x28, 1.67x
+    {0x8086, 0xe20b, "fp16", 128, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-192 5x5, 3.64x
     {0x8086, 0xe20b, "fp16", 1280, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-256 28x28, 3.48x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-256 28x28, 3.38x
     {0x8086, 0xe20b, "fp16", 1280, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-320 5x5, 3.62x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-320 5x5, 3.65x
     {0x8086, 0xe20b, "fp16", 1280, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-384 5x5, 3.61x
-    {0x8086, 0xe20b, "fp16", 1280, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-448 5x5, 3.67x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-384 5x5, 3.88x
+    {0x8086, 0xe20b, "fp16", 1280, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-448 5x5, 3.63x
     {0x8086, 0xe20b, "fp16", 1280, 448, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1296-192 14x14, 3.39x
-    {0x8086, 0xe20b, "fp16", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1296-192 7x7, 3.66x
-    {0x8086, 0xe20b, "fp16", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1344-192 14x14, 3.44x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1296-192 14x14, 3.58x
+    {0x8086, 0xe20b, "fp16", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1296-192 7x7, 3.87x
+    {0x8086, 0xe20b, "fp16", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1344-192 14x14, 3.45x
     {0x8086, 0xe20b, "fp16", 1344, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1344-192 7x7, 3.78x
-    {0x8086, 0xe20b, "fp16", 1344, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1392-192 14x14, 3.48x
-    {0x8086, 0xe20b, "fp16", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1392-192 7x7, 3.83x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1344-192 7x7, 4.00x
+    {0x8086, 0xe20b, "fp16", 1344, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1392-192 14x14, 3.84x
+    {0x8086, 0xe20b, "fp16", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1392-192 7x7, 3.78x
     {0x8086, 0xe20b, "fp16", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-24 56x56, 1.38x
     {0x8086, 0xe20b, "fp16", 144, 24, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-32 28x28, 1.51x
-    {0x8086, 0xe20b, "fp16", 144, 32, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-40 1x1, 1.42x
-    {0x8086, 0xe20b, "fp16", 144, 40, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-48 14x14, 1.53x
-    {0x8086, 0xe20b, "fp16", 144, 48, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-576 1x1, 1.20x
-    {0x8086, 0xe20b, "fp16", 144, 576, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1440-192 14x14, 3.53x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-32 28x28, 1.67x
+    {0x8086, 0xe20b, "fp16", 144, 32, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-40 1x1, 1.86x
+    {0x8086, 0xe20b, "fp16", 144, 40, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-48 14x14, 1.70x
+    {0x8086, 0xe20b, "fp16", 144, 48, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-576 1x1, 1.67x
+    {0x8086, 0xe20b, "fp16", 144, 576, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1440-192 14x14, 3.54x
     {0x8086, 0xe20b, "fp16", 1440, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1440-192 7x7, 3.89x
-    {0x8086, 0xe20b, "fp16", 1440, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1488-192 14x14, 3.64x
-    {0x8086, 0xe20b, "fp16", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1488-192 7x7, 3.93x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1440-192 7x7, 4.12x
+    {0x8086, 0xe20b, "fp16", 1440, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1488-192 14x14, 3.88x
+    {0x8086, 0xe20b, "fp16", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1488-192 7x7, 3.94x
     {0x8086, 0xe20b, "fp16", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-192 14x14, 3.68x
-    {0x8086, 0xe20b, "fp16", 1536, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-192 7x7, 4.04x
-    {0x8086, 0xe20b, "fp16", 1536, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-256 8x8, 4.02x
-    {0x8086, 0xe20b, "fp16", 1536, 256, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-384 8x8, 3.92x
-    {0x8086, 0xe20b, "fp16", 1536, 384, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1584-192 14x14, 3.71x
-    {0x8086, 0xe20b, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1584-192 7x7, 4.09x
-    {0x8086, 0xe20b, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-192 14x14, 3.98x
+    {0x8086, 0xe20b, "fp16", 1536, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-192 7x7, 4.29x
+    {0x8086, 0xe20b, "fp16", 1536, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-256 8x8, 4.28x
+    {0x8086, 0xe20b, "fp16", 1536, 256, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-384 8x8, 4.27x
+    {0x8086, 0xe20b, "fp16", 1536, 384, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1584-192 14x14, 4.09x
+    {0x8086, 0xe20b, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1584-192 7x7, 4.35x
+    {0x8086, 0xe20b, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 160-64 73x73, 1.22x
     {0x8086, 0xe20b, "fp16", 160, 64, 1, 1, 1, 1, 0, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 160-960 7x7, 1.47x
-    {0x8086, 0xe20b, "fp16", 160, 960, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1632-192 14x14, 3.75x
-    {0x8086, 0xe20b, "fp16", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1632-192 7x7, 4.14x
-    {0x8086, 0xe20b, "fp16", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1680-192 14x14, 3.80x
-    {0x8086, 0xe20b, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1680-192 7x7, 4.18x
-    {0x8086, 0xe20b, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1728-192 14x14, 3.89x
-    {0x8086, 0xe20b, "fp16", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1728-192 7x7, 4.29x
-    {0x8086, 0xe20b, "fp16", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1776-192 14x14, 3.92x
-    {0x8086, 0xe20b, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1776-192 7x7, 4.33x
-    {0x8086, 0xe20b, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1824-192 14x14, 3.96x
-    {0x8086, 0xe20b, "fp16", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1824-192 7x7, 4.39x
-    {0x8086, 0xe20b, "fp16", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1872-192 14x14, 3.98x
-    {0x8086, 0xe20b, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1872-192 7x7, 4.43x
-    {0x8086, 0xe20b, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-32 28x28, 1.61x
-    {0x8086, 0xe20b, "fp16", 192, 32, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-64 14x14, 1.64x
-    {0x8086, 0xe20b, "fp16", 192, 64, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-64 25x25, 1.60x
-    {0x8086, 0xe20b, "fp16", 192, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1920-192 14x14, 4.08x
-    {0x8086, 0xe20b, "fp16", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1920-192 7x7, 4.50x
-    {0x8086, 0xe20b, "fp16", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1968-192 14x14, 4.11x
-    {0x8086, 0xe20b, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1968-192 7x7, 4.54x
-    {0x8086, 0xe20b, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2016-192 14x14, 4.13x
-    {0x8086, 0xe20b, "fp16", 2016, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2016-192 7x7, 4.60x
-    {0x8086, 0xe20b, "fp16", 2016, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-192 5x5, 4.63x
-    {0x8086, 0xe20b, "fp16", 2048, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-256 1x1, 2.91x
-    {0x8086, 0xe20b, "fp16", 2048, 256, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-256 28x28, 4.32x
-    {0x8086, 0xe20b, "fp16", 2048, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-320 5x5, 4.60x
-    {0x8086, 0xe20b, "fp16", 2048, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-384 5x5, 4.56x
-    {0x8086, 0xe20b, "fp16", 2048, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-448 5x5, 4.51x
-    {0x8086, 0xe20b, "fp16", 2048, 448, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-512 28x28, 3.47x
-    {0x8086, 0xe20b, "fp16", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk2_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-512 7x7, 4.57x
-    {0x8086, 0xe20b, "fp16", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2064-192 14x14, 4.17x
-    {0x8086, 0xe20b, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2064-192 7x7, 4.63x
-    {0x8086, 0xe20b, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 160-960 7x7, 1.65x
+    {0x8086, 0xe20b, "fp16", 160, 960, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1632-192 14x14, 4.17x
+    {0x8086, 0xe20b, "fp16", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1632-192 7x7, 4.40x
+    {0x8086, 0xe20b, "fp16", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1680-192 14x14, 4.10x
+    {0x8086, 0xe20b, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1680-192 7x7, 4.51x
+    {0x8086, 0xe20b, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1728-192 14x14, 4.26x
+    {0x8086, 0xe20b, "fp16", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1728-192 7x7, 4.60x
+    {0x8086, 0xe20b, "fp16", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1776-192 14x14, 4.22x
+    {0x8086, 0xe20b, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1776-192 7x7, 4.65x
+    {0x8086, 0xe20b, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1824-192 14x14, 4.25x
+    {0x8086, 0xe20b, "fp16", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1824-192 7x7, 4.76x
+    {0x8086, 0xe20b, "fp16", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1872-192 14x14, 4.37x
+    {0x8086, 0xe20b, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1872-192 7x7, 4.81x
+    {0x8086, 0xe20b, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-32 28x28, 1.81x
+    {0x8086, 0xe20b, "fp16", 192, 32, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-64 14x14, 1.84x
+    {0x8086, 0xe20b, "fp16", 192, 64, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-64 25x25, 1.80x
+    {0x8086, 0xe20b, "fp16", 192, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1920-192 14x14, 4.48x
+    {0x8086, 0xe20b, "fp16", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1920-192 7x7, 4.84x
+    {0x8086, 0xe20b, "fp16", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1968-192 14x14, 4.45x
+    {0x8086, 0xe20b, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1968-192 7x7, 4.91x
+    {0x8086, 0xe20b, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2016-192 14x14, 4.48x
+    {0x8086, 0xe20b, "fp16", 2016, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2016-192 7x7, 5.01x
+    {0x8086, 0xe20b, "fp16", 2016, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-192 5x5, 5.26x
+    {0x8086, 0xe20b, "fp16", 2048, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-256 1x1, 3.93x
+    {0x8086, 0xe20b, "fp16", 2048, 256, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-256 28x28, 4.61x
+    {0x8086, 0xe20b, "fp16", 2048, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-320 5x5, 5.26x
+    {0x8086, 0xe20b, "fp16", 2048, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-384 5x5, 5.13x
+    {0x8086, 0xe20b, "fp16", 2048, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-448 5x5, 5.20x
+    {0x8086, 0xe20b, "fp16", 2048, 448, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-512 28x28, 3.87x
+    {0x8086, 0xe20b, "fp16", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk2_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-512 7x7, 5.04x
+    {0x8086, 0xe20b, "fp16", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2064-192 14x14, 4.59x
+    {0x8086, 0xe20b, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2064-192 7x7, 5.00x
+    {0x8086, 0xe20b, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2112-1056 14x14, 4.99x
     {0x8086, 0xe20b, "fp16", 2112, 1056, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2112-192 7x7, 4.69x
-    {0x8086, 0xe20b, "fp16", 2112, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2160-192 7x7, 4.73x
-    {0x8086, 0xe20b, "fp16", 2160, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 240-40 14x14, 1.73x
-    {0x8086, 0xe20b, "fp16", 240, 40, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 240-64 1x1, 1.60x
-    {0x8086, 0xe20b, "fp16", 240, 64, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-1024 14x14, 2.28x
-    {0x8086, 0xe20b, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2112-192 7x7, 5.10x
+    {0x8086, 0xe20b, "fp16", 2112, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2160-192 7x7, 5.15x
+    {0x8086, 0xe20b, "fp16", 2160, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 24-96 1x1, 1.07x
+    {0x8086, 0xe20b, "fp16", 24, 96, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 240-40 14x14, 1.97x
+    {0x8086, 0xe20b, "fp16", 240, 40, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 240-64 1x1, 2.26x
+    {0x8086, 0xe20b, "fp16", 240, 64, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-1024 14x14, 2.50x
+    {0x8086, 0xe20b, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-1024 28x28, 2.85x
     {0x8086, 0xe20b, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-128 56x56, 1.40x
     {0x8086, 0xe20b, "fp16", 256, 128, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-48 25x25, 1.70x
-    {0x8086, 0xe20b, "fp16", 256, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-64 25x25, 1.71x
-    {0x8086, 0xe20b, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-48 25x25, 1.95x
+    {0x8086, 0xe20b, "fp16", 256, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-64 25x25, 1.96x
+    {0x8086, 0xe20b, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-64 56x56, 1.84x
     {0x8086, 0xe20b, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-48 25x25, 1.75x
-    {0x8086, 0xe20b, "fp16", 288, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-64 25x25, 1.75x
-    {0x8086, 0xe20b, "fp16", 288, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-72 1x1, 1.44x
-    {0x8086, 0xe20b, "fp16", 288, 72, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-96 7x7, 1.95x
-    {0x8086, 0xe20b, "fp16", 288, 96, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 32-120 1x1, 1.09x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-48 25x25, 1.95x
+    {0x8086, 0xe20b, "fp16", 288, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-64 25x25, 1.96x
+    {0x8086, 0xe20b, "fp16", 288, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-72 1x1, 2.30x
+    {0x8086, 0xe20b, "fp16", 288, 72, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-96 7x7, 2.15x
+    {0x8086, 0xe20b, "fp16", 288, 96, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 32-120 1x1, 1.08x
     {0x8086, 0xe20b, "fp16", 32, 120, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 32-192 28x28, 1.23x
     {0x8086, 0xe20b, "fp16", 32, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 320-1280 7x7, 1.88x
     {0x8086, 0xe20b, "fp16", 320, 1280, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 336-192 56x56, 2.17x
-    {0x8086, 0xe20b, "fp16", 336, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-192 35x35, 1.79x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 336-192 56x56, 2.31x
+    {0x8086, 0xe20b, "fp16", 336, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-192 35x35, 1.78x
     {0x8086, 0xe20b, "fp16", 384, 192, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-192 56x56, 2.23x
-    {0x8086, 0xe20b, "fp16", 384, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-192 56x56, 2.41x
+    {0x8086, 0xe20b, "fp16", 384, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-64 14x14, 1.90x
     {0x8086, 0xe20b, "fp16", 384, 64, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-64 35x35, 1.64x
@@ -259,6 +261,12 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x8086, 0xe20b, "fp16", 384, 96, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-96 35x35, 1.72x
     {0x8086, 0xe20b, "fp16", 384, 96, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 40-120 14x14, 1.07x
+    {0x8086, 0xe20b, "fp16", 40, 120, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 40-144 1x1, 1.11x
+    {0x8086, 0xe20b, "fp16", 40, 144, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 40-240 14x14, 1.07x
+    {0x8086, 0xe20b, "fp16", 40, 240, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 432-192 28x28, 2.28x
     {0x8086, 0xe20b, "fp16", 432, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 48-144 14x14, 1.12x
@@ -267,8 +275,8 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x8086, 0xe20b, "fp16", 48, 288, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 480-192 28x28, 2.30x
     {0x8086, 0xe20b, "fp16", 480, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-1024 28x28, 3.79x
-    {0x8086, 0xe20b, "fp16", 512, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-1024 28x28, 4.06x
+    {0x8086, 0xe20b, "fp16", 512, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-128 28x28, 1.96x
     {0x8086, 0xe20b, "fp16", 512, 128, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-2048 28x28, 3.61x
@@ -283,154 +291,154 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x8086, 0xe20b, "fp16", 576, 144, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 576-160 7x7, 2.27x
     {0x8086, 0xe20b, "fp16", 576, 160, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 576-192 14x14, 2.15x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 576-192 14x14, 2.13x
     {0x8086, 0xe20b, "fp16", 576, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 576-192 28x28, 2.37x
     {0x8086, 0xe20b, "fp16", 576, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 576-96 14x14, 2.21x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 576-96 14x14, 2.20x
     {0x8086, 0xe20b, "fp16", 576, 96, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 576-96 7x7, 2.28x
     {0x8086, 0xe20b, "fp16", 576, 96, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 624-192 14x14, 2.24x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 624-192 14x14, 2.23x
     {0x8086, 0xe20b, "fp16", 624, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 624-192 28x28, 2.41x
     {0x8086, 0xe20b, "fp16", 624, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 64-240 1x1, 1.21x
-    {0x8086, 0xe20b, "fp16", 64, 240, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 64-240 1x1, 1.31x
+    {0x8086, 0xe20b, "fp16", 64, 240, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 64-256 56x56, 1.49x
     {0x8086, 0xe20b, "fp16", 64, 256, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 64-384 14x14, 1.30x
     {0x8086, 0xe20b, "fp16", 64, 384, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 672-192 14x14, 2.34x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 672-192 14x14, 2.33x
     {0x8086, 0xe20b, "fp16", 672, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 672-192 28x28, 2.43x
     {0x8086, 0xe20b, "fp16", 672, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 72-24 28x28, 1.29x
     {0x8086, 0xe20b, "fp16", 72, 24, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 72-288 1x1, 1.14x
-    {0x8086, 0xe20b, "fp16", 72, 288, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 720-192 14x14, 2.43x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 72-288 1x1, 1.28x
+    {0x8086, 0xe20b, "fp16", 72, 288, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 720-192 14x14, 2.42x
     {0x8086, 0xe20b, "fp16", 720, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 720-192 28x28, 2.44x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 720-192 28x28, 2.50x
     {0x8086, 0xe20b, "fp16", 720, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-128 12x12, 2.65x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-128 12x12, 2.64x
     {0x8086, 0xe20b, "fp16", 768, 128, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-160 12x12, 2.64x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-160 12x12, 2.63x
     {0x8086, 0xe20b, "fp16", 768, 160, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-192 12x12, 2.63x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-192 12x12, 2.62x
     {0x8086, 0xe20b, "fp16", 768, 192, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-192 14x14, 2.57x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-192 14x14, 2.55x
     {0x8086, 0xe20b, "fp16", 768, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-384 28x28, 2.44x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-384 28x28, 2.41x
     {0x8086, 0xe20b, "fp16", 768, 384, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 816-192 14x14, 2.65x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 816-192 14x14, 2.63x
     {0x8086, 0xe20b, "fp16", 816, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 864-192 14x14, 2.73x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 864-192 14x14, 2.68x
     {0x8086, 0xe20b, "fp16", 864, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 88-24 28x28, 1.36x
     {0x8086, 0xe20b, "fp16", 88, 24, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 912-192 14x14, 2.80x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 912-192 14x14, 2.79x
     {0x8086, 0xe20b, "fp16", 912, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-24 1x1, 1.50x
-    {0x8086, 0xe20b, "fp16", 96, 24, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-24 56x56, 1.25x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-24 1x1, 1.59x
+    {0x8086, 0xe20b, "fp16", 96, 24, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-24 56x56, 1.24x
     {0x8086, 0xe20b, "fp16", 96, 24, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-40 14x14, 1.39x
-    {0x8086, 0xe20b, "fp16", 96, 40, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-576 14x14, 1.29x
-    {0x8086, 0xe20b, "fp16", 96, 576, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-576 7x7, 1.32x
-    {0x8086, 0xe20b, "fp16", 96, 576, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 960-160 7x7, 3.16x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-40 14x14, 1.50x
+    {0x8086, 0xe20b, "fp16", 96, 40, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-576 14x14, 1.45x
+    {0x8086, 0xe20b, "fp16", 96, 576, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-576 7x7, 1.42x
+    {0x8086, 0xe20b, "fp16", 96, 576, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 960-160 7x7, 3.13x
     {0x8086, 0xe20b, "fp16", 960, 160, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 960-192 14x14, 2.93x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 960-192 14x14, 2.92x
     {0x8086, 0xe20b, "fp16", 960, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 960-320 7x7, 3.17x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 960-320 7x7, 3.14x
     {0x8086, 0xe20b, "fp16", 960, 320, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 1024-2048 14x14, 1.86x
-    {0x8086, 0xe20b, "fp16", 1024, 2048, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 128-256 28x28, 1.15x
-    {0x8086, 0xe20b, "fp16", 128, 256, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 256-512 14x14, 1.07x
-    {0x8086, 0xe20b, "fp16", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 256-512 56x56, 1.61x
-    {0x8086, 0xe20b, "fp16", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 1024-2048 14x14, 2.13x
+    {0x8086, 0xe20b, "fp16", 1024, 2048, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 128-256 28x28, 1.33x
+    {0x8086, 0xe20b, "fp16", 128, 256, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 256-512 14x14, 1.61x
+    {0x8086, 0xe20b, "fp16", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 256-512 56x56, 1.87x
+    {0x8086, 0xe20b, "fp16", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 512-1024 28x28, 2.55x
     {0x8086, 0xe20b, "fp16", 512, 1024, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 64-128 56x56, 1.06x
     {0x8086, 0xe20b, "fp16", 64, 128, 1, 1, 2, 2, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 384-256 8x8, 5.34x
-    {0x8086, 0xe20b, "fp16", 384, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 384-384 5x5, 5.27x
-    {0x8086, 0xe20b, "fp16", 384, 384, 1, 3, 1, 1, 0, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 448-512 8x8, 5.57x
-    {0x8086, 0xe20b, "fp16", 448, 512, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 512-256 8x8, 6.22x
-    {0x8086, 0xe20b, "fp16", 512, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 128-128 12x12, 4.89x
-    {0x8086, 0xe20b, "fp16", 128, 128, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 128-192 12x12, 4.82x
-    {0x8086, 0xe20b, "fp16", 128, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 160-160 12x12, 5.27x
-    {0x8086, 0xe20b, "fp16", 160, 160, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 160-192 12x12, 5.30x
-    {0x8086, 0xe20b, "fp16", 160, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 192-192 12x12, 5.75x
-    {0x8086, 0xe20b, "fp16", 192, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 192-224 17x17, 5.43x
-    {0x8086, 0xe20b, "fp16", 192, 224, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 224-256 17x17, 5.57x
-    {0x8086, 0xe20b, "fp16", 224, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 256-256 17x17, 6.00x
-    {0x8086, 0xe20b, "fp16", 256, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 64-64 73x73, 2.23x
-    {0x8086, 0xe20b, "fp16", 64, 64, 1, 7, 1, 1, 0, 3, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-256 8x8, 5.35x
-    {0x8086, 0xe20b, "fp16", 384, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-384 5x5, 5.32x
-    {0x8086, 0xe20b, "fp16", 384, 384, 3, 1, 1, 1, 1, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-448 8x8, 5.46x
-    {0x8086, 0xe20b, "fp16", 384, 448, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 512-256 8x8, 6.12x
-    {0x8086, 0xe20b, "fp16", 512, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 32-32 111x111, 1.14x
-    {0x8086, 0xe20b, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 111, 111, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 32-32 149x149, 1.48x
-    {0x8086, 0xe20b, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 149, 149, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 64-96 73x73, 2.80x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 384-256 8x8, 6.52x
+    {0x8086, 0xe20b, "fp16", 384, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 384-384 5x5, 6.40x
+    {0x8086, 0xe20b, "fp16", 384, 384, 1, 3, 1, 1, 0, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 448-512 8x8, 6.89x
+    {0x8086, 0xe20b, "fp16", 448, 512, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 512-256 8x8, 7.83x
+    {0x8086, 0xe20b, "fp16", 512, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 128-128 12x12, 5.72x
+    {0x8086, 0xe20b, "fp16", 128, 128, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 128-192 12x12, 5.62x
+    {0x8086, 0xe20b, "fp16", 128, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 160-160 12x12, 6.28x
+    {0x8086, 0xe20b, "fp16", 160, 160, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 160-192 12x12, 6.20x
+    {0x8086, 0xe20b, "fp16", 160, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 192-192 12x12, 6.95x
+    {0x8086, 0xe20b, "fp16", 192, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 192-224 17x17, 6.23x
+    {0x8086, 0xe20b, "fp16", 192, 224, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 224-256 17x17, 6.56x
+    {0x8086, 0xe20b, "fp16", 224, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 256-256 17x17, 7.15x
+    {0x8086, 0xe20b, "fp16", 256, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 64-64 73x73, 2.49x
+    {0x8086, 0xe20b, "fp16", 64, 64, 1, 7, 1, 1, 0, 3, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-256 8x8, 6.49x
+    {0x8086, 0xe20b, "fp16", 384, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-384 5x5, 6.48x
+    {0x8086, 0xe20b, "fp16", 384, 384, 3, 1, 1, 1, 1, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-448 8x8, 6.65x
+    {0x8086, 0xe20b, "fp16", 384, 448, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 512-256 8x8, 7.98x
+    {0x8086, 0xe20b, "fp16", 512, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 32-32 111x111, 1.44x
+    {0x8086, 0xe20b, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 111, 111, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 32-32 149x149, 1.71x
+    {0x8086, 0xe20b, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 149, 149, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 64-96 73x73, 2.79x
     {0x8086, 0xe20b, "fp16", 64, 96, 3, 3, 1, 1, 0, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk2_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 80-192 54x54, 3.21x
-    {0x8086, 0xe20b, "fp16", 80, 192, 3, 3, 1, 1, 0, 0, 1, 1, 54, 54, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p12x12 d12x12 2048-256 28x28, 13.87x
-    {0x8086, 0xe20b, "fp16", 2048, 256, 3, 3, 1, 1, 12, 12, 12, 12, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 1024-256 28x28, 11.67x
-    {0x8086, 0xe20b, "fp16", 1024, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 80-192 54x54, 4.28x
+    {0x8086, 0xe20b, "fp16", 80, 192, 3, 3, 1, 1, 0, 0, 1, 1, 54, 54, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p12x12 d12x12 2048-256 28x28, 19.76x
+    {0x8086, 0xe20b, "fp16", 2048, 256, 3, 3, 1, 1, 12, 12, 12, 12, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 1024-256 28x28, 14.44x
+    {0x8086, 0xe20b, "fp16", 1024, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 128-128 28x28, 5.13x
     {0x8086, 0xe20b, "fp16", 128, 128, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-224 35x35, 2.64x
-    {0x8086, 0xe20b, "fp16", 192, 224, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-224 35x35, 2.94x
+    {0x8086, 0xe20b, "fp16", 192, 224, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 14x14, 2.66x
     {0x8086, 0xe20b, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 28x28, 5.85x
-    {0x8086, 0xe20b, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 56x56, 3.26x
-    {0x8086, 0xe20b, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 7x7, 2.99x
-    {0x8086, 0xe20b, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 256-256 14x14, 7.05x
-    {0x8086, 0xe20b, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 256-256 28x28, 6.35x
-    {0x8086, 0xe20b, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 32-64 109x109, 2.11x
-    {0x8086, 0xe20b, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 109, 109, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 32-64 147x147, 2.05x
-    {0x8086, 0xe20b, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 147, 147, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 448-384 5x5, 9.09x
-    {0x8086, 0xe20b, "fp16", 448, 384, 3, 3, 1, 1, 1, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 28x28, 7.07x
+    {0x8086, 0xe20b, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 56x56, 4.14x
+    {0x8086, 0xe20b, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk2_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 7x7, 3.62x
+    {0x8086, 0xe20b, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 256-256 14x14, 8.82x
+    {0x8086, 0xe20b, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 256-256 28x28, 7.30x
+    {0x8086, 0xe20b, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 32-64 109x109, 2.62x
+    {0x8086, 0xe20b, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 109, 109, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 32-64 147x147, 2.57x
+    {0x8086, 0xe20b, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 147, 147, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 448-384 5x5, 11.62x
+    {0x8086, 0xe20b, "fp16", 448, 384, 3, 3, 1, 1, 1, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 512-512 7x7, 9.63x
     {0x8086, 0xe20b, "fp16", 512, 512, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-256 224x224, 6.32x
-    {0x8086, 0xe20b, "fp16", 64, 256, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-256 224x224, 6.45x
+    {0x8086, 0xe20b, "fp16", 64, 256, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-64 224x224, 2.67x
     {0x8086, 0xe20b, "fp16", 64, 64, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-64 56x56, 2.48x
@@ -439,72 +447,72 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x8086, 0xe20b, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-96 35x35, 3.22x
     {0x8086, 0xe20b, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 96-96 25x25, 4.13x
-    {0x8086, 0xe20b, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 96-96 35x35, 3.88x
-    {0x8086, 0xe20b, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p24x24 d24x24 2048-256 28x28, 13.34x
-    {0x8086, 0xe20b, "fp16", 2048, 256, 3, 3, 1, 1, 24, 24, 24, 24, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p2x2 d2x2 256-256 28x28, 11.35x
-    {0x8086, 0xe20b, "fp16", 256, 256, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p2x2 d2x2 512-512 28x28, 9.77x
-    {0x8086, 0xe20b, "fp16", 512, 512, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p36x36 d36x36 2048-256 28x28, 74.80x
-    {0x8086, 0xe20b, "fp16", 2048, 256, 3, 3, 1, 1, 36, 36, 36, 36, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p4x4 d4x4 512-512 28x28, 9.22x
-    {0x8086, 0xe20b, "fp16", 512, 512, 3, 3, 1, 1, 4, 4, 4, 4, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 12x12, 6.25x
-    {0x8086, 0xe20b, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 17x17, 6.02x
-    {0x8086, 0xe20b, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 71x71, 5.24x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 96-96 25x25, 4.70x
+    {0x8086, 0xe20b, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 96-96 35x35, 4.17x
+    {0x8086, 0xe20b, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p24x24 d24x24 2048-256 28x28, 19.32x
+    {0x8086, 0xe20b, "fp16", 2048, 256, 3, 3, 1, 1, 24, 24, 24, 24, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p2x2 d2x2 256-256 28x28, 12.53x
+    {0x8086, 0xe20b, "fp16", 256, 256, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p2x2 d2x2 512-512 28x28, 10.94x
+    {0x8086, 0xe20b, "fp16", 512, 512, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p36x36 d36x36 2048-256 28x28, 88.48x
+    {0x8086, 0xe20b, "fp16", 2048, 256, 3, 3, 1, 1, 36, 36, 36, 36, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s1x1 p4x4 d4x4 512-512 28x28, 12.46x
+    {0x8086, 0xe20b, "fp16", 512, 512, 3, 3, 1, 1, 4, 4, 4, 4, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 12x12, 7.97x
+    {0x8086, 0xe20b, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 17x17, 7.48x
+    {0x8086, 0xe20b, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 71x71, 5.12x
     {0x8086, 0xe20b, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 71, 71, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-320 12x12, 6.22x
-    {0x8086, 0xe20b, "fp16", 192, 320, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 224-256 35x35, 5.31x
-    {0x8086, 0xe20b, "fp16", 224, 256, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-320 12x12, 7.97x
+    {0x8086, 0xe20b, "fp16", 192, 320, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 224-256 35x35, 6.28x
+    {0x8086, 0xe20b, "fp16", 224, 256, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 288-384 25x25, 6.61x
     {0x8086, 0xe20b, "fp16", 288, 384, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 320-320 17x17, 7.56x
-    {0x8086, 0xe20b, "fp16", 320, 320, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 320-320 17x17, 8.88x
+    {0x8086, 0xe20b, "fp16", 320, 320, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 384-384 35x35, 5.75x
     {0x8086, 0xe20b, "fp16", 384, 384, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_i2c_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 64-96 147x147, 2.31x
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 64-96 147x147, 2.30x
     {0x8086, 0xe20b, "fp16", 64, 96, 3, 3, 2, 2, 0, 0, 1, 1, 147, 147, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 96-96 25x25, 1.92x
-    {0x8086, 0xe20b, "fp16", 96, 96, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 128-128 56x56, 4.24x
-    {0x8086, 0xe20b, "fp16", 128, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 128-256 28x28, 5.05x
-    {0x8086, 0xe20b, "fp16", 128, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 256-256 28x28, 6.52x
-    {0x8086, 0xe20b, "fp16", 256, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 96-96 25x25, 2.21x
+    {0x8086, 0xe20b, "fp16", 96, 96, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 128-128 56x56, 4.93x
+    {0x8086, 0xe20b, "fp16", 128, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 128-256 28x28, 6.02x
+    {0x8086, 0xe20b, "fp16", 128, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 256-256 28x28, 8.27x
+    {0x8086, 0xe20b, "fp16", 256, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 256-512 14x14, 6.86x
     {0x8086, 0xe20b, "fp16", 256, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 512-512 14x14, 9.61x
-    {0x8086, 0xe20b, "fp16", 512, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 512-512 14x14, 11.19x
+    {0x8086, 0xe20b, "fp16", 512, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 64-128 56x56, 3.19x
     {0x8086, 0xe20b, "fp16", 64, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 5x5 s1x1 p2x2 d1x1 48-64 25x25, 5.16x
-    {0x8086, 0xe20b, "fp16", 48, 64, 5, 5, 1, 1, 2, 2, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 128-128 12x12, 4.81x
-    {0x8086, 0xe20b, "fp16", 128, 128, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 128-192 12x12, 4.81x
-    {0x8086, 0xe20b, "fp16", 128, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 160-160 12x12, 5.28x
-    {0x8086, 0xe20b, "fp16", 160, 160, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 160-192 12x12, 5.34x
-    {0x8086, 0xe20b, "fp16", 160, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 192-192 12x12, 5.80x
-    {0x8086, 0xe20b, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 192-192 17x17, 5.25x
-    {0x8086, 0xe20b, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 224-224 17x17, 5.63x
-    {0x8086, 0xe20b, "fp16", 224, 224, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 224-256 17x17, 5.65x
-    {0x8086, 0xe20b, "fp16", 224, 256, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 256-320 17x17, 6.15x
-    {0x8086, 0xe20b, "fp16", 256, 320, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 5x5 s1x1 p2x2 d1x1 48-64 25x25, 6.19x
+    {0x8086, 0xe20b, "fp16", 48, 64, 5, 5, 1, 1, 2, 2, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 128-128 12x12, 5.78x
+    {0x8086, 0xe20b, "fp16", 128, 128, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 128-192 12x12, 5.72x
+    {0x8086, 0xe20b, "fp16", 128, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 160-160 12x12, 6.59x
+    {0x8086, 0xe20b, "fp16", 160, 160, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 160-192 12x12, 6.61x
+    {0x8086, 0xe20b, "fp16", 160, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 192-192 12x12, 7.08x
+    {0x8086, 0xe20b, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 192-192 17x17, 6.47x
+    {0x8086, 0xe20b, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 224-224 17x17, 6.35x
+    {0x8086, 0xe20b, "fp16", 224, 224, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 224-256 17x17, 6.84x
+    {0x8086, 0xe20b, "fp16", 224, 256, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 256-320 17x17, 7.58x
+    {0x8086, 0xe20b, "fp16", 256, 320, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 64-64 73x73, 2.67x
     {0x8086, 0xe20b, "fp16", 64, 64, 7, 1, 1, 1, 3, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 7x7 s2x2 p3x3 d1x1 3-64 224x224, 2.48x
@@ -1519,211 +1527,211 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x8086, 0xe20b, "int8", 88, 88, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "q8ta_conv2d_dw_w1"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1008-192 14x14, 2.99x
     {0x8086, 0xe223, "fp16", 1008, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-128 17x17, 2.99x
-    {0x8086, 0xe223, "fp16", 1024, 128, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-192 17x17, 2.89x
-    {0x8086, 0xe223, "fp16", 1024, 192, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-2048 28x28, 5.39x
-    {0x8086, 0xe223, "fp16", 1024, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 14x14, 2.98x
-    {0x8086, 0xe223, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 17x17, 2.92x
-    {0x8086, 0xe223, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 28x28, 3.17x
-    {0x8086, 0xe223, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-384 17x17, 2.75x
-    {0x8086, 0xe223, "fp16", 1024, 384, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-128 17x17, 3.25x
+    {0x8086, 0xe223, "fp16", 1024, 128, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-192 17x17, 3.13x
+    {0x8086, 0xe223, "fp16", 1024, 192, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-2048 28x28, 5.96x
+    {0x8086, 0xe223, "fp16", 1024, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 14x14, 3.27x
+    {0x8086, 0xe223, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 17x17, 3.08x
+    {0x8086, 0xe223, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-256 28x28, 3.37x
+    {0x8086, 0xe223, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-384 17x17, 2.91x
+    {0x8086, 0xe223, "fp16", 1024, 384, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-512 14x14, 2.85x
     {0x8086, 0xe223, "fp16", 1024, 512, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-512 28x28, 3.09x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-512 28x28, 3.06x
     {0x8086, 0xe223, "fp16", 1024, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1056-192 14x14, 3.11x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1056-192 14x14, 3.12x
     {0x8086, 0xe223, "fp16", 1056, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1056-192 7x7, 3.12x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1056-192 7x7, 3.20x
     {0x8086, 0xe223, "fp16", 1056, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1104-192 14x14, 3.12x
     {0x8086, 0xe223, "fp16", 1104, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1104-192 7x7, 3.20x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1104-192 7x7, 3.26x
     {0x8086, 0xe223, "fp16", 1104, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1152-192 14x14, 3.24x
     {0x8086, 0xe223, "fp16", 1152, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1152-192 7x7, 3.33x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1152-192 7x7, 3.40x
     {0x8086, 0xe223, "fp16", 1152, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 120-32 1x1, 1.49x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 120-32 1x1, 1.47x
     {0x8086, 0xe223, "fp16", 120, 32, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 120-48 14x14, 1.34x
-    {0x8086, 0xe223, "fp16", 120, 48, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1200-192 14x14, 3.36x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 120-48 14x14, 1.53x
+    {0x8086, 0xe223, "fp16", 120, 48, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1200-192 14x14, 3.37x
     {0x8086, 0xe223, "fp16", 1200, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1200-192 7x7, 3.45x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1200-192 7x7, 3.40x
     {0x8086, 0xe223, "fp16", 1200, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1248-192 14x14, 3.41x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1248-192 14x14, 3.35x
     {0x8086, 0xe223, "fp16", 1248, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1248-192 7x7, 3.44x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1248-192 7x7, 3.45x
     {0x8086, 0xe223, "fp16", 1248, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 128-512 28x28, 1.51x
     {0x8086, 0xe223, "fp16", 128, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-192 5x5, 3.62x
-    {0x8086, 0xe223, "fp16", 1280, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-256 28x28, 3.75x
-    {0x8086, 0xe223, "fp16", 1280, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-320 5x5, 3.53x
-    {0x8086, 0xe223, "fp16", 1280, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-384 5x5, 3.55x
-    {0x8086, 0xe223, "fp16", 1280, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-448 5x5, 3.58x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-192 5x5, 3.84x
+    {0x8086, 0xe223, "fp16", 1280, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-256 28x28, 4.06x
+    {0x8086, 0xe223, "fp16", 1280, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-320 5x5, 3.81x
+    {0x8086, 0xe223, "fp16", 1280, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-384 5x5, 3.81x
+    {0x8086, 0xe223, "fp16", 1280, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1280-448 5x5, 3.59x
     {0x8086, 0xe223, "fp16", 1280, 448, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1296-192 14x14, 3.46x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1296-192 14x14, 3.48x
     {0x8086, 0xe223, "fp16", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1296-192 7x7, 3.51x
-    {0x8086, 0xe223, "fp16", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1344-192 14x14, 3.60x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1296-192 7x7, 3.78x
+    {0x8086, 0xe223, "fp16", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1344-192 14x14, 3.53x
     {0x8086, 0xe223, "fp16", 1344, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1344-192 7x7, 3.64x
-    {0x8086, 0xe223, "fp16", 1344, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1392-192 14x14, 3.57x
-    {0x8086, 0xe223, "fp16", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1392-192 7x7, 3.67x
-    {0x8086, 0xe223, "fp16", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1344-192 7x7, 3.96x
+    {0x8086, 0xe223, "fp16", 1344, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1392-192 14x14, 3.85x
+    {0x8086, 0xe223, "fp16", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1392-192 7x7, 4.00x
+    {0x8086, 0xe223, "fp16", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-24 56x56, 1.43x
     {0x8086, 0xe223, "fp16", 144, 24, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-32 28x28, 1.57x
-    {0x8086, 0xe223, "fp16", 144, 32, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-40 1x1, 1.32x
-    {0x8086, 0xe223, "fp16", 144, 40, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-48 14x14, 1.58x
-    {0x8086, 0xe223, "fp16", 144, 48, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-576 1x1, 1.20x
-    {0x8086, 0xe223, "fp16", 144, 576, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-32 28x28, 1.71x
+    {0x8086, 0xe223, "fp16", 144, 32, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-40 1x1, 1.84x
+    {0x8086, 0xe223, "fp16", 144, 40, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-48 14x14, 1.75x
+    {0x8086, 0xe223, "fp16", 144, 48, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 144-576 1x1, 1.65x
+    {0x8086, 0xe223, "fp16", 144, 576, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1440-192 14x14, 3.69x
     {0x8086, 0xe223, "fp16", 1440, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1440-192 7x7, 3.73x
-    {0x8086, 0xe223, "fp16", 1440, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1488-192 14x14, 3.72x
-    {0x8086, 0xe223, "fp16", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1488-192 7x7, 3.77x
-    {0x8086, 0xe223, "fp16", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1440-192 7x7, 4.09x
+    {0x8086, 0xe223, "fp16", 1440, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1488-192 14x14, 3.97x
+    {0x8086, 0xe223, "fp16", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1488-192 7x7, 4.12x
+    {0x8086, 0xe223, "fp16", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-192 14x14, 3.79x
     {0x8086, 0xe223, "fp16", 1536, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-192 7x7, 3.96x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-192 7x7, 3.91x
     {0x8086, 0xe223, "fp16", 1536, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-256 8x8, 3.97x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-256 8x8, 3.99x
     {0x8086, 0xe223, "fp16", 1536, 256, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-384 8x8, 3.88x
-    {0x8086, 0xe223, "fp16", 1536, 384, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1584-192 14x14, 3.89x
-    {0x8086, 0xe223, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1584-192 7x7, 4.00x
-    {0x8086, 0xe223, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1536-384 8x8, 4.17x
+    {0x8086, 0xe223, "fp16", 1536, 384, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1584-192 14x14, 4.14x
+    {0x8086, 0xe223, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1584-192 7x7, 4.30x
+    {0x8086, 0xe223, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 160-64 73x73, 1.49x
     {0x8086, 0xe223, "fp16", 160, 64, 1, 1, 1, 1, 0, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 160-960 7x7, 1.51x
-    {0x8086, 0xe223, "fp16", 160, 960, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1632-192 14x14, 3.93x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 160-960 7x7, 1.70x
+    {0x8086, 0xe223, "fp16", 160, 960, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1632-192 14x14, 3.87x
     {0x8086, 0xe223, "fp16", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1632-192 7x7, 3.98x
-    {0x8086, 0xe223, "fp16", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1680-192 14x14, 3.90x
-    {0x8086, 0xe223, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1680-192 7x7, 4.03x
-    {0x8086, 0xe223, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1728-192 14x14, 4.07x
-    {0x8086, 0xe223, "fp16", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1728-192 7x7, 4.13x
-    {0x8086, 0xe223, "fp16", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1776-192 14x14, 4.10x
-    {0x8086, 0xe223, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1776-192 7x7, 4.19x
-    {0x8086, 0xe223, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1824-192 14x14, 4.13x
-    {0x8086, 0xe223, "fp16", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1824-192 7x7, 4.30x
-    {0x8086, 0xe223, "fp16", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1872-192 14x14, 4.16x
-    {0x8086, 0xe223, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1872-192 7x7, 4.32x
-    {0x8086, 0xe223, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-32 28x28, 1.69x
-    {0x8086, 0xe223, "fp16", 192, 32, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-64 14x14, 1.69x
-    {0x8086, 0xe223, "fp16", 192, 64, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1632-192 7x7, 4.35x
+    {0x8086, 0xe223, "fp16", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1680-192 14x14, 4.23x
+    {0x8086, 0xe223, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1680-192 7x7, 4.37x
+    {0x8086, 0xe223, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1728-192 14x14, 4.37x
+    {0x8086, 0xe223, "fp16", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1728-192 7x7, 4.54x
+    {0x8086, 0xe223, "fp16", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1776-192 14x14, 4.39x
+    {0x8086, 0xe223, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1776-192 7x7, 4.56x
+    {0x8086, 0xe223, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1824-192 14x14, 4.44x
+    {0x8086, 0xe223, "fp16", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1824-192 7x7, 4.60x
+    {0x8086, 0xe223, "fp16", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1872-192 14x14, 4.47x
+    {0x8086, 0xe223, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1872-192 7x7, 4.65x
+    {0x8086, 0xe223, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-32 28x28, 1.87x
+    {0x8086, 0xe223, "fp16", 192, 32, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-64 14x14, 1.90x
+    {0x8086, 0xe223, "fp16", 192, 64, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 192-64 25x25, 1.63x
     {0x8086, 0xe223, "fp16", 192, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1920-192 14x14, 4.21x
-    {0x8086, 0xe223, "fp16", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1920-192 7x7, 4.36x
-    {0x8086, 0xe223, "fp16", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1968-192 14x14, 4.24x
-    {0x8086, 0xe223, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1968-192 7x7, 4.47x
-    {0x8086, 0xe223, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2016-192 14x14, 4.26x
-    {0x8086, 0xe223, "fp16", 2016, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2016-192 7x7, 4.49x
-    {0x8086, 0xe223, "fp16", 2016, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-192 5x5, 4.51x
-    {0x8086, 0xe223, "fp16", 2048, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-256 1x1, 2.82x
-    {0x8086, 0xe223, "fp16", 2048, 256, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-256 28x28, 4.70x
-    {0x8086, 0xe223, "fp16", 2048, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-320 5x5, 4.48x
-    {0x8086, 0xe223, "fp16", 2048, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-384 5x5, 4.56x
-    {0x8086, 0xe223, "fp16", 2048, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-448 5x5, 4.55x
-    {0x8086, 0xe223, "fp16", 2048, 448, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-512 28x28, 4.45x
-    {0x8086, 0xe223, "fp16", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1920-192 14x14, 4.60x
+    {0x8086, 0xe223, "fp16", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1920-192 7x7, 4.70x
+    {0x8086, 0xe223, "fp16", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1968-192 14x14, 4.55x
+    {0x8086, 0xe223, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1968-192 7x7, 4.89x
+    {0x8086, 0xe223, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2016-192 14x14, 4.59x
+    {0x8086, 0xe223, "fp16", 2016, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2016-192 7x7, 4.84x
+    {0x8086, 0xe223, "fp16", 2016, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-192 5x5, 5.23x
+    {0x8086, 0xe223, "fp16", 2048, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-256 1x1, 3.86x
+    {0x8086, 0xe223, "fp16", 2048, 256, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-256 28x28, 4.86x
+    {0x8086, 0xe223, "fp16", 2048, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-320 5x5, 5.19x
+    {0x8086, 0xe223, "fp16", 2048, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-384 5x5, 5.23x
+    {0x8086, 0xe223, "fp16", 2048, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-448 5x5, 5.10x
+    {0x8086, 0xe223, "fp16", 2048, 448, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-512 28x28, 4.92x
+    {0x8086, 0xe223, "fp16", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2048-512 7x7, 4.48x
     {0x8086, 0xe223, "fp16", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2064-192 14x14, 4.35x
-    {0x8086, 0xe223, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2064-192 7x7, 4.45x
-    {0x8086, 0xe223, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2112-1056 14x14, 4.92x
-    {0x8086, 0xe223, "fp16", 2112, 1056, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2112-192 7x7, 4.54x
-    {0x8086, 0xe223, "fp16", 2112, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2160-192 7x7, 4.56x
-    {0x8086, 0xe223, "fp16", 2160, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 240-40 14x14, 1.77x
-    {0x8086, 0xe223, "fp16", 240, 40, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 240-64 1x1, 1.60x
-    {0x8086, 0xe223, "fp16", 240, 64, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-1024 14x14, 2.22x
-    {0x8086, 0xe223, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-1024 28x28, 2.24x
-    {0x8086, 0xe223, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2064-192 14x14, 4.72x
+    {0x8086, 0xe223, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2064-192 7x7, 4.92x
+    {0x8086, 0xe223, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2112-1056 14x14, 5.28x
+    {0x8086, 0xe223, "fp16", 2112, 1056, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2112-192 7x7, 5.02x
+    {0x8086, 0xe223, "fp16", 2112, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 2160-192 7x7, 5.04x
+    {0x8086, 0xe223, "fp16", 2160, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 240-40 14x14, 2.02x
+    {0x8086, 0xe223, "fp16", 240, 40, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 240-64 1x1, 2.23x
+    {0x8086, 0xe223, "fp16", 240, 64, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-1024 14x14, 2.51x
+    {0x8086, 0xe223, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-1024 28x28, 2.40x
+    {0x8086, 0xe223, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-128 56x56, 1.69x
     {0x8086, 0xe223, "fp16", 256, 128, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-48 25x25, 1.74x
     {0x8086, 0xe223, "fp16", 256, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-64 25x25, 1.74x
-    {0x8086, 0xe223, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-64 56x56, 1.89x
-    {0x8086, 0xe223, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-48 25x25, 1.78x
-    {0x8086, 0xe223, "fp16", 288, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-64 25x25, 1.98x
+    {0x8086, 0xe223, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 256-64 56x56, 2.17x
+    {0x8086, 0xe223, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-48 25x25, 1.95x
+    {0x8086, 0xe223, "fp16", 288, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_tu_bt_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-64 25x25, 1.78x
     {0x8086, 0xe223, "fp16", 288, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-72 1x1, 1.44x
-    {0x8086, 0xe223, "fp16", 288, 72, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-96 7x7, 1.94x
-    {0x8086, 0xe223, "fp16", 288, 96, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 32-192 28x28, 1.22x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-72 1x1, 1.92x
+    {0x8086, 0xe223, "fp16", 288, 72, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 288-96 7x7, 2.09x
+    {0x8086, 0xe223, "fp16", 288, 96, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 32-192 28x28, 1.23x
     {0x8086, 0xe223, "fp16", 32, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 320-1280 7x7, 1.87x
-    {0x8086, 0xe223, "fp16", 320, 1280, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 336-192 56x56, 1.96x
-    {0x8086, 0xe223, "fp16", 336, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 320-1280 7x7, 2.10x
+    {0x8086, 0xe223, "fp16", 320, 1280, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 336-192 56x56, 2.15x
+    {0x8086, 0xe223, "fp16", 336, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-192 35x35, 2.06x
     {0x8086, 0xe223, "fp16", 384, 192, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-192 56x56, 2.05x
-    {0x8086, 0xe223, "fp16", 384, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-192 56x56, 2.23x
+    {0x8086, 0xe223, "fp16", 384, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-64 14x14, 1.90x
     {0x8086, 0xe223, "fp16", 384, 64, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-64 35x35, 1.57x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-64 35x35, 1.58x
     {0x8086, 0xe223, "fp16", 384, 64, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 384-96 14x14, 1.95x
     {0x8086, 0xe223, "fp16", 384, 96, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
@@ -1737,12 +1745,12 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x8086, 0xe223, "fp16", 48, 288, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 480-192 28x28, 2.49x
     {0x8086, 0xe223, "fp16", 480, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-1024 28x28, 2.84x
-    {0x8086, 0xe223, "fp16", 512, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-1024 28x28, 3.00x
+    {0x8086, 0xe223, "fp16", 512, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-128 28x28, 1.93x
     {0x8086, 0xe223, "fp16", 512, 128, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-2048 28x28, 4.48x
-    {0x8086, 0xe223, "fp16", 512, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-2048 28x28, 4.86x
+    {0x8086, 0xe223, "fp16", 512, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-2048 7x7, 2.00x
     {0x8086, 0xe223, "fp16", 512, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 512-256 28x28, 2.45x
@@ -1759,15 +1767,17 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x8086, 0xe223, "fp16", 576, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 576-96 14x14, 2.19x
     {0x8086, 0xe223, "fp16", 576, 96, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 576-96 7x7, 2.22x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 576-96 7x7, 2.21x
     {0x8086, 0xe223, "fp16", 576, 96, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 624-192 14x14, 2.22x
     {0x8086, 0xe223, "fp16", 624, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 624-192 28x28, 2.62x
     {0x8086, 0xe223, "fp16", 624, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 64-240 1x1, 1.30x
+    {0x8086, 0xe223, "fp16", 64, 240, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 64-256 56x56, 1.14x
     {0x8086, 0xe223, "fp16", 64, 256, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 64-384 14x14, 1.29x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 64-384 14x14, 1.28x
     {0x8086, 0xe223, "fp16", 64, 384, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 672-192 14x14, 2.36x
     {0x8086, 0xe223, "fp16", 672, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
@@ -1775,206 +1785,208 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x8086, 0xe223, "fp16", 672, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 72-24 28x28, 1.28x
     {0x8086, 0xe223, "fp16", 72, 24, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 72-288 1x1, 1.14x
-    {0x8086, 0xe223, "fp16", 72, 288, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 720-192 14x14, 2.45x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 72-288 1x1, 1.27x
+    {0x8086, 0xe223, "fp16", 72, 288, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 720-192 14x14, 2.44x
     {0x8086, 0xe223, "fp16", 720, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 720-192 28x28, 2.71x
     {0x8086, 0xe223, "fp16", 720, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-128 12x12, 2.61x
     {0x8086, 0xe223, "fp16", 768, 128, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-160 12x12, 2.55x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-160 12x12, 2.59x
     {0x8086, 0xe223, "fp16", 768, 160, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-192 12x12, 2.59x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-192 12x12, 2.58x
     {0x8086, 0xe223, "fp16", 768, 192, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-192 14x14, 2.60x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-192 14x14, 2.54x
     {0x8086, 0xe223, "fp16", 768, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-384 28x28, 2.54x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 768-384 28x28, 2.47x
     {0x8086, 0xe223, "fp16", 768, 384, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 816-192 14x14, 2.68x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 816-192 14x14, 2.67x
     {0x8086, 0xe223, "fp16", 816, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 864-192 14x14, 2.76x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 864-192 14x14, 2.69x
     {0x8086, 0xe223, "fp16", 864, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 88-24 28x28, 1.24x
-    {0x8086, 0xe223, "fp16", 88, 24, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 88-24 28x28, 1.39x
+    {0x8086, 0xe223, "fp16", 88, 24, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 912-192 14x14, 2.83x
     {0x8086, 0xe223, "fp16", 912, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-24 1x1, 1.21x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-24 1x1, 1.32x
     {0x8086, 0xe223, "fp16", 96, 24, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-24 56x56, 1.29x
     {0x8086, 0xe223, "fp16", 96, 24, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-40 14x14, 1.44x
     {0x8086, 0xe223, "fp16", 96, 40, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-576 14x14, 1.38x
-    {0x8086, 0xe223, "fp16", 96, 576, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-576 7x7, 1.36x
-    {0x8086, 0xe223, "fp16", 96, 576, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 960-160 7x7, 2.98x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-576 14x14, 1.47x
+    {0x8086, 0xe223, "fp16", 96, 576, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 96-576 7x7, 1.47x
+    {0x8086, 0xe223, "fp16", 96, 576, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 960-160 7x7, 3.04x
     {0x8086, 0xe223, "fp16", 960, 160, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 960-192 14x14, 2.97x
     {0x8086, 0xe223, "fp16", 960, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 960-320 7x7, 3.02x
     {0x8086, 0xe223, "fp16", 960, 320, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 1024-2048 14x14, 1.90x
-    {0x8086, 0xe223, "fp16", 1024, 2048, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 128-256 28x28, 1.12x
-    {0x8086, 0xe223, "fp16", 128, 256, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 256-512 56x56, 1.88x
-    {0x8086, 0xe223, "fp16", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_dg_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 1024-2048 14x14, 2.04x
+    {0x8086, 0xe223, "fp16", 1024, 2048, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 128-256 28x28, 1.27x
+    {0x8086, 0xe223, "fp16", 128, 256, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 256-512 14x14, 1.60x
+    {0x8086, 0xe223, "fp16", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 256-512 56x56, 2.24x
+    {0x8086, 0xe223, "fp16", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x1 s2x2 p0x0 d1x1 512-1024 28x28, 2.82x
     {0x8086, 0xe223, "fp16", 512, 1024, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 384-256 8x8, 5.20x
-    {0x8086, 0xe223, "fp16", 384, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 384-384 5x5, 5.15x
-    {0x8086, 0xe223, "fp16", 384, 384, 1, 3, 1, 1, 0, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 448-512 8x8, 5.55x
-    {0x8086, 0xe223, "fp16", 448, 512, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 512-256 8x8, 6.05x
-    {0x8086, 0xe223, "fp16", 512, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 128-128 12x12, 4.70x
-    {0x8086, 0xe223, "fp16", 128, 128, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 128-192 12x12, 4.60x
-    {0x8086, 0xe223, "fp16", 128, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 160-160 12x12, 5.14x
-    {0x8086, 0xe223, "fp16", 160, 160, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 160-192 12x12, 5.15x
-    {0x8086, 0xe223, "fp16", 160, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 192-192 12x12, 5.60x
-    {0x8086, 0xe223, "fp16", 192, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 192-224 17x17, 5.34x
-    {0x8086, 0xe223, "fp16", 192, 224, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 224-256 17x17, 5.51x
-    {0x8086, 0xe223, "fp16", 224, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 256-256 17x17, 6.26x
-    {0x8086, 0xe223, "fp16", 256, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 64-64 73x73, 2.48x
-    {0x8086, 0xe223, "fp16", 64, 64, 1, 7, 1, 1, 0, 3, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-256 8x8, 5.23x
-    {0x8086, 0xe223, "fp16", 384, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-384 5x5, 5.19x
-    {0x8086, 0xe223, "fp16", 384, 384, 3, 1, 1, 1, 1, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-448 8x8, 5.09x
-    {0x8086, 0xe223, "fp16", 384, 448, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 512-256 8x8, 6.05x
-    {0x8086, 0xe223, "fp16", 512, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 384-256 8x8, 6.19x
+    {0x8086, 0xe223, "fp16", 384, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 384-384 5x5, 6.19x
+    {0x8086, 0xe223, "fp16", 384, 384, 1, 3, 1, 1, 0, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 448-512 8x8, 6.93x
+    {0x8086, 0xe223, "fp16", 448, 512, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x3 s1x1 p0x1 d1x1 512-256 8x8, 7.58x
+    {0x8086, 0xe223, "fp16", 512, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 128-128 12x12, 5.44x
+    {0x8086, 0xe223, "fp16", 128, 128, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 128-192 12x12, 5.34x
+    {0x8086, 0xe223, "fp16", 128, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 160-160 12x12, 5.99x
+    {0x8086, 0xe223, "fp16", 160, 160, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 160-192 12x12, 6.09x
+    {0x8086, 0xe223, "fp16", 160, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 192-192 12x12, 6.68x
+    {0x8086, 0xe223, "fp16", 192, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 192-224 17x17, 6.50x
+    {0x8086, 0xe223, "fp16", 192, 224, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 224-256 17x17, 7.09x
+    {0x8086, 0xe223, "fp16", 224, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 256-256 17x17, 7.56x
+    {0x8086, 0xe223, "fp16", 256, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 1x7 s1x1 p0x3 d1x1 64-64 73x73, 3.06x
+    {0x8086, 0xe223, "fp16", 64, 64, 1, 7, 1, 1, 0, 3, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-256 8x8, 6.29x
+    {0x8086, 0xe223, "fp16", 384, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-384 5x5, 6.24x
+    {0x8086, 0xe223, "fp16", 384, 384, 3, 1, 1, 1, 1, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 384-448 8x8, 6.17x
+    {0x8086, 0xe223, "fp16", 384, 448, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x1 s1x1 p1x0 d1x1 512-256 8x8, 7.58x
+    {0x8086, 0xe223, "fp16", 512, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 32-32 111x111, 1.68x
     {0x8086, 0xe223, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 111, 111, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 32-32 149x149, 1.17x
-    {0x8086, 0xe223, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 149, 149, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 32-32 149x149, 1.44x
+    {0x8086, 0xe223, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 149, 149, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 64-96 73x73, 3.00x
     {0x8086, 0xe223, "fp16", 64, 96, 3, 3, 1, 1, 0, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk2_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 80-192 54x54, 3.06x
-    {0x8086, 0xe223, "fp16", 80, 192, 3, 3, 1, 1, 0, 0, 1, 1, 54, 54, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk2_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p12x12 d12x12 2048-256 28x28, 11.74x
-    {0x8086, 0xe223, "fp16", 2048, 256, 3, 3, 1, 1, 12, 12, 12, 12, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 1024-256 28x28, 9.06x
-    {0x8086, 0xe223, "fp16", 1024, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 128-128 28x28, 5.28x
-    {0x8086, 0xe223, "fp16", 128, 128, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-224 35x35, 2.35x
-    {0x8086, 0xe223, "fp16", 192, 224, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 14x14, 2.70x
-    {0x8086, 0xe223, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 28x28, 5.87x
-    {0x8086, 0xe223, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 56x56, 4.81x
-    {0x8086, 0xe223, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 7x7, 2.78x
-    {0x8086, 0xe223, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 256-256 14x14, 7.02x
-    {0x8086, 0xe223, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 256-256 28x28, 6.51x
-    {0x8086, 0xe223, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 32-64 109x109, 2.20x
-    {0x8086, 0xe223, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 109, 109, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 32-64 147x147, 2.07x
-    {0x8086, 0xe223, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 147, 147, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 448-384 5x5, 8.94x
-    {0x8086, 0xe223, "fp16", 448, 384, 3, 3, 1, 1, 1, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 512-512 7x7, 9.36x
-    {0x8086, 0xe223, "fp16", 512, 512, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-256 224x224, 5.75x
-    {0x8086, 0xe223, "fp16", 64, 256, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-64 224x224, 2.55x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p0x0 d1x1 80-192 54x54, 3.31x
+    {0x8086, 0xe223, "fp16", 80, 192, 3, 3, 1, 1, 0, 0, 1, 1, 54, 54, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk2_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p12x12 d12x12 2048-256 28x28, 17.47x
+    {0x8086, 0xe223, "fp16", 2048, 256, 3, 3, 1, 1, 12, 12, 12, 12, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 1024-256 28x28, 11.23x
+    {0x8086, 0xe223, "fp16", 1024, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 128-128 28x28, 6.05x
+    {0x8086, 0xe223, "fp16", 128, 128, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-224 35x35, 2.61x
+    {0x8086, 0xe223, "fp16", 192, 224, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 14x14, 3.44x
+    {0x8086, 0xe223, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 28x28, 6.78x
+    {0x8086, 0xe223, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 56x56, 5.53x
+    {0x8086, 0xe223, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 192-48 7x7, 3.56x
+    {0x8086, 0xe223, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 256-256 14x14, 8.91x
+    {0x8086, 0xe223, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 256-256 28x28, 7.26x
+    {0x8086, 0xe223, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 32-64 109x109, 2.37x
+    {0x8086, 0xe223, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 109, 109, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 32-64 147x147, 2.60x
+    {0x8086, 0xe223, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 147, 147, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 448-384 5x5, 11.50x
+    {0x8086, 0xe223, "fp16", 448, 384, 3, 3, 1, 1, 1, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 512-512 7x7, 11.78x
+    {0x8086, 0xe223, "fp16", 512, 512, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-256 224x224, 6.32x
+    {0x8086, 0xe223, "fp16", 64, 256, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-64 224x224, 2.44x
     {0x8086, 0xe223, "fp16", 64, 64, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-64 56x56, 2.74x
-    {0x8086, 0xe223, "fp16", 64, 64, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-64 56x56, 3.50x
+    {0x8086, 0xe223, "fp16", 64, 64, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-96 25x25, 3.22x
     {0x8086, 0xe223, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 64-96 35x35, 3.33x
     {0x8086, 0xe223, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 96-96 25x25, 4.05x
-    {0x8086, 0xe223, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 96-96 35x35, 3.96x
-    {0x8086, 0xe223, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p24x24 d24x24 2048-256 28x28, 12.29x
-    {0x8086, 0xe223, "fp16", 2048, 256, 3, 3, 1, 1, 24, 24, 24, 24, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p2x2 d2x2 256-256 28x28, 7.81x
-    {0x8086, 0xe223, "fp16", 256, 256, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p2x2 d2x2 512-512 28x28, 14.51x
-    {0x8086, 0xe223, "fp16", 512, 512, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p36x36 d36x36 2048-256 28x28, 62.92x
-    {0x8086, 0xe223, "fp16", 2048, 256, 3, 3, 1, 1, 36, 36, 36, 36, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p4x4 d4x4 512-512 28x28, 15.58x
-    {0x8086, 0xe223, "fp16", 512, 512, 3, 3, 1, 1, 4, 4, 4, 4, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 12x12, 6.06x
-    {0x8086, 0xe223, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 17x17, 5.83x
-    {0x8086, 0xe223, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 71x71, 6.44x
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 96-96 25x25, 4.52x
+    {0x8086, 0xe223, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p1x1 d1x1 96-96 35x35, 4.27x
+    {0x8086, 0xe223, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p24x24 d24x24 2048-256 28x28, 19.10x
+    {0x8086, 0xe223, "fp16", 2048, 256, 3, 3, 1, 1, 24, 24, 24, 24, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p2x2 d2x2 256-256 28x28, 9.15x
+    {0x8086, 0xe223, "fp16", 256, 256, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p2x2 d2x2 512-512 28x28, 16.81x
+    {0x8086, 0xe223, "fp16", 512, 512, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p36x36 d36x36 2048-256 28x28, 70.68x
+    {0x8086, 0xe223, "fp16", 2048, 256, 3, 3, 1, 1, 36, 36, 36, 36, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s1x1 p4x4 d4x4 512-512 28x28, 20.06x
+    {0x8086, 0xe223, "fp16", 512, 512, 3, 3, 1, 1, 4, 4, 4, 4, 28, 28, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 12x12, 7.72x
+    {0x8086, 0xe223, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 17x17, 7.18x
+    {0x8086, 0xe223, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-192 71x71, 6.43x
     {0x8086, 0xe223, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 71, 71, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-320 12x12, 5.99x
-    {0x8086, 0xe223, "fp16", 192, 320, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 224-256 35x35, 5.34x
-    {0x8086, 0xe223, "fp16", 224, 256, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 288-384 25x25, 6.35x
-    {0x8086, 0xe223, "fp16", 288, 384, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 320-320 17x17, 7.52x
-    {0x8086, 0xe223, "fp16", 320, 320, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 192-320 12x12, 7.63x
+    {0x8086, 0xe223, "fp16", 192, 320, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 224-256 35x35, 6.37x
+    {0x8086, 0xe223, "fp16", 224, 256, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 288-384 25x25, 8.08x
+    {0x8086, 0xe223, "fp16", 288, 384, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 320-320 17x17, 8.82x
+    {0x8086, 0xe223, "fp16", 320, 320, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 384-384 35x35, 6.19x
     {0x8086, 0xe223, "fp16", 384, 384, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 64-96 147x147, 2.19x
     {0x8086, 0xe223, "fp16", 64, 96, 3, 3, 2, 2, 0, 0, 1, 1, 147, 147, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk2_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 96-96 25x25, 1.88x
-    {0x8086, 0xe223, "fp16", 96, 96, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 128-128 56x56, 4.81x
-    {0x8086, 0xe223, "fp16", 128, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 128-256 28x28, 5.12x
-    {0x8086, 0xe223, "fp16", 128, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 256-256 28x28, 6.79x
-    {0x8086, 0xe223, "fp16", 256, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 256-512 14x14, 6.63x
-    {0x8086, 0xe223, "fp16", 256, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p0x0 d1x1 96-96 25x25, 2.10x
+    {0x8086, 0xe223, "fp16", 96, 96, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 128-128 56x56, 5.37x
+    {0x8086, 0xe223, "fp16", 128, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 128-256 28x28, 5.87x
+    {0x8086, 0xe223, "fp16", 128, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 256-256 28x28, 8.41x
+    {0x8086, 0xe223, "fp16", 256, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 256-512 14x14, 8.53x
+    {0x8086, 0xe223, "fp16", 256, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 3-16 224x224, 1.07x
     {0x8086, 0xe223, "fp16", 3, 16, 3, 3, 2, 2, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 3-32 224x224, 1.06x
     {0x8086, 0xe223, "fp16", 3, 32, 3, 3, 2, 2, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 512-512 14x14, 9.37x
-    {0x8086, 0xe223, "fp16", 512, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_i2c_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 512-512 14x14, 10.99x
+    {0x8086, 0xe223, "fp16", 512, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 3x3 s2x2 p1x1 d1x1 64-128 56x56, 3.41x
     {0x8086, 0xe223, "fp16", 64, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_xe2_t128x128_f16_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 5x5 s1x1 p2x2 d1x1 48-64 25x25, 5.20x
-    {0x8086, 0xe223, "fp16", 48, 64, 5, 5, 1, 1, 2, 2, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 128-128 12x12, 4.57x
-    {0x8086, 0xe223, "fp16", 128, 128, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 128-192 12x12, 4.64x
-    {0x8086, 0xe223, "fp16", 128, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 160-160 12x12, 5.22x
-    {0x8086, 0xe223, "fp16", 160, 160, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 160-192 12x12, 5.13x
-    {0x8086, 0xe223, "fp16", 160, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 192-192 12x12, 5.67x
-    {0x8086, 0xe223, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 192-192 17x17, 5.35x
-    {0x8086, 0xe223, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 224-224 17x17, 5.66x
-    {0x8086, 0xe223, "fp16", 224, 224, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 224-256 17x17, 5.59x
-    {0x8086, 0xe223, "fp16", 224, 256, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 256-320 17x17, 6.16x
-    {0x8086, 0xe223, "fp16", 256, 320, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_dg_half"},
-    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 64-64 73x73, 2.59x
-    {0x8086, 0xe223, "fp16", 64, 64, 7, 1, 1, 1, 3, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_dg_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 5x5 s1x1 p2x2 d1x1 48-64 25x25, 6.20x
+    {0x8086, 0xe223, "fp16", 48, 64, 5, 5, 1, 1, 2, 2, 1, 1, 25, 25, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 128-128 12x12, 5.47x
+    {0x8086, 0xe223, "fp16", 128, 128, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 128-192 12x12, 5.58x
+    {0x8086, 0xe223, "fp16", 128, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 160-160 12x12, 6.26x
+    {0x8086, 0xe223, "fp16", 160, 160, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 160-192 12x12, 5.73x
+    {0x8086, 0xe223, "fp16", 160, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 192-192 12x12, 6.83x
+    {0x8086, 0xe223, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 192-192 17x17, 6.46x
+    {0x8086, 0xe223, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 224-224 17x17, 7.16x
+    {0x8086, 0xe223, "fp16", 224, 224, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 224-256 17x17, 7.07x
+    {0x8086, 0xe223, "fp16", 224, 256, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t64x32_f16_g2x4_alc_af_sk4_dg_tu_bt_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 256-320 17x17, 7.45x
+    {0x8086, 0xe223, "fp16", 256, 320, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_sk4_dg_tu_half"},
+    // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x1 s1x1 p3x0 d1x1 64-64 73x73, 3.22x
+    {0x8086, 0xe223, "fp16", 64, 64, 7, 1, 1, 1, 3, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_af_dg_tu_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x7 s2x2 p3x3 d1x1 3-64 224x224, 2.01x
     {0x8086, 0xe223, "fp16", 3, 64, 7, 7, 2, 2, 3, 3, 1, 1, 224, 224, "conv2d_pw_coopmat_xe2_t64x64_f16_g4x2_alc_dg_half"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: 7x7 s2x2 p3x3 d1x1 3-96 224x224, 2.49x
@@ -2985,7 +2997,7 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x8086, 0xe223, "int8", 16, 16, 3, 3, 2, 2, 1, 1, 1, 1, 112, 112, "q8ta_conv2d_dw_w1"},
     // Intel(R) Graphics (BMG G31), Mesa 26.2.7: int8 3x3 s1x1 p1x1 d1x1 g88 88-88 28x28, 1.31x
     {0x8086, 0xe223, "int8", 88, 88, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "q8ta_conv2d_dw_w1"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1008-192 14x14, 1.75x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1008-192 14x14, 1.76x
     {0x1002, 0x15bf, "fp16", 1008, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1024-128 17x17, 1.78x
     {0x1002, 0x15bf, "fp16", 1024, 128, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
@@ -3005,7 +3017,7 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "fp16", 1024, 512, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1024-512 28x28, 1.86x
     {0x1002, 0x15bf, "fp16", 1024, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1056-192 14x14, 1.88x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1056-192 14x14, 1.89x
     {0x1002, 0x15bf, "fp16", 1056, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1056-192 7x7, 3.18x
     {0x1002, 0x15bf, "fp16", 1056, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
@@ -3013,7 +3025,7 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "fp16", 1104, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1104-192 7x7, 2.72x
     {0x1002, 0x15bf, "fp16", 1104, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1152-192 14x14, 1.93x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1152-192 14x14, 1.90x
     {0x1002, 0x15bf, "fp16", 1152, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1152-192 7x7, 3.14x
     {0x1002, 0x15bf, "fp16", 1152, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
@@ -3041,7 +3053,7 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "fp16", 1280, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1280-448 5x5, 2.75x
     {0x1002, 0x15bf, "fp16", 1280, 448, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1296-192 14x14, 1.96x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1296-192 14x14, 1.97x
     {0x1002, 0x15bf, "fp16", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1296-192 7x7, 2.97x
     {0x1002, 0x15bf, "fp16", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
@@ -3053,14 +3065,16 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "fp16", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1392-192 7x7, 3.02x
     {0x1002, 0x15bf, "fp16", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 144-48 14x14, 1.24x
+    {0x1002, 0x15bf, "fp16", 144, 48, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 144-576 1x1, 1.30x
     {0x1002, 0x15bf, "fp16", 144, 576, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1440-192 14x14, 2.37x
     {0x1002, 0x15bf, "fp16", 1440, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1440-192 7x7, 2.74x
     {0x1002, 0x15bf, "fp16", 1440, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1488-192 14x14, 1.98x
-    {0x1002, 0x15bf, "fp16", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1488-192 14x14, 2.10x
+    {0x1002, 0x15bf, "fp16", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1488-192 7x7, 3.10x
     {0x1002, 0x15bf, "fp16", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1536-192 14x14, 2.44x
@@ -3071,8 +3085,8 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "fp16", 1536, 256, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1536-384 8x8, 2.81x
     {0x1002, 0x15bf, "fp16", 1536, 384, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1584-192 14x14, 1.98x
-    {0x1002, 0x15bf, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1584-192 14x14, 2.11x
+    {0x1002, 0x15bf, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1584-192 7x7, 3.09x
     {0x1002, 0x15bf, "fp16", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 160-64 73x73, 1.06x
@@ -3081,32 +3095,32 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "fp16", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1632-192 7x7, 3.34x
     {0x1002, 0x15bf, "fp16", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1680-192 14x14, 1.98x
-    {0x1002, 0x15bf, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1680-192 14x14, 2.10x
+    {0x1002, 0x15bf, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1680-192 7x7, 3.11x
     {0x1002, 0x15bf, "fp16", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1728-192 14x14, 2.60x
     {0x1002, 0x15bf, "fp16", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1728-192 7x7, 3.18x
     {0x1002, 0x15bf, "fp16", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1776-192 14x14, 1.98x
-    {0x1002, 0x15bf, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1776-192 7x7, 2.98x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1776-192 14x14, 2.11x
+    {0x1002, 0x15bf, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1776-192 7x7, 3.10x
     {0x1002, 0x15bf, "fp16", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1824-192 14x14, 2.71x
     {0x1002, 0x15bf, "fp16", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1824-192 7x7, 3.37x
     {0x1002, 0x15bf, "fp16", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1872-192 14x14, 1.98x
-    {0x1002, 0x15bf, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1872-192 14x14, 2.11x
+    {0x1002, 0x15bf, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1872-192 7x7, 3.29x
     {0x1002, 0x15bf, "fp16", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1920-192 14x14, 2.74x
     {0x1002, 0x15bf, "fp16", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1920-192 7x7, 3.70x
     {0x1002, 0x15bf, "fp16", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1968-192 14x14, 1.98x
-    {0x1002, 0x15bf, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1968-192 14x14, 2.12x
+    {0x1002, 0x15bf, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 1968-192 7x7, 3.27x
     {0x1002, 0x15bf, "fp16", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 2016-192 14x14, 2.75x
@@ -3129,53 +3143,57 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "fp16", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 2048-512 7x7, 4.04x
     {0x1002, 0x15bf, "fp16", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 2064-192 14x14, 1.98x
-    {0x1002, 0x15bf, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 2064-192 7x7, 3.43x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 2064-192 14x14, 2.13x
+    {0x1002, 0x15bf, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 2064-192 7x7, 3.27x
     {0x1002, 0x15bf, "fp16", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 2112-1056 14x14, 1.57x
     {0x1002, 0x15bf, "fp16", 2112, 1056, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 2112-192 7x7, 3.87x
     {0x1002, 0x15bf, "fp16", 2112, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 2160-192 7x7, 3.41x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 2160-192 7x7, 3.45x
     {0x1002, 0x15bf, "fp16", 2160, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 256-1024 14x14, 1.22x
-    {0x1002, 0x15bf, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 240-64 1x1, 1.18x
+    {0x1002, 0x15bf, "fp16", 240, 64, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_ti_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 256-1024 14x14, 1.30x
+    {0x1002, 0x15bf, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 256-1024 28x28, 1.50x
     {0x1002, 0x15bf, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t96x128_f32_alc_af_ps_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 256-128 56x56, 1.19x
     {0x1002, 0x15bf, "fp16", 256, 128, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 256-64 25x25, 1.16x
     {0x1002, 0x15bf, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 256-64 56x56, 1.12x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 256-64 56x56, 1.11x
     {0x1002, 0x15bf, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 288-48 25x25, 1.12x
     {0x1002, 0x15bf, "fp16", 288, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 288-64 25x25, 1.05x
     {0x1002, 0x15bf, "fp16", 288, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 288-96 7x7, 1.14x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 288-72 1x1, 1.25x
+    {0x1002, 0x15bf, "fp16", 288, 72, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 288-96 7x7, 2.02x
     {0x1002, 0x15bf, "fp16", 288, 96, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 320-1280 7x7, 1.12x
     {0x1002, 0x15bf, "fp16", 320, 1280, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 336-192 56x56, 1.51x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 336-192 56x56, 1.50x
     {0x1002, 0x15bf, "fp16", 336, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-192 35x35, 1.34x
     {0x1002, 0x15bf, "fp16", 384, 192, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-192 56x56, 1.78x
     {0x1002, 0x15bf, "fp16", 384, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-64 14x14, 1.46x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-64 14x14, 1.55x
     {0x1002, 0x15bf, "fp16", 384, 64, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-64 35x35, 1.28x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-64 35x35, 1.22x
     {0x1002, 0x15bf, "fp16", 384, 64, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-96 14x14, 1.60x
     {0x1002, 0x15bf, "fp16", 384, 96, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 384-96 35x35, 1.20x
     {0x1002, 0x15bf, "fp16", 384, 96, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 432-192 28x28, 1.43x
-    {0x1002, 0x15bf, "fp16", 432, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 432-192 28x28, 1.51x
+    {0x1002, 0x15bf, "fp16", 432, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_dg_ti_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 480-192 28x28, 1.73x
     {0x1002, 0x15bf, "fp16", 480, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 512-1024 28x28, 1.65x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 512-1024 28x28, 1.64x
     {0x1002, 0x15bf, "fp16", 512, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 512-128 28x28, 1.64x
     {0x1002, 0x15bf, "fp16", 512, 128, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
@@ -3183,41 +3201,43 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "fp16", 512, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 512-256 28x28, 1.89x
     {0x1002, 0x15bf, "fp16", 512, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 528-192 28x28, 1.44x
-    {0x1002, 0x15bf, "fp16", 528, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 576-160 7x7, 2.12x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 528-192 28x28, 1.65x
+    {0x1002, 0x15bf, "fp16", 528, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_dg_ti_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 576-144 1x1, 2.21x
+    {0x1002, 0x15bf, "fp16", 576, 144, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 576-160 7x7, 2.39x
     {0x1002, 0x15bf, "fp16", 576, 160, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 576-192 14x14, 1.23x
     {0x1002, 0x15bf, "fp16", 576, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 576-192 28x28, 1.89x
     {0x1002, 0x15bf, "fp16", 576, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 576-96 14x14, 1.63x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 576-96 14x14, 2.01x
     {0x1002, 0x15bf, "fp16", 576, 96, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 576-96 7x7, 1.75x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 576-96 7x7, 2.05x
     {0x1002, 0x15bf, "fp16", 576, 96, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 624-192 14x14, 1.31x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 624-192 14x14, 1.36x
     {0x1002, 0x15bf, "fp16", 624, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 624-192 28x28, 1.45x
-    {0x1002, 0x15bf, "fp16", 624, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 624-192 28x28, 1.68x
+    {0x1002, 0x15bf, "fp16", 624, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_dg_ti_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 64-240 1x1, 1.14x
     {0x1002, 0x15bf, "fp16", 64, 240, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 64-256 56x56, 1.12x
     {0x1002, 0x15bf, "fp16", 64, 256, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 672-192 14x14, 1.44x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 672-192 14x14, 1.38x
     {0x1002, 0x15bf, "fp16", 672, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 672-192 28x28, 1.92x
     {0x1002, 0x15bf, "fp16", 672, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 720-192 14x14, 1.43x
     {0x1002, 0x15bf, "fp16", 720, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 720-192 28x28, 1.44x
-    {0x1002, 0x15bf, "fp16", 720, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 720-192 28x28, 1.71x
+    {0x1002, 0x15bf, "fp16", 720, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_dg_ti_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 768-128 12x12, 2.10x
     {0x1002, 0x15bf, "fp16", 768, 128, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 768-160 12x12, 1.88x
     {0x1002, 0x15bf, "fp16", 768, 160, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 768-192 12x12, 1.72x
     {0x1002, 0x15bf, "fp16", 768, 192, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 768-192 14x14, 1.53x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 768-192 14x14, 1.51x
     {0x1002, 0x15bf, "fp16", 768, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s1x1 p0x0 d1x1 768-384 28x28, 1.87x
     {0x1002, 0x15bf, "fp16", 768, 384, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_half"},
@@ -3241,159 +3261,159 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "fp16", 1024, 2048, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s2x2 p0x0 d1x1 256-512 56x56, 1.13x
     {0x1002, 0x15bf, "fp16", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s2x2 p0x0 d1x1 512-1024 28x28, 1.42x
-    {0x1002, 0x15bf, "fp16", 512, 1024, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x3 s1x1 p0x1 d1x1 384-256 8x8, 5.28x
-    {0x1002, 0x15bf, "fp16", 384, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x3 s1x1 p0x1 d1x1 384-384 5x5, 6.50x
-    {0x1002, 0x15bf, "fp16", 384, 384, 1, 3, 1, 1, 0, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x3 s1x1 p0x1 d1x1 448-512 8x8, 4.94x
-    {0x1002, 0x15bf, "fp16", 448, 512, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x3 s1x1 p0x1 d1x1 512-256 8x8, 6.87x
-    {0x1002, 0x15bf, "fp16", 512, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 128-128 12x12, 4.68x
-    {0x1002, 0x15bf, "fp16", 128, 128, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 128-192 12x12, 4.95x
-    {0x1002, 0x15bf, "fp16", 128, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 160-160 12x12, 5.73x
-    {0x1002, 0x15bf, "fp16", 160, 160, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 160-192 12x12, 5.11x
-    {0x1002, 0x15bf, "fp16", 160, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 192-192 12x12, 4.84x
-    {0x1002, 0x15bf, "fp16", 192, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 192-224 17x17, 3.88x
-    {0x1002, 0x15bf, "fp16", 192, 224, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 224-256 17x17, 4.39x
-    {0x1002, 0x15bf, "fp16", 224, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 256-256 17x17, 4.46x
-    {0x1002, 0x15bf, "fp16", 256, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 64-64 73x73, 1.81x
-    {0x1002, 0x15bf, "fp16", 64, 64, 1, 7, 1, 1, 0, 3, 1, 1, 73, 73, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x1 s1x1 p1x0 d1x1 384-256 8x8, 6.18x
-    {0x1002, 0x15bf, "fp16", 384, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x1 s1x1 p1x0 d1x1 384-384 5x5, 6.35x
-    {0x1002, 0x15bf, "fp16", 384, 384, 3, 1, 1, 1, 1, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x1 s1x1 p1x0 d1x1 384-448 8x8, 5.26x
-    {0x1002, 0x15bf, "fp16", 384, 448, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x1 s1x1 p1x0 d1x1 512-256 8x8, 7.30x
-    {0x1002, 0x15bf, "fp16", 512, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p0x0 d1x1 32-32 111x111, 1.40x
-    {0x1002, 0x15bf, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 111, 111, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p0x0 d1x1 32-32 149x149, 1.50x
-    {0x1002, 0x15bf, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 149, 149, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p0x0 d1x1 64-96 73x73, 1.34x
-    {0x1002, 0x15bf, "fp16", 64, 96, 3, 3, 1, 1, 0, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p0x0 d1x1 80-192 54x54, 3.60x
-    {0x1002, 0x15bf, "fp16", 80, 192, 3, 3, 1, 1, 0, 0, 1, 1, 54, 54, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p12x12 d12x12 2048-256 28x28, 2.09x
-    {0x1002, 0x15bf, "fp16", 2048, 256, 3, 3, 1, 1, 12, 12, 12, 12, 28, 28, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk2_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 1024-256 28x28, 3.90x
-    {0x1002, 0x15bf, "fp16", 1024, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk2_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 128-128 28x28, 3.52x
-    {0x1002, 0x15bf, "fp16", 128, 128, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 192-48 14x14, 1.99x
-    {0x1002, 0x15bf, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 192-48 28x28, 1.98x
-    {0x1002, 0x15bf, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 192-48 56x56, 1.23x
-    {0x1002, 0x15bf, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 192-48 7x7, 2.03x
-    {0x1002, 0x15bf, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 256-256 14x14, 4.76x
-    {0x1002, 0x15bf, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 256-256 28x28, 3.35x
-    {0x1002, 0x15bf, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 32-64 109x109, 1.55x
-    {0x1002, 0x15bf, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 109, 109, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 32-64 147x147, 1.65x
-    {0x1002, 0x15bf, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 147, 147, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 448-384 5x5, 9.35x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x1 s2x2 p0x0 d1x1 512-1024 28x28, 1.60x
+    {0x1002, 0x15bf, "fp16", 512, 1024, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x3 s1x1 p0x1 d1x1 384-256 8x8, 8.74x
+    {0x1002, 0x15bf, "fp16", 384, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x3 s1x1 p0x1 d1x1 384-384 5x5, 8.20x
+    {0x1002, 0x15bf, "fp16", 384, 384, 1, 3, 1, 1, 0, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x3 s1x1 p0x1 d1x1 448-512 8x8, 6.94x
+    {0x1002, 0x15bf, "fp16", 448, 512, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x3 s1x1 p0x1 d1x1 512-256 8x8, 8.67x
+    {0x1002, 0x15bf, "fp16", 512, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 128-128 12x12, 7.12x
+    {0x1002, 0x15bf, "fp16", 128, 128, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 128-192 12x12, 7.06x
+    {0x1002, 0x15bf, "fp16", 128, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 160-160 12x12, 7.63x
+    {0x1002, 0x15bf, "fp16", 160, 160, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 160-192 12x12, 7.00x
+    {0x1002, 0x15bf, "fp16", 160, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 192-192 12x12, 7.73x
+    {0x1002, 0x15bf, "fp16", 192, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 192-224 17x17, 5.47x
+    {0x1002, 0x15bf, "fp16", 192, 224, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 224-256 17x17, 5.55x
+    {0x1002, 0x15bf, "fp16", 224, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 256-256 17x17, 5.55x
+    {0x1002, 0x15bf, "fp16", 256, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 1x7 s1x1 p0x3 d1x1 64-64 73x73, 2.57x
+    {0x1002, 0x15bf, "fp16", 64, 64, 1, 7, 1, 1, 0, 3, 1, 1, 73, 73, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x1 s1x1 p1x0 d1x1 384-256 8x8, 7.97x
+    {0x1002, 0x15bf, "fp16", 384, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x1 s1x1 p1x0 d1x1 384-384 5x5, 8.51x
+    {0x1002, 0x15bf, "fp16", 384, 384, 3, 1, 1, 1, 1, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x1 s1x1 p1x0 d1x1 384-448 8x8, 6.35x
+    {0x1002, 0x15bf, "fp16", 384, 448, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x1 s1x1 p1x0 d1x1 512-256 8x8, 8.57x
+    {0x1002, 0x15bf, "fp16", 512, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p0x0 d1x1 32-32 111x111, 1.61x
+    {0x1002, 0x15bf, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 111, 111, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p0x0 d1x1 32-32 149x149, 1.64x
+    {0x1002, 0x15bf, "fp16", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 149, 149, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p0x0 d1x1 64-96 73x73, 1.72x
+    {0x1002, 0x15bf, "fp16", 64, 96, 3, 3, 1, 1, 0, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p0x0 d1x1 80-192 54x54, 4.24x
+    {0x1002, 0x15bf, "fp16", 80, 192, 3, 3, 1, 1, 0, 0, 1, 1, 54, 54, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_ti_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p12x12 d12x12 2048-256 28x28, 2.36x
+    {0x1002, 0x15bf, "fp16", 2048, 256, 3, 3, 1, 1, 12, 12, 12, 12, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 1024-256 28x28, 4.50x
+    {0x1002, 0x15bf, "fp16", 1024, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 128-128 28x28, 4.88x
+    {0x1002, 0x15bf, "fp16", 128, 128, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 192-48 14x14, 2.81x
+    {0x1002, 0x15bf, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 192-48 28x28, 2.78x
+    {0x1002, 0x15bf, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 192-48 56x56, 1.69x
+    {0x1002, 0x15bf, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 192-48 7x7, 2.99x
+    {0x1002, 0x15bf, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 256-256 14x14, 6.65x
+    {0x1002, 0x15bf, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 256-256 28x28, 4.45x
+    {0x1002, 0x15bf, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 32-64 109x109, 1.90x
+    {0x1002, 0x15bf, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 109, 109, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 32-64 147x147, 2.04x
+    {0x1002, 0x15bf, "fp16", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 147, 147, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 448-384 5x5, 9.28x
     {0x1002, 0x15bf, "fp16", 448, 384, 3, 3, 1, 1, 1, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_sk2_dg_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 512-512 7x7, 4.90x
     {0x1002, 0x15bf, "fp16", 512, 512, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-256 224x224, 2.14x
-    {0x1002, 0x15bf, "fp16", 64, 256, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-3 448x448, 2.18x
-    {0x1002, 0x15bf, "fp16", 64, 3, 3, 3, 1, 1, 1, 1, 1, 1, 448, 448, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-64 224x224, 1.60x
-    {0x1002, 0x15bf, "fp16", 64, 64, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-64 56x56, 1.53x
-    {0x1002, 0x15bf, "fp16", 64, 64, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-96 25x25, 1.63x
-    {0x1002, 0x15bf, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-96 35x35, 1.59x
-    {0x1002, 0x15bf, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 96-96 25x25, 1.74x
-    {0x1002, 0x15bf, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 96-96 35x35, 1.68x
-    {0x1002, 0x15bf, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p2x2 d2x2 256-256 28x28, 2.68x
-    {0x1002, 0x15bf, "fp16", 256, 256, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p2x2 d2x2 512-512 28x28, 3.05x
-    {0x1002, 0x15bf, "fp16", 512, 512, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p36x36 d36x36 2048-256 28x28, 3.44x
-    {0x1002, 0x15bf, "fp16", 2048, 256, 3, 3, 1, 1, 36, 36, 36, 36, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p4x4 d4x4 512-512 28x28, 3.06x
-    {0x1002, 0x15bf, "fp16", 512, 512, 3, 3, 1, 1, 4, 4, 4, 4, 28, 28, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-256 224x224, 2.66x
+    {0x1002, 0x15bf, "fp16", 64, 256, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-3 448x448, 3.63x
+    {0x1002, 0x15bf, "fp16", 64, 3, 3, 3, 1, 1, 1, 1, 1, 1, 448, 448, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-64 224x224, 2.00x
+    {0x1002, 0x15bf, "fp16", 64, 64, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-64 56x56, 2.04x
+    {0x1002, 0x15bf, "fp16", 64, 64, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-96 25x25, 2.01x
+    {0x1002, 0x15bf, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 64-96 35x35, 2.28x
+    {0x1002, 0x15bf, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 96-96 25x25, 2.11x
+    {0x1002, 0x15bf, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p1x1 d1x1 96-96 35x35, 2.20x
+    {0x1002, 0x15bf, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p2x2 d2x2 256-256 28x28, 3.59x
+    {0x1002, 0x15bf, "fp16", 256, 256, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p2x2 d2x2 512-512 28x28, 3.62x
+    {0x1002, 0x15bf, "fp16", 512, 512, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p36x36 d36x36 2048-256 28x28, 4.08x
+    {0x1002, 0x15bf, "fp16", 2048, 256, 3, 3, 1, 1, 36, 36, 36, 36, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s1x1 p4x4 d4x4 512-512 28x28, 3.60x
+    {0x1002, 0x15bf, "fp16", 512, 512, 3, 3, 1, 1, 4, 4, 4, 4, 28, 28, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_tu_bt_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 192-192 12x12, 7.02x
     {0x1002, 0x15bf, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 192-192 17x17, 7.26x
-    {0x1002, 0x15bf, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 192-192 71x71, 3.96x
-    {0x1002, 0x15bf, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 71, 71, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 192-320 12x12, 6.29x
-    {0x1002, 0x15bf, "fp16", 192, 320, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 224-256 35x35, 4.62x
-    {0x1002, 0x15bf, "fp16", 224, 256, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 288-384 25x25, 4.32x
-    {0x1002, 0x15bf, "fp16", 288, 384, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 320-320 17x17, 7.59x
-    {0x1002, 0x15bf, "fp16", 320, 320, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 384-384 35x35, 3.76x
-    {0x1002, 0x15bf, "fp16", 384, 384, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 192-192 17x17, 10.11x
+    {0x1002, 0x15bf, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 192-192 71x71, 4.95x
+    {0x1002, 0x15bf, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 71, 71, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 192-320 12x12, 10.66x
+    {0x1002, 0x15bf, "fp16", 192, 320, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 224-256 35x35, 5.66x
+    {0x1002, 0x15bf, "fp16", 224, 256, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 288-384 25x25, 6.35x
+    {0x1002, 0x15bf, "fp16", 288, 384, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 320-320 17x17, 9.04x
+    {0x1002, 0x15bf, "fp16", 320, 320, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 384-384 35x35, 4.68x
+    {0x1002, 0x15bf, "fp16", 384, 384, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 64-96 147x147, 3.81x
     {0x1002, 0x15bf, "fp16", 64, 96, 3, 3, 2, 2, 0, 0, 1, 1, 147, 147, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 96-96 25x25, 1.44x
-    {0x1002, 0x15bf, "fp16", 96, 96, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 128-128 56x56, 3.83x
-    {0x1002, 0x15bf, "fp16", 128, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 128-256 28x28, 4.96x
-    {0x1002, 0x15bf, "fp16", 128, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 256-256 28x28, 4.79x
-    {0x1002, 0x15bf, "fp16", 256, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p0x0 d1x1 96-96 25x25, 2.12x
+    {0x1002, 0x15bf, "fp16", 96, 96, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 128-128 56x56, 5.28x
+    {0x1002, 0x15bf, "fp16", 128, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 128-256 28x28, 6.10x
+    {0x1002, 0x15bf, "fp16", 128, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 256-256 28x28, 6.70x
+    {0x1002, 0x15bf, "fp16", 256, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_tu_bt_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 256-512 14x14, 4.66x
     {0x1002, 0x15bf, "fp16", 256, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 512-512 14x14, 6.60x
-    {0x1002, 0x15bf, "fp16", 512, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_sk2_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 64-128 56x56, 3.85x
-    {0x1002, 0x15bf, "fp16", 64, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 5x5 s1x1 p2x2 d1x1 48-64 25x25, 2.40x
-    {0x1002, 0x15bf, "fp16", 48, 64, 5, 5, 1, 1, 2, 2, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 128-128 12x12, 5.52x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 512-512 14x14, 7.23x
+    {0x1002, 0x15bf, "fp16", 512, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 3x3 s2x2 p1x1 d1x1 64-128 56x56, 4.40x
+    {0x1002, 0x15bf, "fp16", 64, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 5x5 s1x1 p2x2 d1x1 48-64 25x25, 2.63x
+    {0x1002, 0x15bf, "fp16", 48, 64, 5, 5, 1, 1, 2, 2, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_ti_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 128-128 12x12, 5.87x
     {0x1002, 0x15bf, "fp16", 128, 128, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 128-192 12x12, 4.67x
-    {0x1002, 0x15bf, "fp16", 128, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 160-160 12x12, 5.20x
-    {0x1002, 0x15bf, "fp16", 160, 160, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 160-192 12x12, 5.47x
-    {0x1002, 0x15bf, "fp16", 160, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 192-192 12x12, 5.75x
-    {0x1002, 0x15bf, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 192-192 17x17, 4.68x
-    {0x1002, 0x15bf, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 224-224 17x17, 4.22x
-    {0x1002, 0x15bf, "fp16", 224, 224, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 224-256 17x17, 4.47x
-    {0x1002, 0x15bf, "fp16", 224, 256, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 256-320 17x17, 3.25x
-    {0x1002, 0x15bf, "fp16", 256, 320, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 64-64 73x73, 1.89x
-    {0x1002, 0x15bf, "fp16", 64, 64, 7, 1, 1, 1, 3, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 128-192 12x12, 6.41x
+    {0x1002, 0x15bf, "fp16", 128, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 160-160 12x12, 7.46x
+    {0x1002, 0x15bf, "fp16", 160, 160, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 160-192 12x12, 6.93x
+    {0x1002, 0x15bf, "fp16", 160, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 192-192 12x12, 7.50x
+    {0x1002, 0x15bf, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f16_alc_af_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 192-192 17x17, 6.80x
+    {0x1002, 0x15bf, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 224-224 17x17, 5.30x
+    {0x1002, 0x15bf, "fp16", 224, 224, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 224-256 17x17, 5.72x
+    {0x1002, 0x15bf, "fp16", 224, 256, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 256-320 17x17, 4.48x
+    {0x1002, 0x15bf, "fp16", 256, 320, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t32x64_f32_alc_af_sd_dg_tu_bt_half"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x1 s1x1 p3x0 d1x1 64-64 73x73, 2.52x
+    {0x1002, 0x15bf, "fp16", 64, 64, 7, 1, 1, 1, 3, 0, 1, 1, 73, 73, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_tu_bt_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x7 s2x2 p3x3 d1x1 3-64 224x224, 2.07x
     {0x1002, 0x15bf, "fp16", 3, 64, 7, 7, 2, 2, 3, 3, 1, 1, 224, 224, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_dg_half"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: 7x7 s2x2 p3x3 d1x1 3-96 224x224, 1.78x
     {0x1002, 0x15bf, "fp16", 3, 96, 7, 7, 2, 2, 3, 3, 1, 1, 224, 224, "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_af_dg_half"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 64-64 224x224, 2.22x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 64-64 224x224, 2.24x
     {0x1002, 0x15bf, "int8", 64, 64, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 192-48 14x14, 5.95x
     {0x1002, 0x15bf, "int8", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa8"},
@@ -3401,40 +3421,40 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa8"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 512-512 7x7, 5.48x
     {0x1002, 0x15bf, "int8", 512, 512, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 192-48 28x28, 3.69x
-    {0x1002, 0x15bf, "int8", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 192-224 17x17, 2.40x
-    {0x1002, 0x15bf, "int8", 192, 224, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 192-48 28x28, 4.00x
+    {0x1002, 0x15bf, "int8", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 192-224 17x17, 2.90x
+    {0x1002, 0x15bf, "int8", 192, 224, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p12x12 d12x12 2048-256 28x28, 1.88x
     {0x1002, 0x15bf, "int8", 2048, 256, 3, 3, 1, 1, 12, 12, 12, 12, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t128x128_dg_sk4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p24x24 d24x24 2048-256 28x28, 1.92x
     {0x1002, 0x15bf, "int8", 2048, 256, 3, 3, 1, 1, 24, 24, 24, 24, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t128x128_dg_sk4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p36x36 d36x36 2048-256 28x28, 12.82x
-    {0x1002, 0x15bf, "int8", 2048, 256, 3, 3, 1, 1, 36, 36, 36, 36, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p36x36 d36x36 2048-256 28x28, 15.51x
+    {0x1002, 0x15bf, "int8", 2048, 256, 3, 3, 1, 1, 36, 36, 36, 36, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 256-256 14x14, 3.29x
     {0x1002, 0x15bf, "int8", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa8"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 64-256 224x224, 1.32x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 64-256 224x224, 1.33x
     {0x1002, 0x15bf, "int8", 64, 256, 3, 3, 1, 1, 1, 1, 1, 1, 224, 224, "q8ta_conv2d_pw_coopmat_amd_t128x128_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-192 17x17, 2.70x
-    {0x1002, 0x15bf, "int8", 1024, 192, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-192 17x17, 2.90x
+    {0x1002, 0x15bf, "int8", 1024, 192, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p2x2 d2x2 256-256 28x28, 1.73x
     {0x1002, 0x15bf, "int8", 256, 256, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 224-256 17x17, 2.47x
-    {0x1002, 0x15bf, "int8", 224, 256, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 224-224 17x17, 2.49x
-    {0x1002, 0x15bf, "int8", 224, 224, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 224-256 17x17, 3.25x
+    {0x1002, 0x15bf, "int8", 224, 256, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 224-224 17x17, 3.27x
+    {0x1002, 0x15bf, "int8", 224, 224, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p4x4 d4x4 512-512 28x28, 1.57x
     {0x1002, 0x15bf, "int8", 512, 512, 3, 3, 1, 1, 4, 4, 4, 4, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 192-48 56x56, 2.55x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 192-48 56x56, 2.56x
     {0x1002, 0x15bf, "int8", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 224-256 17x17, 2.40x
-    {0x1002, 0x15bf, "int8", 224, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 224-256 17x17, 2.94x
+    {0x1002, 0x15bf, "int8", 224, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 128-128 28x28, 2.52x
     {0x1002, 0x15bf, "int8", 128, 128, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 768-192 12x12, 1.22x
     {0x1002, 0x15bf, "int8", 768, 192, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 192-192 17x17, 2.61x
-    {0x1002, 0x15bf, "int8", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 192-192 17x17, 3.80x
+    {0x1002, 0x15bf, "int8", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1536-384 8x8, 4.47x
     {0x1002, 0x15bf, "int8", 1536, 384, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1536-256 8x8, 4.64x
@@ -3443,7 +3463,7 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 1024, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-384 17x17, 2.25x
     {0x1002, 0x15bf, "int8", 1024, 384, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-128 17x17, 2.36x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-128 17x17, 2.35x
     {0x1002, 0x15bf, "int8", 1024, 128, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 448-384 5x5, 6.84x
     {0x1002, 0x15bf, "int8", 448, 384, 3, 3, 1, 1, 1, 1, 1, 1, 5, 5, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa8"},
@@ -3453,14 +3473,14 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 512, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-256 28x28, 1.77x
     {0x1002, 0x15bf, "int8", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p2x2 d2x2 512-512 28x28, 1.55x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p2x2 d2x2 512-512 28x28, 1.56x
     {0x1002, 0x15bf, "int8", 512, 512, 3, 3, 1, 1, 2, 2, 2, 2, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 64-96 35x35, 2.20x
-    {0x1002, 0x15bf, "int8", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 192-192 12x12, 3.64x
-    {0x1002, 0x15bf, "int8", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 192-192 12x12, 3.68x
-    {0x1002, 0x15bf, "int8", 192, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 64-96 35x35, 2.53x
+    {0x1002, 0x15bf, "int8", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 192-192 12x12, 4.29x
+    {0x1002, 0x15bf, "int8", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 192-192 12x12, 4.10x
+    {0x1002, 0x15bf, "int8", 192, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-256 14x14, 2.70x
     {0x1002, 0x15bf, "int8", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2048-512 28x28, 1.72x
@@ -3471,70 +3491,70 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 384, 384, 1, 3, 1, 1, 0, 1, 1, 1, 5, 5, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x1 s1x1 p1x0 d1x1 512-256 8x8, 4.31x
     {0x1002, 0x15bf, "int8", 512, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg_sa8"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x1 s1x1 p1x0 d1x1 384-384 5x5, 3.81x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x1 s1x1 p1x0 d1x1 384-384 5x5, 3.68x
     {0x1002, 0x15bf, "int8", 384, 384, 3, 1, 1, 1, 1, 0, 1, 1, 5, 5, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x3 s1x1 p0x1 d1x1 512-256 8x8, 4.40x
     {0x1002, 0x15bf, "int8", 512, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 160-160 12x12, 3.41x
-    {0x1002, 0x15bf, "int8", 160, 160, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 160-160 12x12, 3.37x
-    {0x1002, 0x15bf, "int8", 160, 160, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 64-3 448x448, 3.18x
-    {0x1002, 0x15bf, "int8", 64, 3, 3, 3, 1, 1, 1, 1, 1, 1, 448, 448, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 160-160 12x12, 4.22x
+    {0x1002, 0x15bf, "int8", 160, 160, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 160-160 12x12, 3.93x
+    {0x1002, 0x15bf, "int8", 160, 160, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 64-3 448x448, 3.52x
+    {0x1002, 0x15bf, "int8", 64, 3, 3, 3, 1, 1, 1, 1, 1, 1, 448, 448, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p1x1 d1x1 512-512 14x14, 5.41x
     {0x1002, 0x15bf, "int8", 512, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 256-1024 28x28, 1.15x
     {0x1002, 0x15bf, "int8", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 384-96 35x35, 1.48x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 384-96 35x35, 1.47x
     {0x1002, 0x15bf, "int8", 384, 96, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x3 s1x1 p0x1 d1x1 448-512 8x8, 3.40x
-    {0x1002, 0x15bf, "int8", 448, 512, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x3 s1x1 p0x1 d1x1 448-512 8x8, 3.83x
+    {0x1002, 0x15bf, "int8", 448, 512, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 384-64 35x35, 1.39x
     {0x1002, 0x15bf, "int8", 384, 64, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2048-512 7x7, 4.69x
     {0x1002, 0x15bf, "int8", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 96-96 35x35, 2.20x
-    {0x1002, 0x15bf, "int8", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 512-128 28x28, 1.64x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 96-96 35x35, 2.74x
+    {0x1002, 0x15bf, "int8", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 512-128 28x28, 1.63x
     {0x1002, 0x15bf, "int8", 512, 128, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-2048 28x28, 1.48x
     {0x1002, 0x15bf, "int8", 1024, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 5x5 s1x1 p2x2 d1x1 48-64 25x25, 3.84x
-    {0x1002, 0x15bf, "int8", 48, 64, 5, 5, 1, 1, 2, 2, 1, 1, 25, 25, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 5x5 s1x1 p2x2 d1x1 48-64 25x25, 4.47x
+    {0x1002, 0x15bf, "int8", 48, 64, 5, 5, 1, 1, 2, 2, 1, 1, 25, 25, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x3 s1x1 p0x1 d1x1 384-256 8x8, 3.88x
     {0x1002, 0x15bf, "int8", 384, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x1 s1x1 p1x0 d1x1 384-448 8x8, 3.09x
     {0x1002, 0x15bf, "int8", 384, 448, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x1 s1x1 p1x0 d1x1 384-256 8x8, 3.78x
     {0x1002, 0x15bf, "int8", 384, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 384-384 35x35, 1.96x
-    {0x1002, 0x15bf, "int8", 384, 384, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 768-160 12x12, 1.17x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 384-384 35x35, 2.21x
+    {0x1002, 0x15bf, "int8", 384, 384, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 768-160 12x12, 1.18x
     {0x1002, 0x15bf, "int8", 768, 160, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 320-320 17x17, 6.34x
     {0x1002, 0x15bf, "int8", 320, 320, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa8"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 96-96 25x25, 2.79x
-    {0x1002, 0x15bf, "int8", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 64-96 25x25, 2.30x
-    {0x1002, 0x15bf, "int8", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 96-96 25x25, 3.28x
+    {0x1002, 0x15bf, "int8", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 64-96 25x25, 2.62x
+    {0x1002, 0x15bf, "int8", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 288-384 25x25, 3.02x
     {0x1002, 0x15bf, "int8", 288, 384, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p1x1 d1x1 128-128 56x56, 2.16x
-    {0x1002, 0x15bf, "int8", 128, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p1x1 d1x1 128-128 56x56, 2.53x
+    {0x1002, 0x15bf, "int8", 128, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p1x1 d1x1 256-512 14x14, 4.46x
     {0x1002, 0x15bf, "int8", 256, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 192-224 35x35, 1.83x
     {0x1002, 0x15bf, "int8", 192, 224, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t128x128_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 160-192 12x12, 3.26x
-    {0x1002, 0x15bf, "int8", 160, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 160-192 12x12, 3.22x
-    {0x1002, 0x15bf, "int8", 160, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 160-192 12x12, 4.16x
+    {0x1002, 0x15bf, "int8", 160, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 160-192 12x12, 3.81x
+    {0x1002, 0x15bf, "int8", 160, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2112-1056 14x14, 1.48x
     {0x1002, 0x15bf, "int8", 2112, 1056, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p1x1 d1x1 256-256 28x28, 3.16x
     {0x1002, 0x15bf, "int8", 256, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 192-192 71x71, 2.34x
-    {0x1002, 0x15bf, "int8", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 71, 71, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 192-192 71x71, 2.51x
+    {0x1002, 0x15bf, "int8", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 71, 71, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2160-192 7x7, 6.98x
     {0x1002, 0x15bf, "int8", 2160, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2048-256 1x1, 9.42x
@@ -3543,10 +3563,10 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 2048, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2112-192 7x7, 6.58x
     {0x1002, 0x15bf, "int8", 2112, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 960-160 7x7, 1.48x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 960-160 7x7, 1.61x
     {0x1002, 0x15bf, "int8", 960, 160, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 224-256 35x35, 2.44x
-    {0x1002, 0x15bf, "int8", 224, 256, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 224-256 35x35, 3.00x
+    {0x1002, 0x15bf, "int8", 224, 256, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2064-192 14x14, 4.27x
     {0x1002, 0x15bf, "int8", 2064, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2064-192 7x7, 6.83x
@@ -3561,7 +3581,7 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 2048, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2016-192 7x7, 6.59x
     {0x1002, 0x15bf, "int8", 2016, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2016-192 14x14, 4.28x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 2016-192 14x14, 4.29x
     {0x1002, 0x15bf, "int8", 2016, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 128-128 12x12, 3.25x
     {0x1002, 0x15bf, "int8", 128, 128, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
@@ -3571,26 +3591,26 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 1968, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 512-2048 7x7, 1.64x
     {0x1002, 0x15bf, "int8", 512, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 128-128 12x12, 2.71x
-    {0x1002, 0x15bf, "int8", 128, 128, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p0x0 d1x1 64-96 73x73, 1.59x
-    {0x1002, 0x15bf, "int8", 64, 96, 3, 3, 1, 1, 0, 0, 1, 1, 73, 73, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 128-128 12x12, 4.11x
+    {0x1002, 0x15bf, "int8", 128, 128, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p0x0 d1x1 64-96 73x73, 1.80x
+    {0x1002, 0x15bf, "int8", 64, 96, 3, 3, 1, 1, 0, 0, 1, 1, 73, 73, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1920-192 7x7, 6.28x
     {0x1002, 0x15bf, "int8", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1920-192 14x14, 4.13x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1920-192 14x14, 4.18x
     {0x1002, 0x15bf, "int8", 1920, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1872-192 7x7, 6.54x
     {0x1002, 0x15bf, "int8", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1872-192 14x14, 4.15x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1872-192 14x14, 4.18x
     {0x1002, 0x15bf, "int8", 1872, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1776-192 14x14, 4.08x
-    {0x1002, 0x15bf, "int8", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 256-320 17x17, 2.13x
-    {0x1002, 0x15bf, "int8", 256, 320, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 256-256 17x17, 2.48x
-    {0x1002, 0x15bf, "int8", 256, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1824-192 14x14, 4.14x
-    {0x1002, 0x15bf, "int8", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1776-192 14x14, 4.33x
+    {0x1002, 0x15bf, "int8", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 256-320 17x17, 2.67x
+    {0x1002, 0x15bf, "int8", 256, 320, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 256-256 17x17, 3.05x
+    {0x1002, 0x15bf, "int8", 256, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1824-192 14x14, 4.41x
+    {0x1002, 0x15bf, "int8", 1824, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1728-192 7x7, 5.78x
     {0x1002, 0x15bf, "int8", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1824-192 7x7, 5.97x
@@ -3599,73 +3619,75 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1776-192 7x7, 5.70x
     {0x1002, 0x15bf, "int8", 1776, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t32x32_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1728-192 14x14, 4.05x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1728-192 14x14, 4.07x
     {0x1002, 0x15bf, "int8", 1728, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1680-192 7x7, 5.71x
     {0x1002, 0x15bf, "int8", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 192-320 12x12, 4.74x
     {0x1002, 0x15bf, "int8", 192, 320, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 768-128 12x12, 1.28x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 768-128 12x12, 1.22x
     {0x1002, 0x15bf, "int8", 768, 128, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1680-192 14x14, 3.93x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1680-192 14x14, 3.92x
     {0x1002, 0x15bf, "int8", 1680, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 192-192 12x12, 6.48x
     {0x1002, 0x15bf, "int8", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1632-192 14x14, 3.87x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1632-192 14x14, 3.89x
     {0x1002, 0x15bf, "int8", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1632-192 7x7, 5.22x
     {0x1002, 0x15bf, "int8", 1632, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 256-64 56x56, 1.22x
     {0x1002, 0x15bf, "int8", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1584-192 14x14, 3.79x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1584-192 14x14, 3.81x
     {0x1002, 0x15bf, "int8", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1584-192 7x7, 4.19x
     {0x1002, 0x15bf, "int8", 1584, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t32x32_sk2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1536-192 7x7, 5.42x
     {0x1002, 0x15bf, "int8", 1536, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1536-192 14x14, 3.45x
-    {0x1002, 0x15bf, "int8", 1536, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1536-192 14x14, 4.04x
+    {0x1002, 0x15bf, "int8", 1536, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1488-192 7x7, 5.48x
     {0x1002, 0x15bf, "int8", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1488-192 14x14, 3.65x
-    {0x1002, 0x15bf, "int8", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1488-192 14x14, 4.01x
+    {0x1002, 0x15bf, "int8", 1488, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 384-64 14x14, 1.23x
+    {0x1002, 0x15bf, "int8", 384, 64, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1440-192 14x14, 3.48x
     {0x1002, 0x15bf, "int8", 1440, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1440-192 7x7, 4.92x
     {0x1002, 0x15bf, "int8", 1440, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t32x32_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1392-192 14x14, 3.48x
-    {0x1002, 0x15bf, "int8", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1392-192 14x14, 3.79x
+    {0x1002, 0x15bf, "int8", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1280-256 28x28, 1.77x
     {0x1002, 0x15bf, "int8", 1280, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1344-192 14x14, 3.21x
-    {0x1002, 0x15bf, "int8", 1344, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1344-192 14x14, 3.57x
+    {0x1002, 0x15bf, "int8", 1344, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1392-192 7x7, 5.27x
     {0x1002, 0x15bf, "int8", 1392, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 512-1024 28x28, 1.32x
     {0x1002, 0x15bf, "int8", 512, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-512 28x28, 1.62x
     {0x1002, 0x15bf, "int8", 1024, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1296-192 14x14, 3.11x
-    {0x1002, 0x15bf, "int8", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1296-192 14x14, 3.54x
+    {0x1002, 0x15bf, "int8", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 576-96 14x14, 1.11x
     {0x1002, 0x15bf, "int8", 576, 96, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p1x1 d1x1 128-256 28x28, 2.61x
-    {0x1002, 0x15bf, "int8", 128, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p1x1 d1x1 128-256 28x28, 3.15x
+    {0x1002, 0x15bf, "int8", 128, 256, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1344-192 7x7, 4.74x
     {0x1002, 0x15bf, "int8", 1344, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t32x32_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1248-192 14x14, 3.01x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1248-192 14x14, 3.27x
     {0x1002, 0x15bf, "int8", 1248, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1296-192 7x7, 4.85x
     {0x1002, 0x15bf, "int8", 1296, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1248-192 7x7, 3.86x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1248-192 7x7, 3.46x
     {0x1002, 0x15bf, "int8", 1248, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t32x32_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 512-256 28x28, 1.65x
     {0x1002, 0x15bf, "int8", 512, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1280-192 5x5, 4.52x
     {0x1002, 0x15bf, "int8", 1280, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "q8ta_conv2d_pw_coopmat_amd_t32x32_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 32-64 147x147, 1.97x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 32-64 147x147, 1.99x
     {0x1002, 0x15bf, "int8", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 147, 147, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1280-448 5x5, 3.77x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1280-448 5x5, 3.84x
     {0x1002, 0x15bf, "int8", 1280, 448, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1280-320 5x5, 4.41x
     {0x1002, 0x15bf, "int8", 1280, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
@@ -3677,65 +3699,67 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 1200, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1152-192 7x7, 3.02x
     {0x1002, 0x15bf, "int8", 1152, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p0x0 d1x1 80-192 54x54, 1.51x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p0x0 d1x1 80-192 54x54, 1.52x
     {0x1002, 0x15bf, "int8", 80, 192, 3, 3, 1, 1, 0, 0, 1, 1, 54, 54, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1152-192 14x14, 3.02x
-    {0x1002, 0x15bf, "int8", 1152, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1104-192 14x14, 2.95x
+    {0x1002, 0x15bf, "int8", 1152, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1104-192 14x14, 2.80x
     {0x1002, 0x15bf, "int8", 1104, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1104-192 7x7, 2.31x
     {0x1002, 0x15bf, "int8", 1104, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t32x32_sa2"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-256 17x17, 2.71x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-256 17x17, 2.70x
     {0x1002, 0x15bf, "int8", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s2x2 p0x0 d1x1 1024-2048 14x14, 1.68x
-    {0x1002, 0x15bf, "int8", 1024, 2048, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s2x2 p0x0 d1x1 1024-2048 14x14, 1.98x
+    {0x1002, 0x15bf, "int8", 1024, 2048, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1056-192 7x7, 1.90x
     {0x1002, 0x15bf, "int8", 1056, 192, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1056-192 14x14, 2.74x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1056-192 14x14, 2.78x
     {0x1002, 0x15bf, "int8", 1056, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1024-512 14x14, 2.40x
     {0x1002, 0x15bf, "int8", 1024, 512, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1008-192 14x14, 2.73x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 1008-192 14x14, 2.57x
     {0x1002, 0x15bf, "int8", 1008, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 960-320 7x7, 3.03x
     {0x1002, 0x15bf, "int8", 960, 320, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64_sa2"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 960-192 14x14, 2.27x
     {0x1002, 0x15bf, "int8", 960, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 912-192 14x14, 2.45x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 912-192 14x14, 2.40x
     {0x1002, 0x15bf, "int8", 912, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 256-128 56x56, 1.24x
     {0x1002, 0x15bf, "int8", 256, 128, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 768-384 28x28, 1.48x
     {0x1002, 0x15bf, "int8", 768, 384, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 64-96 147x147, 1.61x
-    {0x1002, 0x15bf, "int8", 64, 96, 3, 3, 2, 2, 0, 0, 1, 1, 147, 147, "q8ta_conv2d_pw_coopmat_amd_t128x128_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 128-192 12x12, 2.90x
-    {0x1002, 0x15bf, "int8", 128, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 128-192 12x12, 2.89x
-    {0x1002, 0x15bf, "int8", 128, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s2x2 p0x0 d1x1 256-512 56x56, 1.24x
-    {0x1002, 0x15bf, "int8", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 96-96 25x25, 3.53x
-    {0x1002, 0x15bf, "int8", 96, 96, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg_sa4"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 864-192 14x14, 2.02x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 64-96 147x147, 1.85x
+    {0x1002, 0x15bf, "int8", 64, 96, 3, 3, 2, 2, 0, 0, 1, 1, 147, 147, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 128-192 12x12, 3.44x
+    {0x1002, 0x15bf, "int8", 128, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 128-192 12x12, 3.59x
+    {0x1002, 0x15bf, "int8", 128, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s2x2 p0x0 d1x1 256-512 56x56, 1.39x
+    {0x1002, 0x15bf, "int8", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p0x0 d1x1 96-96 25x25, 3.95x
+    {0x1002, 0x15bf, "int8", 96, 96, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 864-192 14x14, 2.05x
     {0x1002, 0x15bf, "int8", 864, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 576-144 1x1, 2.01x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 576-144 1x1, 1.82x
     {0x1002, 0x15bf, "int8", 576, 144, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "q8ta_conv2d_pw_coopmat_amd_t32x32_sa4"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 384-192 56x56, 1.33x
     {0x1002, 0x15bf, "int8", 384, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 32-64 109x109, 2.00x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p1x1 d1x1 32-64 109x109, 2.01x
     {0x1002, 0x15bf, "int8", 32, 64, 3, 3, 1, 1, 1, 1, 1, 1, 109, 109, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 816-192 14x14, 1.99x
     {0x1002, 0x15bf, "int8", 816, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p0x0 d1x1 32-32 149x149, 2.68x
-    {0x1002, 0x15bf, "int8", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 149, 149, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 576-96 7x7, 1.70x
+    {0x1002, 0x15bf, "int8", 576, 96, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p0x0 d1x1 32-32 149x149, 2.96x
+    {0x1002, 0x15bf, "int8", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 149, 149, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 336-192 56x56, 1.24x
     {0x1002, 0x15bf, "int8", 336, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 768-192 14x14, 1.52x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 768-192 14x14, 1.55x
     {0x1002, 0x15bf, "int8", 768, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 720-192 28x28, 1.81x
     {0x1002, 0x15bf, "int8", 720, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p1x1 d1x1 64-128 56x56, 2.22x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s2x2 p1x1 d1x1 64-128 56x56, 2.17x
     {0x1002, 0x15bf, "int8", 64, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 720-192 14x14, 1.55x
     {0x1002, 0x15bf, "int8", 720, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
@@ -3743,7 +3767,7 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 672, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 672-192 14x14, 1.33x
     {0x1002, 0x15bf, "int8", 672, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 624-192 28x28, 1.73x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 624-192 28x28, 1.71x
     {0x1002, 0x15bf, "int8", 624, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 288-192 56x56, 1.22x
     {0x1002, 0x15bf, "int8", 288, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
@@ -3755,20 +3779,20 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 576, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 576-192 28x28, 1.62x
     {0x1002, 0x15bf, "int8", 576, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 64-64 73x73, 2.34x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x7 s1x1 p0x3 d1x1 64-64 73x73, 2.35x
     {0x1002, 0x15bf, "int8", 64, 64, 1, 7, 1, 1, 0, 3, 1, 1, 73, 73, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 576-160 7x7, 1.54x
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 576-160 7x7, 1.61x
     {0x1002, 0x15bf, "int8", 576, 160, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 64-64 73x73, 2.40x
-    {0x1002, 0x15bf, "int8", 64, 64, 7, 1, 1, 1, 3, 0, 1, 1, 73, 73, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x1 s1x1 p3x0 d1x1 64-64 73x73, 2.63x
+    {0x1002, 0x15bf, "int8", 64, 64, 7, 1, 1, 1, 3, 0, 1, 1, 73, 73, "q8ta_conv2d_pw_coopmat_amd_t64x64_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 528-192 28x28, 1.54x
     {0x1002, 0x15bf, "int8", 528, 192, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t32x32"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 528-192 14x14, 1.16x
     {0x1002, 0x15bf, "int8", 528, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 240-192 56x56, 1.14x
     {0x1002, 0x15bf, "int8", 240, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s2x2 p0x0 d1x1 512-1024 28x28, 1.12x
-    {0x1002, 0x15bf, "int8", 512, 1024, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t128x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s2x2 p0x0 d1x1 512-1024 28x28, 1.34x
+    {0x1002, 0x15bf, "int8", 512, 1024, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 384-192 35x35, 1.83x
     {0x1002, 0x15bf, "int8", 384, 192, 1, 1, 1, 1, 0, 0, 1, 1, 35, 35, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 480-192 28x28, 1.28x
@@ -3779,14 +3803,20 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2783> kConv2dCoopmatTable = {
     {0x1002, 0x15bf, "int8", 192, 192, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 432-192 14x14, 1.07x
     {0x1002, 0x15bf, "int8", 432, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p0x0 d1x1 32-32 111x111, 2.80x
-    {0x1002, 0x15bf, "int8", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 111, 111, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 3x3 s1x1 p0x0 d1x1 32-32 111x111, 3.14x
+    {0x1002, 0x15bf, "int8", 32, 32, 3, 3, 1, 1, 0, 0, 1, 1, 111, 111, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 320-1280 7x7, 1.40x
     {0x1002, 0x15bf, "int8", 320, 1280, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "q8ta_conv2d_pw_coopmat_amd_t64x64"},
-    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s2x2 p0x0 d1x1 256-512 14x14, 1.30x
-    {0x1002, 0x15bf, "int8", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg_sa2"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s2x2 p0x0 d1x1 256-512 14x14, 1.82x
+    {0x1002, 0x15bf, "int8", 256, 512, 1, 1, 2, 2, 0, 0, 1, 1, 14, 14, "q8ta_conv2d_pw_coopmat_amd_t32x32_af_dg"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s2x2 p0x0 d1x1 128-256 28x28, 1.15x
     {0x1002, 0x15bf, "int8", 128, 256, 1, 1, 2, 2, 0, 0, 1, 1, 28, 28, "q8ta_conv2d_pw_coopmat_amd_t32x32_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s2x2 p0x0 d1x1 64-128 56x56, 1.06x
+    {0x1002, 0x15bf, "int8", 64, 128, 1, 1, 2, 2, 0, 0, 1, 1, 56, 56, "q8ta_conv2d_pw_coopmat_amd_t64x64_dg"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 120-32 1x1, 1.23x
+    {0x1002, 0x15bf, "int8", 120, 32, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
+    // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 1x1 s1x1 p0x0 d1x1 96-24 1x1, 1.22x
+    {0x1002, 0x15bf, "int8", 96, 24, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, "q8ta_conv2d_pw_coopmat_amd_t32x32_af"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x7 s2x2 p3x3 d1x1 3-64 224x224, 1.97x
     {0x1002, 0x15bf, "int8", 3, 64, 7, 7, 2, 2, 3, 3, 1, 1, 224, 224, "q8ta_conv2d_pw_coopmat_amd_t64x64_dgb"},
     // AMD Radeon 780M Graphics (RADV PHOENIX), Mesa 26.1.1: int8 7x7 s2x2 p3x3 d1x1 3-96 224x224, 1.35x

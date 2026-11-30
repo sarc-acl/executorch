@@ -37,6 +37,8 @@ SKIP_PHRASE = {
     "not_dg": "does not gather its input",
     "unknown": "Unknown conv2d_pw_coopmat variant",
     "int32": "computes in 32-bit integers and cannot represent the",
+    "tu": "which _tu requires",
+    "ti": "which _ti requires",
 }
 
 # Shapes the im2col route refuses for shape reasons (model-switch REPORT.md:
@@ -59,7 +61,7 @@ NEW = [
 
 
 def dg_variants():
-    return [n for n in i2c.yaml_names() if n.endswith("_dg_half")]
+    return [n for n in i2c.yaml_names() if n.endswith(("_dg_half", "_dg_tu_half", "_dg_ti_half", "_dg_bt_half", "_dg_tu_bt_half"))]
 
 
 UNKNOWN = [
@@ -94,6 +96,10 @@ def expected_skip(variant, c):
     if K == 0:
         return SKIP_PHRASE["dead"]
     tokens = variant.removeprefix("conv2d_pw_coopmat_").removesuffix("_half").split("_")
+    if "tu" in tokens and c["cin"] % i2c.K_STEP[tokens[0]] != 0:
+        return SKIP_PHRASE["tu"]
+    if "ti" in tokens and c["cin"] % 8 != 0:
+        return SKIP_PHRASE["ti"]
     slices = next((int(t[2:]) for t in tokens if t.startswith("sk")), 1)
     if slices > 1 and not i2c.split_k_ok(K, i2c.K_STEP[tokens[0]], slices):
         return SKIP_PHRASE["sk"]

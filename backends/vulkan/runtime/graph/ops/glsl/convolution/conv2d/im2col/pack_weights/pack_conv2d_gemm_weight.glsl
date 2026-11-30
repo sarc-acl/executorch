@@ -15,6 +15,11 @@
 
 $if PACKED_STORAGE == "buffer":
   #define OUTPUT_BUFFER
+$if B_T:
+  // _bt (route direct_coopmat, _bt variants): the weights transposed,
+  // [dims1.z / 2][4 N4][8], the 8 consecutive k of one output channel
+  // contiguous.
+  #define B_T
 $if PAD_K:
   // _padk (route direct_coopmat): rows K4 .. dims1.z - 1 are written as zeros,
   // and the rows wrap from y into z (conv2d_gemm_weight_padk_grid).
@@ -121,6 +126,14 @@ void main() {
   }
 #endif
 
+#if defined(B_T) && defined(OUTPUT_BUFFER)
+  // The 4 k of each of the 4 output channels, as they are: half (k4 % 2) of
+  // the 8-entry block (k4 / 2, n).
+  [[unroll]] for (int dn = 0; dn < 4; dn++) {
+    t_weight_packed[((k4 / 2) * N4 * 4 + n4 * 4 + dn) * 2 + (k4 % 2)] =
+        load_flat_weight_row(n4 * 4 + dn, k4 * 4);
+  }
+#else
   // Read 4 N-rows at the k4 column block, transpose into a 4OC x 4IC block.
   // Mirrors the is_transposed branch of pack_fp_linear_weight.
   VEC4_T src_rows[4];
@@ -136,4 +149,5 @@ void main() {
     imageStore(t_weight_packed, ivec2(n4 * 4 + dk, k4), out_val);
 #endif
   }
+#endif
 }

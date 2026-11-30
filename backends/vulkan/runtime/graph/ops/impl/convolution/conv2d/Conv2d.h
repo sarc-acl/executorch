@@ -164,9 +164,23 @@ struct Conv2dPwCoopmatVariant final {
     // through the free half of the A/B pool, without a work-group barrier
     // after the K loop.
     kSubgroupDrain = 1u << 14,
+    // "_tu": with _dg and _af, the input channels are a multiple of the K
+    // step, so each K step reads one kernel tap: its offset and validity are
+    // computed once per K step and each staging item tests one position.
+    kTapUniform = 1u << 15,
+    // "_ti": with _dg and _af, the input channels are a multiple of 8, so the
+    // two texels of a staging item lie in one kernel tap: each item computes
+    // its tap once and tests one position.
+    kTapItem = 1u << 16,
+    // "_bt": with _af, the route prepacks the weights transposed (the 8
+    // consecutive K entries of an output channel contiguous) and B is staged
+    // and loaded column-major. With _dg route direct_coopmat; without it route
+    // pw_coopmat, whose node also keeps the tiled shader's weights for the
+    // fallback.
+    kTransposedB = 1u << 17,
     // "_bcm2": the B tile is staged column-major with whole-vector stores
     // from aligned 8-channel fetches (needs _al).
-    kColumnMajorBFast = 1u << 15,
+    kColumnMajorBFast = 1u << 18,
   };
 
   const char* name;
@@ -206,8 +220,8 @@ struct Conv2dPwCoopmatVariant final {
 };
 
 // "_g<X>x<Y>", "_al", "_alc", "_w16", "_img", "_epi0", "_bcm", "_af", "_ps",
-// "_sd", "_sk<n>", "_i2c", "_dg", "_ck", "_diag_once", "_simt" for the
-// variant's options and K slices, in this order.
+// "_sd", "_sk<n>", "_i2c", "_dg", "_tu", "_ti", "_bt", "_ck", "_diag_once",
+// "_simt" for the variant's options and K slices, in this order.
 std::string conv2d_pw_coopmat_option_suffix(
     const Conv2dPwCoopmatVariant& variant);
 
