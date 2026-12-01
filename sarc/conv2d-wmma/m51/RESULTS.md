@@ -1803,18 +1803,26 @@ it) times two processes per round with the order alternated: one with the switch
 stage-4 after state, which the committed table routes; the stage-3 session's after arm; the stage-3 session's
 explicit stock routes - the tiled 4x8 pointwise kernel for 1x1, direct and im2col for kxk, requested explicitly
 so they bypass the table), and one with the switch off (route `auto` alone - the stock default). Its first
-attempt failed the A/A validity rule (1.013/1.014, driven by two one-run transients on otherwise steady shapes
-and two genuinely noisy shapes) and was re-run once, as the rule requires; the re-run is the session reported
-here. Driver checksum canonical after every process, post-session readback canonical (pins held, layers off).
+attempt failed the A/A validity rule on the max/min basis (1.013/1.014; on the signed per-pair basis it reads
+1.006/1.004, which passes) and was re-run once, as the rule requires; the re-run is the session reported
+here. What drove the first attempt's miss: the direct route - the kxk A/A arm - is itself bimodal on this
+board on two of the fourteen kxk shapes (the 1x7 17x17 shape alternates between a fast and a slow mode both
+within rounds and in the re-run; the 3x3 5x5 shape showed the same two modes in the first attempt and was
+steady in the re-run), plus two noisy 1x1 shapes. Driver checksum canonical after every process,
+post-session readback canonical (pins held, layers off).
 
 - **Routing, verified at the kernel level: the switch-on `auto` dispatched the landed row's variant on all 27
   row shapes, and the switch-off `auto` dispatched stock there.** The route inspector's metadata cannot show
   this - it reports "pointwise" for both the tiled and the cooperative-matrix pointwise kernels - so the
   evidence is the dispatched shader name per run. On all 33 non-row shapes the two `auto` arms dispatched the
   same kernel: within one session, the switch is proven a no-op off the rows.
-- A/A geomeans over all 60 shapes (the kxk pairs on direct): 1.008 open, 1.009 close.
+- A/A over all 60 shapes (the kxk pairs on direct). The statistic is the per-pair max/min geomean (the
+  magnitude of the disagreement, the stricter basis): the reported session reads 1.008 open and 1.009 close,
+  and 1.003 / 1.003 on the stage-3 signed convention.
 - **Row shapes (27): the stage-4 after state takes 0.527 of the best full-stock arm's time (geomean; every row
-  shape 0.24-0.83)** and **0.906 of the stage-3 after state** - the 4.4 adoptions hold on the landed binary, and
+  shape 0.24-0.83)** and **0.906 of the stage-3 after state over the 24 row shapes that have a stage-3 arm
+  (0.879 over all 27, counting the stage-3 after state as the stock fallback on the three parent-ineligible
+  rows)** - the 4.4 adoptions hold on the landed binary, and
   the rows that carry the stage-3 arm's variant sit at parity with it. The switch-off default is the best stock
   arm on 20 of the 27 rows; against it alone the row geomean is also 0.527 (0.24-0.83).
 - Non-row shapes: the stage-4 after state is today's routing (the table adds no row there and the two `auto`

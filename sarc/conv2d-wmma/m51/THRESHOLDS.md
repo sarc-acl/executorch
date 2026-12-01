@@ -40,7 +40,8 @@ Fixed on 2026-11-20, before any stage-3 measurement. All values are relative.
 
 ## Stage 4: merged tree, 780M-form port, table landing (TASKS 12)
 
-Fixed 2026-11-30, before any stage-4 measurement. All values are relative.
+The contract was fixed by the stage-4 TASK before any stage-4 measurement; this section restates it and was
+written up afterwards. All values are relative.
 
 | Decision | Rule |
 |---|---|
@@ -48,6 +49,6 @@ Fixed 2026-11-30, before any stage-4 measurement. All values are relative.
 | Session validity | 10 min of full-board idle before the session, GPU temperature recorded; A/A open, 5 rounds with the arm order rotated, A/A close; both A/A geomeans within 1% of 1; cells outside ±2% have their band widened to their measured spread and are listed; one re-run of a failing session |
 | Adoption | per shape, beyond the noise band against the stage-3 after state; fp32 accumulation only; an argus before/after whose targeted metric moved in the predicted direction |
 | Table rows | every model with the switch on is no slower than with the switch off beyond its noise band; a row that slows a model is withdrawn |
-| Row evidence | every landed (shape, variant) pair has a 10/10 correctness gate on the timing binary, both grids, bias and fused-residual epilogues |
+| Row evidence (a stage-4 addition, stricter than the TASK contract) | every landed (shape, variant) pair has a 10/10 correctness gate on the timing binary, both grids, bias and fused-residual epilogues |
 | A/A, noise band, runs per cell, correctness gate, shared memory | as stage 3 |
 | Stop rule | as stage 3, per family |

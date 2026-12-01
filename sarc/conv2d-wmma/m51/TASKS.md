@@ -295,6 +295,7 @@ contract, coordinator notes and the raw data are in the local stage-4 record.
   which the first version of the session left out; re-run); board teardown. (RESULTS 12.8: 60 shapes,
   routing verified at the kernel level on all 27 row shapes with the switch-off arm proving the no-op
   off the rows within the same session, row geomeans 0.527 vs best full stock and 0.906 vs the
-  stage-3 after state, the stage-3 standing reproduced on the same stock basis (0.540 vs 0.541),
-  A/A over all 60 shapes within 1% after the one re-run the validity rule allows. Board left
+  stage-3 after state over the 24 rows with a stage-3 arm (0.879 over all 27 with the stock
+  fallback), the stage-3 standing reproduced on the same stock basis (0.540 vs 0.541), A/A over all 60
+  shapes within 1% after the one re-run the validity rule allows. Board left
   canonical and pinned, argus fully disabled.)
