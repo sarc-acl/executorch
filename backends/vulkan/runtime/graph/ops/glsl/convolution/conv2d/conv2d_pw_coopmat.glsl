@@ -152,6 +152,8 @@ $if NO_EPILOGUE:
   #define NO_EPILOGUE
 $if BCM:
   #define BCM
+$if BCM2:
+  #define BCM2
 $if DIRECT_B:
   #define DIRECT_B
 $if I2C:
@@ -178,6 +180,30 @@ $if CHUNKED:
   #define CHUNK_SLICE_BASE stride_w
   #define CHUNK_W_K4_BASE padding_h
   #define CHUNK_SCRATCH_K4 padding_w
+
+$if globals().get("PHASE_TIMING", "0") not in ("", "0"):
+  // Debug-only phase ablation (task 5.2): emitted only in an instrumented
+  // bench build, where the generator is run with
+  // --env PHASE_TIMING=1 PHASE_ABLATE=<fetch|stage|sync|mma|drain>. The
+  // shipped build never defines these, so its generated GLSL, and therefore
+  // its SPIR-V, is unchanged. An ablated shader keeps its ordinary name and
+  // computes a wrong result, so PHASE_ABLATE takes effect only together with
+  // PHASE_TIMING; alone, or with an unknown phase, it stops the build.
+  #define PHASE_TIMING
+  $if globals().get("PHASE_ABLATE", "") == "fetch":
+    #define ABLATE_FETCH
+  $elif globals().get("PHASE_ABLATE", "") == "stage":
+    #define ABLATE_STAGE
+  $elif globals().get("PHASE_ABLATE", "") == "sync":
+    #define ABLATE_SYNC
+  $elif globals().get("PHASE_ABLATE", "") == "mma":
+    #define ABLATE_MMA
+  $elif globals().get("PHASE_ABLATE", "") == "drain":
+    #define ABLATE_DRAIN
+  $elif globals().get("PHASE_ABLATE", "") != "":
+    #error "PHASE_ABLATE must be one of fetch, stage, sync, mma, drain"
+$elif globals().get("PHASE_ABLATE", "") != "":
+  #error "PHASE_ABLATE needs PHASE_TIMING=1: an ablated shader computes a wrong result"
 
 const uint MMA_M = ${MMA_M};
 const uint MMA_N = ${MMA_N};

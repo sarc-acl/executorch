@@ -178,6 +178,9 @@ struct Conv2dPwCoopmatVariant final {
     // pw_coopmat, whose node also keeps the tiled shader's weights for the
     // fallback.
     kTransposedB = 1u << 17,
+    // "_bcm2": the B tile is staged column-major with whole-vector stores
+    // from aligned 8-channel fetches (needs _al).
+    kColumnMajorBFast = 1u << 18,
   };
 
   const char* name;

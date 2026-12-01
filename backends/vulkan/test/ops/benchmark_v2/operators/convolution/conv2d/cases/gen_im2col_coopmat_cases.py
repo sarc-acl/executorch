@@ -562,6 +562,189 @@ def performance(variants):
     return out
 
 
+# The M51 k x k gate (m51/TASKS.md 9.2): the desktop layer table's shapes plus the
+# M51-heavy shapes of the 7.2 workload baseline, with bias and with a fused residual,
+# full grid and reduced grid. The reduction is the same shape-level reduction as the
+# 1x1 gate: same channels, kernel, stride and padding, the plane shrunk to an 8 x 8
+# output, so the dispatch runs a few gather and GEMM workgroups with the same shaders
+# and math.
+M51_REDUCED_OUTPUT = 8
+
+# The largest M51 convolution configurations that are not already in the desktop
+# layer table (m51/RESULTS.md 7.2): edsr's 3x3 body and head at 224x224 output,
+# dl3's 3x3 1024->256, densenet161's 3x3 192->48 at 28x28, ic4's 1x7 224->256, and
+# resnet18's stride-2 3x3 256->512.
+M51_PERFORMANCE = [
+    ("3x3 64 224x224", conv(64, 224, 224, 64, 3, 3, pad=(1, 1))),
+    ("3x3 64-256 224x224", conv(64, 224, 224, 256, 3, 3, pad=(1, 1))),
+    ("3x3 1024-256 28x28", conv(1024, 28, 28, 256, 3, 3, pad=(1, 1))),
+    ("3x3 192-48 28x28", conv(192, 28, 28, 48, 3, 3, pad=(1, 1))),
+    ("1x7 224-256 17x17", conv(224, 17, 17, 256, 1, 7, pad=(0, 3))),
+    ("3x3 s2 256-512 14x14", conv(256, 14, 14, 512, 3, 3, stride=2, pad=(1, 1))),
+]
+
+
+# Options rejected on the M51 (m51/RESULTS.md 11.2); see gen_pw_coopmat_cases.py.
+M51_REJECTED_OPTIONS = {"bcm2"}
+# The _i2c variants timed on the M51 (m51/RESULTS.md 9.2). A variant joins only
+# after its M51 gate.
+M51_KK_TIMED_VARIANTS = (
+    "conv2d_pw_coopmat_amd_t128x128_f16_alc_i2c_half",
+    "conv2d_pw_coopmat_amd_t128x128_f16_alc_sk2_i2c_half",
+    "conv2d_pw_coopmat_amd_t128x128_f16_alc_sk4_i2c_half",
+    "conv2d_pw_coopmat_amd_t128x128_f16_i2c_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_alc_i2c_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk2_i2c_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_i2c_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_alc_i2c_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_i2c_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_alc_sk4_i2c_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_i2c_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_alc_i2c_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk2_i2c_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_i2c_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_alc_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_alc_sk2_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_alc_sk4_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk2_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk2_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk4_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk2_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_i2c_half",
+)
+
+
+def m51_i2c_variants(variants):
+    """The gate set: every 16x16x16-family _i2c variant but the rejected ones."""
+    return [
+        v
+        for v in variants
+        if v.split("_")[3] in ("amd", "nvidia")
+        and not (set(v.split("_")) & M51_REJECTED_OPTIONS)
+    ]
+
+
+def m51_kk_timed(variants):
+    return [v for v in variants if v in M51_KK_TIMED_VARIANTS]
+
+
+def m51_reduced_conv(c):
+    """`c` with the plane shrunk to an M51_REDUCED_OUTPUT square output."""
+    st, pad = strides(c.get("stride", 1)), c.get("pad", (0, 0))
+    ho = out_size(c["h"], c["kh"], st[0], pad[0], 1)
+    wo = out_size(c["w"], c["kw"], st[1], pad[1], 1)
+    if ho * wo <= M51_REDUCED_OUTPUT**2:
+        return c
+
+    def plane(o, k, s, p):
+        return (o - 1) * s + k - 2 * p
+
+    return {
+        **c,
+        "h": plane(M51_REDUCED_OUTPUT, c["kh"], st[0], pad[0]),
+        "w": plane(M51_REDUCED_OUTPUT, c["kw"], st[1], pad[1]),
+    }
+
+
+def m51_kk_gate(reduced):
+    """The gate collections of the 16x16x16 families' _i2c variants on the
+    desktop layer table plus the M51-heavy shapes, with bias and with a fused
+    residual add."""
+
+    def build(variants):
+        i2c = m51_i2c_variants(variants)
+        out = []
+        for label, c in PERFORMANCE + M51_PERFORMANCE:
+            if reduced:
+                c = m51_reduced_conv(c)
+                label = f"{label} reduced"
+            for kwargs in (
+                {},
+                {"op": "epilogue", "epilogue": ("add", 1.0, "none")},
+            ):
+                out += cases(
+                    f"m51 {label}",
+                    {**c, **kwargs},
+                    ["auto", "im2col"],
+                    i2c,
+                    VALIDATION_TIMING,
+                )
+        return out
+
+    return build
+
+
+def m51_kk_timing(variants):
+    """The 9.2 timed session: one definition per gate shape with the arms as
+    one ordered route_sweep (auto, direct, im2col, the gate-passing _i2c
+    variants), so the interleaved runs of a session can rotate the arm order
+    externally."""
+
+    i2c = m51_kk_timed(variants)
+    out = []
+    for label, c in PERFORMANCE + M51_PERFORMANCE:
+        out.append(
+            {
+                "name": f"i2c m51 kk timing {label}",
+                "operator": OPERATORS[c.get("op", "conv")],
+                **PERFORMANCE_TIMING,
+                "validation_method": TOLERANCE,
+                "route_sweep": ["auto", "direct", "im2col"]
+                + [{"name": "im2col_coopmat", "options": {"variant": v}} for v in i2c],
+                "args_sweep": [
+                    conv_args(
+                        c["cin"],
+                        c["h"],
+                        c["w"],
+                        c["cout"],
+                        c["kh"],
+                        c["kw"],
+                        **case_kwargs(c),
+                    )
+                ],
+            }
+        )
+    return out
+
+
+def m51_kk_aa(variants):
+    """The 9.2 A/A open: the fixed im2col route twice per gate shape."""
+
+    out = []
+    for label, c in PERFORMANCE + M51_PERFORMANCE:
+        out.append(
+            {
+                "name": f"i2c m51 kk aa {label}",
+                "operator": OPERATORS[c.get("op", "conv")],
+                **PERFORMANCE_TIMING,
+                "validation_method": TOLERANCE,
+                "route_sweep": ["im2col", "im2col"],
+                "args_sweep": [
+                    conv_args(
+                        c["cin"],
+                        c["h"],
+                        c["w"],
+                        c["cout"],
+                        c["kh"],
+                        c["kw"],
+                        **case_kwargs(c),
+                    )
+                ],
+            }
+        )
+    return out
+
+
 # Change conv2d-dilated-coopmat (design D4): dilation with every tap live,
 # taps that read only padding, input channels in chunks. Baseline auto (direct
 # for dilated convolution); upstream im2col is not one: it refuses dilation.
@@ -708,6 +891,10 @@ FILES = {
     "im2col_coopmat_correctness.json": correctness,
     "im2col_coopmat_expected_skips.json": expected_skips,
     "im2col_coopmat_performance.json": performance,
+    "im2col_coopmat_m51_gate_full_grid.json": m51_kk_gate(False),
+    "im2col_coopmat_m51_gate_reduced_grid.json": m51_kk_gate(True),
+    "im2col_coopmat_m51_timing.json": m51_kk_timing,
+    "im2col_coopmat_m51_aa.json": m51_kk_aa,
     "im2col_coopmat_dilated_correctness.json": dilated_correctness,
     "im2col_coopmat_dilated_expected_skips.json": dilated_expected_skips,
     "im2col_coopmat_dilated_performance.json": dilated_performance,

@@ -711,6 +711,328 @@ DIAG = [p.replace("_half", "_diag_once_half") for p in PARENTS]
 KSWEEP_K = (32, 64, 128, 256, 576, 960)
 KSWEEP_PAIRS = ((49, 96), (49, 160), (196, 64), (196, 96))
 
+# The M51 gate (m51/SPEC.md "M51 correctness gate"): every timed shape of the
+# campaign ("Benchmark shape set on the M51"), the MobileNet and ResNet-50
+# files' shapes and the long-K GEMM-equivalents, with bias and with a fused
+# residual. The grid reduction keeps N and K and lowers M: the dispatch is one
+# workgroup per output tile, so a clamped dispatch would leave most of the
+# output unwritten and fail validation, while fewer pixels give the same
+# shader and math with a dispatch of a few pixel workgroups.
+M51_GEMM_SHAPES = [
+    (49, 512, 4608),
+    (196, 256, 2304),
+    (784, 128, 1152),
+    (289, 224, 1344),
+    (25, 384, 4032),
+]
+M51_TIMED_SHAPES = MOBILENET + RESNET50 + M51_GEMM_SHAPES
+# 8 x 8 pixels: one workgroup of the largest pixel tile (128) and four of the
+# smallest (16); shapes with fewer pixels already dispatch few workgroups.
+M51_REDUCED_PIXELS = 64
+
+
+def m51_gate(reduced):
+    """The gate collections of the 16x16x16 families (amd, nvidia) on every
+    timed shape, with bias and with a fused residual add."""
+
+    def build(variants):
+        m51 = [v for v in variants if m51_eligible(v)]
+        cases = []
+        for M, N, K in M51_TIMED_SHAPES:
+            pixels = min(M, M51_REDUCED_PIXELS) if reduced else M
+            for label, kwargs in (
+                (
+                    "gate full bias" if not reduced else "gate reduced bias",
+                    {},
+                ),
+                (
+                    "gate full residual" if not reduced else "gate reduced residual",
+                    {"op": "epilogue", "epilogue": ("add", 1.0, False, "none")},
+                ),
+            ):
+                cases += shape_cases(
+                    label,
+                    pixels,
+                    N,
+                    K,
+                    plane_of(pixels),
+                    m51,
+                    VALIDATION_TIMING,
+                    **kwargs,
+                )
+        return cases
+
+    return build
+
+
+# The M51 timed session (m51/SPEC.md "M51 timing protocol" and "Benchmark
+# shape set on the M51"): every timed shape, arms auto, pw_tiled_4x8 and every
+# variant that passed the 10/10 gate (m51/RESULTS.md 2.4): the amd and nvidia
+# families, without the _epi0 pair of each (correctness-only: every timed case
+# carries a bias) and without the variant that failed the gate, which is never
+# timed.
+M51_TIMING_EXCLUDED = ("conv2d_pw_coopmat_amd_t64x64_f32_half",)
+# Options rejected on the M51 (m51/RESULTS.md 11.2: _bcm2) stay out of every M51
+# collection. Variants that only the desktop branch has gated stay in the gate
+# collections, so a regenerated gate covers them on the M51.
+M51_REJECTED_OPTIONS = {"bcm2"}
+# The variants timed on the M51: the stage 1-2 timed set (gated 10/10,
+# m51/RESULTS.md 2.4) plus the stage-3 t32x32 tile (11.3). A variant joins only
+# after its M51 gate.
+M51_GATED_VARIANTS = (
+    "conv2d_pw_coopmat_amd_t128x128_f16_alc_half",
+    "conv2d_pw_coopmat_amd_t128x128_f16_alc_sk2_half",
+    "conv2d_pw_coopmat_amd_t128x128_f16_alc_sk4_half",
+    "conv2d_pw_coopmat_amd_t128x128_f16_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_alc_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk2_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_half",
+    "conv2d_pw_coopmat_amd_t128x128_f32_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_al_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_al_w16_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_alc_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_alc_sk2_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_alc_sk4_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_bcm_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_half",
+    "conv2d_pw_coopmat_amd_t16x32_f16_sk4_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_al_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_al_w16_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_alc_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk2_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_bcm_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_half",
+    "conv2d_pw_coopmat_amd_t16x32_f32_sk4_half",
+    "conv2d_pw_coopmat_amd_t16x64_f16_al_half",
+    "conv2d_pw_coopmat_amd_t16x64_f16_half",
+    "conv2d_pw_coopmat_amd_t16x64_f32_al_half",
+    "conv2d_pw_coopmat_amd_t16x64_f32_half",
+    "conv2d_pw_coopmat_amd_t32x32_f16_half",
+    "conv2d_pw_coopmat_amd_t32x32_f32_al_half",
+    "conv2d_pw_coopmat_amd_t32x32_f32_half",
+    "conv2d_pw_coopmat_amd_t32x64_f16_half",
+    "conv2d_pw_coopmat_amd_t32x64_f32_half",
+    "conv2d_pw_coopmat_amd_t64x32_f16_half",
+    "conv2d_pw_coopmat_amd_t64x32_f32_half",
+    "conv2d_pw_coopmat_amd_t64x64_f16_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_alc_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_alc_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_alc_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f16_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t128x128_f32_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t16x16_f16_half",
+    "conv2d_pw_coopmat_nvidia_t16x16_f32_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_alc_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f16_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk2_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_half",
+    "conv2d_pw_coopmat_nvidia_t16x32_f32_half",
+    "conv2d_pw_coopmat_nvidia_t16x64_f16_al_half",
+    "conv2d_pw_coopmat_nvidia_t16x64_f16_half",
+    "conv2d_pw_coopmat_nvidia_t16x64_f32_al_half",
+    "conv2d_pw_coopmat_nvidia_t16x64_f32_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f16_al_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f16_al_w16_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f16_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f32_al_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f32_al_w16_half",
+    "conv2d_pw_coopmat_nvidia_t32x32_f32_half",
+    "conv2d_pw_coopmat_nvidia_t32x64_f16_half",
+    "conv2d_pw_coopmat_nvidia_t32x64_f32_half",
+    "conv2d_pw_coopmat_nvidia_t64x32_f16_half",
+    "conv2d_pw_coopmat_nvidia_t64x32_f32_half",
+    "conv2d_pw_coopmat_nvidia_t64x64_f16_half",
+    "conv2d_pw_coopmat_nvidia_t64x64_f32_half",
+)
+
+
+def m51_eligible(v):
+    return v.split("_")[3] in ("amd", "nvidia") and not (
+        set(v.split("_")) & M51_REJECTED_OPTIONS
+    )
+
+
+# Task 7.3: the ten heaviest FP16 stride-1 1x1 shapes of the 7.2 workload
+# survey that the timed set above does not cover, ranked by the survey's
+# summed device time.
+M51_EXTRA_SHAPES = [
+    (289, 192, 1024),
+    (784, 2048, 512),
+    (64, 256, 1536),
+    (64, 384, 1536),
+    (144, 192, 768),
+    (289, 384, 1024),
+    (784, 1024, 256),
+    (784, 256, 1024),
+    (784, 2048, 1024),
+    (784, 512, 2048),
+]
+
+M51_EXTRA_PARENT = "conv2d_pw_coopmat_amd_t16x32_f32_al_half"
+
+
+def m51_extra_gate(reduced):
+    """Task 7.3: the parent on the extra workload shapes, gated like the 2.4
+    gate (bias and fused residual, full and reduced grid)."""
+
+    def build(variants):
+        cases = []
+        for M, N, K in M51_EXTRA_SHAPES:
+            pixels = min(M, M51_REDUCED_PIXELS) if reduced else M
+            for label, kwargs in (
+                (
+                    (
+                        "gate extra full bias"
+                        if not reduced
+                        else "gate extra reduced bias"
+                    ),
+                    {},
+                ),
+                (
+                    (
+                        "gate extra full residual"
+                        if not reduced
+                        else "gate extra reduced residual"
+                    ),
+                    {"op": "epilogue", "epilogue": ("add", 1.0, False, "none")},
+                ),
+            ):
+                cases += shape_cases(
+                    label,
+                    pixels,
+                    N,
+                    K,
+                    plane_of(pixels),
+                    [M51_EXTRA_PARENT],
+                    VALIDATION_TIMING,
+                    **kwargs,
+                )
+        return cases
+
+    return build
+
+
+def m51_extra_timing(variants):
+    """Task 7.3: the timed session on the extra workload shapes, arms auto,
+    pw_tiled_4x8 and the parent; the arm order rotates externally."""
+
+    cases = []
+    for M, N, K in M51_EXTRA_SHAPES:
+        cases.append(
+            {
+                "name": f"pw_coopmat m51 extra timing ({M},{N},{K})",
+                "operator": OPERATORS["conv"],
+                **PERFORMANCE_TIMING,
+                "validation_method": TOLERANCE,
+                "route_sweep": ["auto", "pw_tiled_4x8"]
+                + [{"name": "pw_coopmat", "options": {"variant": M51_EXTRA_PARENT}}],
+                "args_sweep": [conv_args(M, N, K, plane_of(M))],
+            }
+        )
+    return cases
+
+
+def m51_extra_aa(variants):
+    """Task 7.3: the A/A open of the extra session."""
+
+    cases = []
+    for M, N, K in M51_EXTRA_SHAPES:
+        cases.append(
+            {
+                "name": f"pw_coopmat m51 extra aa ({M},{N},{K})",
+                "operator": OPERATORS["conv"],
+                **PERFORMANCE_TIMING,
+                "validation_method": TOLERANCE,
+                "route_sweep": ["pw_tiled_4x8", "pw_tiled_4x8"],
+                "args_sweep": [conv_args(M, N, K, plane_of(M))],
+            }
+        )
+    return cases
+
+
+def m51_gated(variants):
+    return [
+        v
+        for v in variants
+        if v in M51_GATED_VARIANTS and "_epi0" not in v and v not in M51_TIMING_EXCLUDED
+    ]
+
+
+def m51_timing(variants):
+    """The timed session: one definition per timed shape with the arms as one
+    ordered route_sweep, so the interleaved runs of a session can rotate the
+    arm order externally."""
+
+    gated = m51_gated(variants)
+    cases = []
+    for M, N, K in M51_TIMED_SHAPES:
+        cases.append(
+            {
+                "name": f"pw_coopmat m51 timing ({M},{N},{K})",
+                "operator": OPERATORS["conv"],
+                **PERFORMANCE_TIMING,
+                "validation_method": TOLERANCE,
+                "route_sweep": ["auto", "pw_tiled_4x8"]
+                + [{"name": "pw_coopmat", "options": {"variant": v}} for v in gated],
+                "args_sweep": [conv_args(M, N, K, plane_of(M))],
+            }
+        )
+    return cases
+
+
+def m51_phase_timing(variants):
+    """Task 5.2: the parent and the pw_tiled_4x8 control on every timed
+    shape, for the phase-ablated debug builds (PHASE_TIMING env). The control
+    arm's shader is not instrumented, so its time validates each ablated
+    session against the 4.0 session."""
+
+    parent = "conv2d_pw_coopmat_amd_t16x32_f32_al_half"
+    cases = []
+    for M, N, K in M51_TIMED_SHAPES:
+        cases.append(
+            {
+                "name": f"pw_coopmat m51 phase timing ({M},{N},{K})",
+                "operator": OPERATORS["conv"],
+                **PERFORMANCE_TIMING,
+                "validation_method": TOLERANCE,
+                "route_sweep": [
+                    "pw_tiled_4x8",
+                    {"name": "pw_coopmat", "options": {"variant": parent}},
+                ],
+                "args_sweep": [conv_args(M, N, K, plane_of(M))],
+            }
+        )
+    return cases
+
+
+def m51_aa(variants):
+    """The A/A open of a timed session (m51/THRESHOLDS.md "A/A acceptance"):
+    pw_tiled_4x8 twice on every timed shape."""
+    cases = []
+    for M, N, K in M51_TIMED_SHAPES:
+        cases.append(
+            {
+                "name": f"pw_coopmat m51 aa ({M},{N},{K})",
+                "operator": OPERATORS["conv"],
+                **PERFORMANCE_TIMING,
+                "validation_method": TOLERANCE,
+                "route_sweep": ["pw_tiled_4x8", "pw_tiled_4x8"],
+                "args_sweep": [conv_args(M, N, K, plane_of(M))],
+            }
+        )
+    return cases
+
 
 def diag_cases(label, M, N, K, plane, timing, **kwargs):
     """The diagnostic variants on one shape, validated against the staged-once
@@ -1077,6 +1399,15 @@ FILES = {
     "pw_coopmat_gemm_shapes.json": performance(
         "gemm", GEMM_SHAPES, only=GEMM_PROBE_VARIANTS
     ),
+    "pw_coopmat_gate_full_grid.json": m51_gate(False),
+    "pw_coopmat_gate_reduced_grid.json": m51_gate(True),
+    "pw_coopmat_m51_timing.json": m51_timing,
+    "pw_coopmat_m51_phase_timing.json": m51_phase_timing,
+    "pw_coopmat_m51_aa.json": m51_aa,
+    "pw_coopmat_m51_extra_gate_full_grid.json": m51_extra_gate(False),
+    "pw_coopmat_m51_extra_gate_reduced_grid.json": m51_extra_gate(True),
+    "pw_coopmat_m51_extra_timing.json": m51_extra_timing,
+    "pw_coopmat_m51_extra_aa.json": m51_extra_aa,
     **{f"pw_coopmat_guard_{f}.json": guard(f) for f in FAMILIES},
     **{f"pw_coopmat_dlprobe_{f}.json": dlprobe(f) for f in FAMILIES},
     "pw_coopmat_diag_checks.json": diag_checks,

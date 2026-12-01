@@ -133,6 +133,7 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
   constexpr uint32_t kImageInput = V::kImageInput;
   constexpr uint32_t kNoEpilogue = V::kNoEpilogue;
   constexpr uint32_t kColumnMajorB = V::kColumnMajorB;
+  constexpr uint32_t kColumnMajorBFast = V::kColumnMajorBFast;
   constexpr uint32_t kIm2col = V::kIm2col;
   constexpr uint32_t kChunked = V::kChunked;
   constexpr uint32_t kDirect = V::kDirect;
@@ -204,6 +205,7 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
       {"conv2d_pw_coopmat_amd_t16x32_f32_al_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, true, false, kAligned},
       {"conv2d_pw_coopmat_amd_t16x64_f16_al_half", 16, 16, 16, 16, 64, 32, 1, 1, 32, false, false, kAligned},
       {"conv2d_pw_coopmat_amd_t16x64_f32_al_half", 16, 16, 16, 16, 64, 32, 1, 1, 32, true, false, kAligned},
+      {"conv2d_pw_coopmat_amd_t32x32_f32_al_half", 16, 16, 16, 32, 32, 32, 1, 1, 32, true, false, kAligned},
       {"conv2d_pw_coopmat_nvidia_t32x32_f16_al_half", 16, 16, 16, 32, 32, 16, 1, 1, 32, false, false, kAligned},
       {"conv2d_pw_coopmat_nvidia_t32x32_f32_al_half", 16, 16, 16, 32, 32, 16, 1, 1, 32, true, false, kAligned},
       {"conv2d_pw_coopmat_nvidia_t16x64_f16_al_half", 16, 16, 16, 16, 64, 16, 1, 1, 32, false, false, kAligned},
@@ -235,6 +237,9 @@ const std::vector<Conv2dPwCoopmatVariant>& conv2d_pw_coopmat_variants() {
       // Column-major B staging (_bcm) on the AMD 16x32 tile
       {"conv2d_pw_coopmat_amd_t16x32_f16_bcm_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, false, false, kColumnMajorB},
       {"conv2d_pw_coopmat_amd_t16x32_f32_bcm_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, true, false, kColumnMajorB},
+      // Column-major B staging with whole-vector stores (_bcm2), on the 1x1
+      // parent plus _al
+      {"conv2d_pw_coopmat_amd_t16x32_f32_al_bcm2_half", 16, 16, 16, 16, 32, 32, 1, 1, 32, true, false, kAligned | kColumnMajorBFast},
       // Split-K across work groups (_sk2, _sk4)
       {"conv2d_pw_coopmat_xe2_t128x128_f16_sk2_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, 0u, 2u},
       {"conv2d_pw_coopmat_xe2_t128x128_f16_sk4_half", 8, 16, 16, 128, 128, 16, 4, 4, 16, false, true, 0u, 4u},
@@ -684,6 +689,7 @@ constexpr uint32_t kSuffixOrder[] = {
     Conv2dPwCoopmatVariant::kAsyncFetch,
     Conv2dPwCoopmatVariant::kPadSink,
     Conv2dPwCoopmatVariant::kSubgroupDrain,
+    Conv2dPwCoopmatVariant::kColumnMajorBFast,
     kSlices,
     Conv2dPwCoopmatVariant::kIm2col,
     Conv2dPwCoopmatVariant::kDirect,
@@ -736,6 +742,8 @@ std::string suffix_item(const Conv2dPwCoopmatVariant& v, const uint32_t item) {
       return "_sd";
     case Conv2dPwCoopmatVariant::kChunked:
       return "_ck";
+    case Conv2dPwCoopmatVariant::kColumnMajorBFast:
+      return "_bcm2";
     case Conv2dPwCoopmatVariant::kIm2col:
       return "_i2c";
     case Conv2dPwCoopmatVariant::kDirect:
@@ -834,6 +842,13 @@ std::vector<std::string> conv2d_pw_coopmat_registry_problems(
     }
     if (v.has(Conv2dPwCoopmatVariant::kColumnMajorB) && v.frag_layout) {
       problems.push_back(name + ": _bcm needs the padded row-major layout");
+    }
+    if (v.has(Conv2dPwCoopmatVariant::kColumnMajorBFast) &&
+        !v.has(Conv2dPwCoopmatVariant::kAligned)) {
+      problems.push_back(name + ": _bcm2 needs _al");
+    }
+    if (v.has(Conv2dPwCoopmatVariant::kColumnMajorBFast) && v.frag_layout) {
+      problems.push_back(name + ": _bcm2 needs the padded row-major layout");
     }
     if (v.has(Conv2dPwCoopmatVariant::kTapUniform) &&
         (!v.has(Conv2dPwCoopmatVariant::kDirect) ||
@@ -960,9 +975,10 @@ uint32_t Conv2dPwCoopmatVariant::shared_bytes() const {
   constexpr uint32_t kDrainBudgetBytes = 32768u;
   const uint32_t a_slice =
       frag_layout ? tile_m * (tile_k / 8u) : tile_m * ((tile_k + 8u) / 8u);
-  const uint32_t b_slice = frag_layout          ? tile_k * (tile_n / 8u)
-      : has(kColumnMajorB) || has(kTransposedB) ? tile_n * ((tile_k + 8u) / 8u)
-                                                : tile_k * ((tile_n + 8u) / 8u);
+  const uint32_t b_slice = frag_layout ? tile_k * (tile_n / 8u)
+      : (has(kColumnMajorB) || has(kTransposedB) || has(kColumnMajorBFast))
+      ? tile_n * ((tile_k + 8u) / 8u)
+      : tile_k * ((tile_n + 8u) / 8u);
   const uint32_t pool_ab = 2u * a_slice + 2u * b_slice;
   const uint32_t acc_bytes = fp32_accumulation ? 4u : 2u;
   const uint32_t mmas_m = tile_m / sg_grid_y / mma_m;

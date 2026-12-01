@@ -1,0 +1,1901 @@
+# M51 conv2d-pw-coopmat results
+
+Ratio-only record of the campaign (SPEC.md, "Publication of M51 results"): no absolute device
+figures, no board, host, driver-build or system identifiers. Raw data stays in the local record.
+
+## 2.1 Shared memory of the AMD-family variants
+
+Computed from the descriptor table in `Conv2dPW.cpp` by the same formula as
+`Conv2dPwCoopmatVariant::shared_bytes()`, for every `amd` and `nvidia` descriptor row (the
+16x16x16 families, `_alc`, `_sk`, `_i2c` included). Sizes depend on the tile geometry and the
+fragment layout only, so variants repeat across the rows.
+
+| Shared memory | Variants |
+|---:|---|
+| 3.0 KiB | 2 |
+| 4.0 KiB | 16 |
+| 5.5 KiB | 8 |
+| 6.0 KiB | 4 |
+| 7.5 KiB | 29 |
+| 8.0 KiB | 1 |
+| 8.5 KiB | 2 |
+| 10.0 KiB | 2 |
+| 10.5 KiB | 1 |
+| 11.5 KiB | 4 |
+| 14.0 KiB | 2 |
+| 15.0 KiB | 2 |
+| 16.0 KiB | 1 |
+| 19.0 KiB | 2 |
+| 32.0 KiB | 20 |
+| 37.0 KiB | 16 |
+
+Largest: 37.0 KiB (`t128x128`). **Exclusions over the 64 KiB device cap: none.** Cross-checked on
+the device: the dispatch eligibility refuses a variant whose shared memory exceeds the device
+limit, and the first correctness run skips no `amd`/`nvidia` variant.
+
+## 2.2 Pipeline creation of the AMD-family variants
+
+One correctness run of `pw_coopmat_correctness.json` (`--validation_only`) on the canonical
+driver: **all 78 non-`_i2c` `amd`/`nvidia` variants create their pipelines and pass every
+eligible case** (0 failures, 0 skips; the `xe2` family skips, the device has no 8x16x16 matrix).
+The uniform-buffer trip-count crash of the earlier driver did not reproduce.
+
+## 2.4 The 10-repetition gate
+
+Ten repetitions of `pw_coopmat_correctness.json`, the many-workgroup collection and the
+reduced-grid collection (a shape-level reduction: same N and K, M cut to at most 64 pixels), all
+`--validation_only`, on the canonical driver, all 78 non-`_i2c` `amd`/`nvidia` variants, driver
+checksum and clock pins re-checked between repetitions, no crash, every stderr empty.
+
+- **73 of the 78 variants pass 10/10 on all three collections: 35 `amd`, 38 `nvidia`.**
+- **4 `_epi0` variants (2 per family) are correctness-only:** every gate case carries a bias or a
+  residual, which they refuse, so the many-workgroup gate is not applicable to them; they pass
+  the correctness collection 10/10.
+- **1 fails: `amd_t64x64_f32` (below).**
+
+### The failure: `amd_t64x64_f32`, concurrent-workgroup defect
+
+8 failure events over 7 of the 10 repetitions, always full-grid fused-residual cases, always
+this variant; every other variant passes everything. Each time the same case with bias only and
+its reduced-grid twin pass, and the correctness collection passes 10/10.
+
+| Rep | Case | Mismatches | Max abs err | First mismatch (channel, pixel) |
+|---:|---|---:|---:|---|
+| 1 | `(784,512,128)` | 666 | 0.78 | ch 208 (tile 3, +16), px 384 (tile 6, +0) |
+| 4 | `(3136,128,256)` | 354 | 0.48 | ch 112 (tile 1, +48), px 1089 (tile 17, +1) |
+| 5 | `(784,256,512)` | 207 | 0.27 | ch 112 (tile 1, +48), px 193 (tile 3, +1) |
+| 6 | `(3136,128,256)` | 388 | 0.39 | ch 80 (tile 1, +16), px 1282 (tile 20, +2) |
+| 7 | `(784,512,128)` | 522 | 0.59 | ch 272 (tile 4, +16), px 258 (tile 4, +2) |
+| 7 | `(784,256,512)` | 180 | 0.23 | ch 112 (tile 1, +48), px 66 (tile 1, +2) |
+| 8 | `(784,256,512)` | 212 | 0.30 | ch 240 (tile 3, +48), px 130 (tile 2, +2) |
+| 10 | `(784,512,128)` | 537 | 0.55 | ch 464 (tile 7, +16), px 129 (tile 2, +1) |
+
+First-mismatch flat indices and full mismatch lists in the local record. The failing cases all
+have M in {784, 3136} (13 or 49 pixel tiles); no case
+with M <= 289 ever fails. Channel offsets are always 16 or 48 (one or three `MMA_M` row blocks
+into the 64-row channel tile); pixel offsets are 0 to 2. Per the gate the variant is **never
+timed**. Whether any option (e.g. `XP`) removes this defect is UNVERIFIED; the variant is
+excluded.
+
+Bounded diagnosis:
+
+- **Drain passes: one.** `MMAS_M = 64 / 1 / 16 = 4`; the fp32 staging of one pass is
+  `SG_GRID_Y * MMA_M * 4 * WG_TILE_N * 4 B = 16 KiB`, inside the 32 KiB drain budget, so
+  `DRAIN_G = 4` and `DRAIN_PASSES = 1`. This is not the historical multi-pass drain defect: the
+  only multi-pass variants at fp32 (`t128x128_f32`, two passes) pass these cases.
+- **Same pixel tile, fp32, passing:** `nvidia_t64x64_f32` (differs only in the K step, 16 against
+  32), `amd_t64x32_f32` (K step 32, N tile 32) and every other fp32 variant; the failing
+  variant's own f16 sibling passes. The failing combination is K step 32 + fp32 + N tile
+  64 + residual + full grid.
+- **Tile alignment:** the first mismatch always sits at an `MMA_M` row-block boundary inside a
+  channel tile (offset 16 or 48) within three pixels of a pixel-tile boundary, but the region
+  itself does not follow the workgroup tiling (offsets 0-2 in M, 16 or 48 in N).
+
+## 2.5 fp16 accumulation limits (record run)
+
+One run of `pw_coopmat_fp16_accumulation_limits.json` (`--validation_only`) for the record: the
+collection exercises the 39 f16-accumulating variants (19 `amd`, 20 `nvidia`) on adversarial
+cancellation and residual-alpha cases built to exceed fp16 accumulation range. **Every one of
+the 39 fails at least one such case, and the baseline arms fail 19 of the 22 case groups as
+well** — the defeats are inherent to fp16 accumulation, not variant defects. Per SPEC this
+collection is a record, not a gate: 37 of the 39 passed the 2.4 gate 10/10; the two `_epi0`
+members are correctness-only (above). The f32-accumulating variants are out of scope of this
+collection.
+
+## 4.0 Timed session (1x1, parent selection)
+
+Five runs of `pw_coopmat_m51_timing.json` (21 shapes) with `--validation_mode=none`, plus two
+A/A opens of `pw_coopmat_m51_aa.json` before and after the runs. Metric: per-case p50 of
+`gpu_timestamp_route_us`; per-cell arm time is the median over the five runs. Within each run
+every shape executes its 75 arms in one fixed order; the order alternates across runs - run r
+executes the arms as `arm[(r + i) mod 75]`, a rotation of the whole list, so no arm keeps the
+same position in two consecutive runs. The observed GPU clock equals the pinned frequency in
+every case of every run; all runs exit 0 with empty stderr, with the canonical driver verified
+after each run.
+
+**A/A acceptance:** the opening A/A geomean is 1.0015; the closing A/A, which decides validity,
+is **0.9959** - both inside the 1% band. Cells outside +-2% in either open: `(196,96,576)`
+(+2.05%, then +3.94%), `(49,96,576)` (+2.73%), `(25,384,4032)` (-2.76%, then -4.84%),
+`(784,128,512)` (-5.27%). The same cells carry the cross-run spread of the baseline arm
+(22-23% for `(196,96,576)` and `(784,128,512)`, 15% for `(25,384,4032)`); for these cells the
+noise band is widened to the observed spread, with this recorded reason: position-in-sequence
+drift of the baseline arm on high-occupancy shapes.
+
+Headline ratios are against `pw_tiled_4x8` (the THRESHOLDS baseline) and against `auto`
+(which resolves to `pointwise` on all 21 shapes). `auto` holds 1.15x over `pw_tiled_4x8`.
+Only full-coverage variants (21 of 21 shapes) are eligible as parent or for a headline
+geometric mean; partial-coverage variants are listed with their coverage.
+
+**Parent selection (SPEC correctness gate: fp32-accumulation):**
+
+> **Parent variant: `amd_t16x32_f32_al_half`.** Geomean **2.122x** over `pw_tiled_4x8`,
+> **1.838x** over `auto`, covering all 21 shapes, winning every cell beyond its noise band.
+
+**fp32-accumulation variants** (geomean of `pw_tiled_4x8` / variant over covered shapes):
+
+| variant | geomean | coverage |
+|---|---:|---:|
+| `amd_t16x32_f32_al_half` (parent) | 2.122 | 21/21 |
+| `nvidia_t16x32_f32_alc_half` | 2.094 | 21/21 |
+| `amd_t16x32_f32_alc_half` | 2.079 | 21/21 |
+| `amd_t16x32_f32_alc_sk4_half` | 2.073 | 18/21 |
+| `amd_t16x32_f32_alc_sk2_half` | 2.037 | 19/21 |
+| `amd_t128x128_f32_alc_sk4_half` | 2.000 | 18/21 |
+| `nvidia_t32x32_f32_al_half` | 1.990 | 21/21 |
+| `nvidia_t16x32_f32_alc_sk4_half` | 1.955 | 19/21 |
+
+**fp16-accumulation variants** - best `amd_t16x32_f16_al_half`, geomean 2.148x over
+`pw_tiled_4x8`, 1.861x over `auto`, 21/21 shapes; about 1% above the parent, inside the 2%
+band. Every fp16-accumulation variant, this one included, fails the adversarial fp16-limits
+cases of the 2.5 record; the parent is fp32 by the SPEC correctness gate. Next fp16 arms:
+`amd_t128x128_f16_alc_sk4_half` (2.210, 18/21), `amd_t16x32_f16_alc_half` (2.110, 21/21),
+`nvidia_t16x32_f16_alc_half` (2.068, 21/21).
+
+**Per-shape oracle** (best gated variant per shape; an oracle over the variants, not a single
+variant):
+
+| shape | pw_tiled_4x8 / best | auto / best | best variant |
+|---|---:|---:|---|
+| `(196,1024,256)` | 1.45 | 1.46 | `amd_t128x128_f16_alc_half` |
+| `(196,256,1024)` | 3.02 | 2.42 | `amd_t128x128_f16_alc_sk4_half` |
+| `(196,256,2304)` | 3.74 | 2.64 | `amd_t128x128_f16_alc_sk4_half` |
+| `(196,512,1024)` | 1.88 | 2.03 | `amd_t128x128_f16_alc_sk2_half` |
+| `(196,64,384)` | 3.58 | 2.52 | `amd_t16x32_f16_al_half` |
+| `(196,96,576)` | 4.95 | 2.66 | `amd_t16x32_f16_al_half` |
+| `(25,384,4032)` | 9.35 | 6.49 | `amd_t16x32_f32_alc_sk4_half` |
+| `(289,224,1344)` | 2.47 | 1.90 | `amd_t128x128_f16_alc_sk4_half` |
+| `(3136,128,256)` | 1.41 | 1.41 | `nvidia_t128x128_f32_alc_half` |
+| `(3136,256,64)` | 1.77 | 1.77 | `nvidia_t128x128_f32_alc_half` |
+| `(3136,64,256)` | 1.43 | 1.43 | `nvidia_t32x32_f32_al_half` |
+| `(3136,64,64)` | 1.72 | 1.72 | `nvidia_t16x32_f32_alc_half` |
+| `(49,160,960)` | 6.63 | 5.61 | `amd_t16x32_f32_alc_sk4_half` |
+| `(49,2048,512)` | 1.71 | 2.41 | `nvidia_t32x32_f32_al_half` |
+| `(49,512,2048)` | 4.30 | 2.99 | `amd_t16x32_f16_al_half` |
+| `(49,512,4608)` | 6.75 | 5.02 | `nvidia_t16x32_f32_alc_sk2_half` |
+| `(49,96,576)` | 6.22 | 3.80 | `amd_t16x32_f32_alc_sk4_half` |
+| `(784,128,1152)` | 2.03 | 2.14 | `amd_t128x128_f16_alc_sk2_half` |
+| `(784,128,512)` | 1.77 | 1.78 | `nvidia_t32x32_f32_al_half` |
+| `(784,256,512)` | 1.44 | 1.45 | `amd_t128x128_f16_alc_half` |
+| `(784,512,128)` | 1.59 | 1.58 | `nvidia_t128x128_f32_alc_half` |
+
+Per-shape ratios of the parent (`amd_t16x32_f32_al_half`), with the noise band (widened to the
+observed spread where the A/A and cross-run spread exceeded 2%); the parent wins every cell:
+
+| shape | pw_tiled_4x8 / parent | auto / parent | band |
+|---|---:|---:|---:|
+| `(196,1024,256)` | 1.11 | 1.11 | 2% |
+| `(196,256,1024)` | 2.53 | 2.03 | 2% |
+| `(196,256,2304)` | 2.43 | 1.71 | 2% |
+| `(196,512,1024)` | 1.38 | 1.49 | 2% |
+| `(196,64,384)` | 3.55 | 2.50 | 2% |
+| `(196,96,576)` | 4.81 | 2.59 | 22% |
+| `(25,384,4032)` | 4.85 | 3.37 | 15% |
+| `(289,224,1344)` | 1.87 | 1.43 | 2% |
+| `(3136,128,256)` | 1.04 | 1.04 | 2% |
+| `(3136,256,64)` | 1.41 | 1.41 | 2% |
+| `(3136,64,256)` | 1.22 | 1.22 | 2% |
+| `(3136,64,64)` | 1.48 | 1.48 | 2% |
+| `(49,160,960)` | 4.75 | 4.02 | 2% |
+| `(49,2048,512)` | 1.21 | 1.69 | 2% |
+| `(49,512,2048)` | 4.22 | 2.94 | 3% |
+| `(49,512,4608)` | 5.52 | 4.11 | 3% |
+| `(49,96,576)` | 4.86 | 2.97 | 2% |
+| `(784,128,1152)` | 1.48 | 1.56 | 2% |
+| `(784,128,512)` | 1.50 | 1.51 | 23% |
+| `(784,256,512)` | 1.06 | 1.06 | 2% |
+| `(784,512,128)` | 1.24 | 1.24 | 2% |
+
+Both parent geomeans (2.122x over `pw_tiled_4x8`, 1.838x over `auto`) exceed the 1.15x campaign
+success threshold.
+
+## 5.2 Phase timing of the 1x1 parent (ablation method)
+
+SPEC asks for in-kernel shader-clock phase timing. The device's capability record reports
+api_version 1.4.354; the shader-clock extension's support on the device was not checked, and
+ablation was used for the time budget: five debug builds of the same bench, each compiled with
+one phase of the parent
+template disabled (`--env PHASE_TIMING=1 PHASE_ABLATE=<phase>`, a debug-only template path that
+the default build does not take).
+
+What each ablation removes - stated exactly, because the ablations overlap (verified by
+generating the parent variant per phase with the bench's own generator flags and counting
+opcodes in the resulting SPIR-V):
+
+- FETCH replaces the input and the weight loads with constants; the staging and the MMA still
+  run (OpImageFetch 11 -> 3 in the generated SPIR-V; the three remaining are drain-side).
+- STAGE skips the shared-memory stores - and, because the fetched fragments become dead code,
+  the compile-time optimizer also removes the input/weight fetches (OpImageFetch 11 -> 3,
+  shared OpStore 12 -> 0, already at SPIR-V level). The STAGE share therefore covers staging
+  plus fetch; subtracting the fetch-only share bounds the staging store at roughly 34%.
+- SYNC skips only the K-loop and post-loop `memoryBarrierShared(); barrier();` pairs
+  (OpMemoryBarrier 4 -> 2, OpControlBarrier 4 -> 2; the two remaining pairs are in the drain
+  passes); fetch, staging and MMA all still run.
+- MMA skips the whole `mma_step`: the cooperative-matrix loads from shared memory and the
+  multiplies (OpCooperativeMatrixLoadKHR 12 -> 0, OpCooperativeMatrixMulAddKHR 8 -> 0). The
+  fetch and the shared stores still run, so the MMA share covers the shared-memory reads plus
+  the multiply.
+- DRAIN skips the drain passes and keeps one accumulator store plus a shared read to keep the
+  MMA live (OpCooperativeMatrixStoreKHR 2 -> 1, three epilogue fetches and one barrier gone).
+  The parent's second accumulator (`MMAS_PER_SG_N` = 2) is dead in this build, but its multiply
+  chain is NOT eliminated in the generated SPIR-V (8 OpCooperativeMatrixMulAddKHR remain);
+  whether the driver's ISA compiler removes it is unverified.
+
+Each phase ran its own device session: two interleaved rounds of the ablated binary and the
+canonical binary (un-ablated parent) on the same phase-timing collection (21 shapes, two arms),
+`--validation_mode=none`, pinned clocks, canonical driver verified after every phase. The phase
+share is (canonical parent - ablated parent) / canonical parent, both medians from the same
+session. Ablation shares, two interleaved rounds per phase, locate only.
+
+Protocol deviations from the session rules, disclosed: two rounds per phase instead of three
+(note 40's reduction was accepted to keep the board schedule); no 60 s idle before a session and
+no 10 s between runs (the loop script has no sleeps); the ablated binary always ran first within
+each round, the order never alternated; no MIF/INT pin readback at session time - the during-run
+clock evidence is the observed GPU clock, at the pinned maximum in every entry of all runs, and
+a post-session readback (GPU fully pinned, MIF/INT maxes pinned) is recorded in the local
+artifacts. The runs are recorded in `task5-2/phase_runs.csv` (local) with the
+session/valid/binary/driver columns.
+
+Build verification: the five ablated benches have five distinct digests, and the default-env
+rebuild at committed HEAD reproduces the canonical bench digest byte for byte - the
+instrumentation changes nothing in the shipped shaders. The `pw_tiled_4x8` control arm is not
+instrumented in either binary and agrees between the two binaries of each session (mean
+deviation 0.8-1.4% per phase; worst single cell 15.3%, a small-time cell, consistent with the
+two-run median spread). An earlier independent pass that compared the ablated binaries against
+the 4.0 session medians (cross-session) reproduced every phase share within 0.6 percentage
+points.
+
+Phase cost as a share of the parent route time (per-shape values in
+`phase_shares_xs.csv`, local artifact; positive = ablation made the kernel faster):
+
+| ablation | mean | median | what its removal covers |
+|---|---:|---:|---|
+| STAGE | 40.7% | 42.9% | shared stores + the fetches (dead-code eliminated with them); 24.6-51.2% across shapes |
+| MMA | 37.4% | 37.7% | shared reads + multiply; 22.4-55.5% across shapes |
+| DRAIN | 18.5% | 22.6% | epilogue; concentrated on the 56x56-plane cells (23-42%), near zero on several 196/289/784-plane cells |
+| FETCH | 6.2% | 5.4% | input/weight loads; 13.6% at most |
+| SYNC | 1.4% | 1.3% | K-loop barriers; noise-level, several cells negative |
+
+The five shares are independent measurements against the full kernel and do not add to 100%
+(their per-shape sum averages 104%, range 76-122%: removing one phase also hides stalls that
+another phase would cause).
+
+Reading, with the confounds stated: STAGE and MMA are entangled with their neighbours - the
+stage share includes the fetch (~6%), the mma share includes the shared-memory reads - so the
+measurements do not cleanly separate "staging" from "multiply", and the earlier reading
+"the bottleneck is staging, not the matrix multiply" is withdrawn as unsupported. What the
+measurements do establish: the K-loop barrier is free (SYNC ~1%), the epilogue costs a fifth on
+small-plane shapes, and the remaining kernel time is split between the fetch+staging-store path
+(~41% together) and the shared-read+multiply path (~37% together) without a clean split between
+them; where the true bottleneck lies inside that data path is UNVERIFIED, and candidate choice
+from these numbers alone would be premature. The debug-only ablation code contains deliberate
+races and is never shipped: ABLATE_DRAIN stores an accumulator to shared without a barrier after
+the last multiply's reads (write-after-read) and, in multi-subgroup variants, every subgroup
+stores the same elements; its `imageStore` guard is a many-writer same-value race; ABLATE_SYNC
+removes the barriers by design.
+
+## 7.2 FP16 workload baseline (ten CI models)
+
+Twelve traced executions per model (first dropped), ETDump per model, aggregated with
+`survey-tools/aggregate.py` (the desktop survey's families; an `m51` device entry added there).
+ic4 is exported with random weights (weights do not affect time shares); the deviation is recorded
+with 7.1. The desktop reference is the owner's four-GPU FP16 survey (mean over 10 models x 4
+desktops); the M51 primary metric is the same shape - the **mean of per-model shares** - with the
+share of summed GPU shader time as the second column.
+
+**Category shares** (primary: mean of per-model shares; secondary: share of summed time;
+desktop: mean of per-model shares):
+
+| category | M51 mean | M51 summed | desktop mean |
+|---|---:|---:|---:|
+| convolution | **88.6%** | 92.1% | 87.3% |
+| linear/matmul | 4.8% | 1.1% | 3.3% |
+| layout/data movement | 2.9% | 3.0% | 4.9% |
+| elementwise | 2.7% | 3.3% | 3.4% |
+| pooling | 0.7% | 0.5% | 1.1% (pooling+other) |
+| other | 0.2% | 0.1% | (with pooling) |
+
+**Top shaders** (share of a model's GPU shader time, averaged over the ten models - absent
+models count zero; `n` = models dispatching it; desktop reference in the last columns):
+
+| shader | M51 mean (n) | M51 summed | desktop mean (n) |
+|---|---:|---:|---:|
+| `conv2d_gemm_texture2d_half` | **32.5%** (5) | 33.8% | 26.6% (5) |
+| `conv2d_pw_tiled_bufw_half` | 16.3% (8) | 9.5% | 20.4% (8) |
+| `conv2d_2x2x8_border_half` | 12.0% (7) | 25.8% | 18.5% (9) |
+| `conv1d_clamp_half` | 8.7% (1) | 4.2% | 8.7% (1) |
+| `conv2d_pw_tiled_4x8_bufw_half` | 5.4% (8) | 4.7% | 4.9% (8) |
+| `conv2d_1x1x4_half` | 5.2% (4) | 6.7% | 3.0% (4) |
+| `linear_vec_bias_tile_row_1...` | 4.8% (7) | 1.1% | 3.3% (7) |
+| `conv2d_2x2x4_border_half` | 4.0% (8) | 5.5% | - |
+
+**Kernel-kind shares of convolution time** (summed over the models; classification: dims-1
+convolutions are 1D, groups = Cin are depthwise, then kernel x stride x dilation; desktop
+reference = one desktop GPU of the owner's survey):
+
+| kind | M51 | desktop |
+|---|---:|---:|
+| 3x3 s1 | **45.1%** | 37.3% |
+| 1x1 | 15.4% | 23.5% |
+| 1x7/7x1 | 14.4% | 9.5% |
+| 3x3 dilated | 7.4% | 18.0% |
+| 3x3 s2 | 5.9% | 3.5% |
+| 1x3/3x1 | 5.7% | 3.4% |
+| 1D | 5.1% | 3.8% |
+| depthwise | 0.2% | 0.2% |
+| other | 0.9% | 0.9% |
+
+**Kind x K class** (share of the summed GPU shader time):
+
+| kind | K<256 | 256-1k | 1k-4k | 4k-8k | >=8k |
+|---|---:|---:|---:|---:|---:|
+| pointwise | 1.4% | 4.9% | 9.1% | - | - |
+| im2col+gemm | - | 1.3% | 31.0% | 4.1% | 1.7% |
+| direct | 0.8% | 27.0% | 7.4% | 3.5% | 2.5% |
+| 1d | 0.0% | - | 1.8% | 1.3% | 1.4% |
+| 1d-pointwise | - | - | 0.5% | - | - |
+| depthwise | 0.2% | - | - | - | - |
+| winograd | - | - | 0.1% | - | - |
+
+**WMMA-candidate share:** configurations meeting the candidate criteria (SPEC.md) hold **89.7%**
+of the summed GPU shader time. Per model: resnet18 95.3%, resnet50 94.6%, ic3 95.9%, ic4 96.6%,
+edsr 83.1%, dl3 97.1%, w2l 96.9%, densenet161 76.9%, mv2 64.8%, mv3 24.1% (mv3's squeeze-excitation
+convolutions run at M=1; depthwise convolutions are not dense GEMMs).
+
+Two workload facts shape the rest of the campaign:
+
+- dl3's dilated 3x3 convolutions hold 51% of dl3's GPU shader time. They are candidates by the
+  arithmetic but the im2col routing rejects dilation != 1, so they run `direct`; lowering them is
+  out of scope of the k-k gate (9.2) and is recorded as future work.
+- The largest convolution configuration on the device is edsr's 3x3 64->64 at 224x224 output
+  (GEMM M=50176, N=64, K=576), 74.3% of edsr's GPU shader time, followed by 3x3 64->256 at the
+  same output plane (M=50176, N=256, K=576). Neither is among the eight desktop k-k gate shapes;
+  the 9.2 gate and timing shape sets are augmented with the M51-heavy shapes (9.2 section).
+
+**Across precisions** (same ten models, same twelve-execution protocol; INT8 is nine models -
+w2l has no quantized export recipe; mean of per-model shares):
+
+| | FP16 | FP32 | INT8 |
+|---|---:|---:|---:|
+| convolution | 88.6% | 89.0% | 78.8% |
+| top convolution shader | `gemm_texture2d` 32.5% | `gemm_texture2d` 31.1% | `q8ta_conv2d_pw` 65.2% |
+| second | `pw_tiled_bufw` 16.3% | `pw_tiled_4x8_bufw` 25.8% | `q8ta_im2col` 8.1% |
+| third | `2x2x8_border` 12.0% | `2x2x8_border` 11.2% | `q8ta_dequantize` 5.0% |
+
+The convolution share is stable across precisions (FP16 88.6%, FP32 89.0%), so the campaign's
+opportunity is not an FP16-routing artifact. The FP32 mix shifts toward the baseline pointwise
+shader: `pw_tiled_4x8_bufw` holds 25.8% of FP32 shader time (5.4% in FP16) because the
+buffer-write pointwise variant is FP16-only - in FP32 deployments the pointwise convolutions
+run the THRESHOLDS baseline, which the 4.0 parent replaces. INT8 1x1 convolution
+(`q8ta_conv2d_pw`, 65.2%) is out of scope by the SPEC stage table; the share is recorded to
+quantify what a future INT8 stage would address.
+
+## 7.3 Workload top-up: the ten heaviest uncovered 1x1 shapes
+
+The 4.0 selection set covers 21 1x1 shapes; the strict exact-shape matching of 7.4 leaves the
+rest of the workload census unmatched. This task measures the ten heaviest FP16 stride-1 1x1
+shapes of the 7.2 census that the timed set does not cover, ranked by summed ETDump device
+time. The ranking filter (kernel 1x1, stride 1) also admits two w2l 1D-pointwise entries
+(dims 1, the `conv1d_pw` route); they rank 12th and 13th among the uncovered shapes, below
+every shape taken, so the top ten are all 2D 1x1 convolutions - the next uncovered 2D shape,
+`(289,128,1024)`, ranks 11th.
+Labels are (output plane, Cout, Cin). The cases come from the same generator as the rest of
+the campaign (`gen_pw_coopmat_cases.py`, the `m51_extra_*` builders; the four committed case
+files are the gate full-grid, gate reduced-grid, timing and A/A collections).
+
+**Gate:** the 4.0 parent (`amd_t16x32_f32_al_half`) on all ten shapes, bias and fused-residual
+epilogue, full and reduced grid, ten repetitions each. 20/20 runs exit 0 with empty stderr,
+1200/1200 entries PASS across 400 parent dispatches, the driver is canonical after every
+repetition, and the post-gate readback shows every pin held.
+
+**Timed session**, same protocol as 8.1 (pins verified in every entry, a 60 s idle before the
+session and 10 s between runs, A/A open and close, five rounds with the arm order rotated,
+driver canonical after every run, post-session readback): arms `auto`, `pw_tiled_4x8` and the
+parent. 150 rows in the run record, zero invalid; the record and every number of this section
+are (re)produced by `tools/extra73_analysis.py` (local).
+
+**A/A:** open geomean 1.0009, worst cell 1.0083 - inside the band. Close 0.9955 with one cell
+outside the +-2% band: `(784,512,2048)` at 0.9412, the position-in-sequence drift of the
+baseline arm that 4.0 records on high-occupancy shapes; that cell's band widens to its own A/A
+deviation (5.9%, listed as 6% in the table). The A/A values are computed from the A/A JSONs,
+which are not rows of the runs record.
+
+| shape | `pw_tiled_4x8` / parent | `auto` / parent | band |
+|---|---:|---:|---:|
+| `(64,256,1536)` | 4.60 | 3.29 | 2% |
+| `(64,384,1536)` | 4.32 | 3.11 | 2% |
+| `(144,192,768)` | 3.76 | 2.31 | 13% |
+| `(289,192,1024)` | 2.40 | 1.97 | 3% |
+| `(289,384,1024)` | 1.31 | 1.60 | 2% |
+| `(784,256,1024)` | 0.99 | 0.99 | 2% |
+| `(784,512,2048)` | 0.77 | 0.76 | 6% |
+| `(784,1024,256)` | 1.06 | 1.06 | 2% |
+| `(784,2048,512)` | 0.84 | 0.84 | 2% |
+| `(784,2048,1024)` | 0.79 | 0.79 | 2% |
+
+Geometric means: **1.621x over `pw_tiled_4x8`, 1.445x over `auto`** - but the mean is carried
+by the six winning cells (1.06-4.60x, each beyond its band on both baselines). The negative
+finding is a stable loss region: on the 784-plane dense cells with both Cout >= 512 and
+Cin >= 512 - `(784,2048,512)`, `(784,2048,1024)`, `(784,512,2048)` - the parent loses to the
+buffer-write pointwise shader at 0.77-0.84x, with per-run spreads under 1.2% on both arms: a
+stable property of the region, not noise. `(784,256,1024)` is a borderline tie (0.99) and
+`(784,1024,256)` a marginal win (1.06). The routing rule of the desktop note therefore keeps
+the dense 784-plane class on the stock route, and 7.4 applies the same rule to these shapes
+(losers stay on stock).
+
+## 7.4 End-to-end projection (1x1 and kxk parents)
+
+Projection, lower bound. Each measured ratio is applied to every ETDump layer whose shape exactly
+matches a measured case; every other layer keeps its ETDump time. The reduction is of the whole
+model's GPU shader time, not only of convolution. This is a projection computed from the local
+ETDump aggregation and the two run records; it is not a model run. Four columns:
+
+- **1x1 only**: the 4.0 parent ratio vs `auto` (per-cell median of `gpu_timestamp_route_us`) on
+  the 31 measured 1x1 shapes (the 4.0 selection set plus the 7.3 workload top-up), matched by
+  `(hout*wout, Cin, Cout)` at stride 1 (stride-2 1x1 layers do not match). The ETDump layers
+  ran the routed pointwise shaders (`conv2d_pw_tiled_bufw_half`,
+  `conv2d_pw_tiled_4x8_bufw_half`) - the route `auto` resolves to - so `auto` is the baseline
+  the projection must beat; the earlier version of this table credited
+  `pw_tiled_4x8` / parent, which overstates the gain wherever `pw_tiled_4x8` is the slower
+  stock arm (e.g. `(64,256,1536)`: 3.29x vs `auto`, 4.60x vs `pw_tiled_4x8`). The
+  `pw_tiled_4x8`-based values are kept as a labelled secondary column. Timing labels are
+  (plane, Cout, Cin), so the lookup swaps the label's channel pair; the version committed
+  before the 7.3 extension also applied the labels unswapped, pairing every asymmetric layer
+  with its transposed cell's measurement - corrected here (symmetric shapes and every kxk
+  cell are unaffected).
+- **1x1 + kxk**: additionally the fp32 kxk parent (`amd_t16x32_f32_alc_sk2_i2c`) ratio vs `auto`
+  on the 14 measured kxk shapes, matched by kernel, stride, Cin, Cout and input/output planes.
+- **1x1 + kxk vs best stock**: same matches, but each kxk layer is credited
+  min(auto, direct, im2col) / parent (the 1x1 layers keep the `auto` baseline). This separates
+  the cooperative-matrix gain from what a routing fix alone (today's `auto` picks the slow
+  `im2col` route on M51) would deliver.
+
+Shapes where the parent loses stay on the stock route, as a routing rule would: on the kxk side
+vs `auto` the three 3x3 64-channel large-plane shapes (0.45-0.67), vs best stock additionally
+`3x3 1024-256 28x28` (0.83 of `direct`; dl3's non-dilated layer); on the 1x1 side the four
+dense 784-plane shapes of 7.3 (0.76-0.99, section 7.3). "Matched" counts the credited layers
+only; the raw exact-shape matches, including losers kept on stock, are dl3 12 (1x1) and 3 (kxk),
+resnet18 and resnet50 5 (kxk) each, and equal the credited counts for every other model.
+
+| model | 1x1 matched | 1x1 reduction | 1x1 reduction (`pw_tiled_4x8` base) | kxk matched | 1x1 + kxk | 1x1 + kxk vs best stock |
+|---|---:|---:|---:|---:|---:|---:|
+| resnet18 | 0 | 0.00% | 0.00% | 4 | 73.36% | 54.27% |
+| resnet50 | 12 | 6.28% | 6.55% | 4 | 62.18% | 46.90% |
+| mv2 | 3 | 15.26% | 17.55% | 0 | 15.26% | 15.26% |
+| mv3 | 1 | 4.67% | 5.59% | 0 | 4.67% | 4.67% |
+| ic3 | 1 | 2.21% | 2.86% | 1 | 13.60% | 11.28% |
+| ic4 | 4 | 5.58% | 6.02% | 2 | 22.05% | 15.57% |
+| densenet161 | 0 | 0.00% | 0.00% | 2 | 13.26% | 13.25% |
+| dl3 | 8 | 0.94% | 0.94% | 2 | 9.97% | 1.73% |
+
+The 1x1 column is still a strict lower bound (exact-shape matching, stride-1 only), but the
+top-up and the two corrections move it substantially. mv2's and mv3's project layers - the
+2.5-4.0x cells of 4.0 - now land on the right layers and dominate those models' columns;
+resnet50 matches twelve layers at 1.04-2.94x; the 7.3 top-up supplies ic3's single cell (2.3x)
+and four ic4 cells (1.6-3.3x). dl3 matches eight credited cells but all sit near unity
+(1.04-1.51x): its dense large-Cin 784-plane cells are the 7.3 losers and stay on stock, so its
+1x1 column stays under 1%. resnet18 has no stride-1 1x1 layers and densenet161's remain outside
+the measured set. The kxk column changes the picture as before: resnet18/50
+match their im2col-routed 3x3 stack - 128/256/512 channels at 28/14/7 planes, ratios 3.7-11.4x
+vs `auto` - plus one stride-2 layer each (resnet18 256->512, resnet50 512->512); the remaining
+stride-2 convolutions have no measured case. mv2/mv3 gain nothing from kxk because their 3x3
+convolutions are depthwise (out of scope by the SPEC stage table). The vs-best-stock column shows
+the split the coordinator asked for: roughly a third to a half of the resnet18/50 headline is a
+routing fix (switching `auto`'s im2col picks to `direct`), the rest is the cooperative-matrix
+gain over the best stock route (1.2-5.9x on the matched layers). dl3's kxk gain shrinks to 1.7%
+because its matched 1024->256 layer loses to `direct` and only the 128->128 layer (1.2x vs
+`direct`) is credited. The projection bounds what routing the measured shapes into these models
+would save today; a session covering each model's own shape census (939 conv configs in the
+ETDump aggregation) would raise the 1x1 column toward the 7.2 opportunity (1x1 is 15.4% of FP16
+conv GPU time). Recomputation: `tools/e2e_projection.py` over `survey-conv-shapes.csv`,
+`survey-runs.csv`, `timing/runs.csv`, `task7-3/results/extra_runs.csv` and `kk-gate/kk_runs.csv`
+(local artifacts).
+
+## 8.1 Final timed session (both parents, interleaved)
+
+The final tables of this campaign come from one interleaved session. The session binary is the
+canonical bench of this campaign, first built before the 4.0 session and unchanged since; the
+device copy's identity is recorded in the local run records. The corresponding code state is
+the last code commit, `45e0e1f445`: the host rebuild after the 5.2 ablation work - made in
+place from the worktree, not from an exported commit - reproduces that binary byte for byte,
+and every commit after `45e0e1f445` touches only this results file and the desktop note, so
+the session binary is code-identical to it.
+
+Protocol: 35 cases in one session - the 21 1x1 selection shapes with arms `auto`,
+`pw_tiled_4x8` and the 1x1 parent, and the 14 k x k shapes (9.2 below) with arms `auto`,
+`direct`, `im2col`, the k x k parent and the k x k fp16 best. Five rounds; within each case the
+arm order is rotated per round (`arm[(r+i) mod n]`), so no arm holds the same position in
+consecutive rounds. A/A opens before and after the rounds (the per-class stock route executed
+twice within one invocation); a 60 s idle before the session and 10 s between runs. All runs
+exit 0 with empty stderr; the driver is verified canonical after every run; the observed GPU
+clock equals the pin in every entry of every run, and the post-session readback shows every pin
+held. The run records are `task8-1/final_runs.csv` (local) with the full columns; zero invalid
+rows.
+
+**A/A:** open geomean 0.9969, close 0.9997 - both inside the 1% band. Cells outside +-2%: the
+open only - `196,256,1024` (-2.4%) and `784,128,1152` (-2.7%); none in the close. The A/A
+values are computed from the A/A JSONs, which are not rows of the runs record.
+
+Noise bands are per cell `max(2%, cross-run spread of the per-run ratio)`; the widened cells
+are listed in the tables. Metric as in 4.0: per-case p50 of the GPU-timestamp route time,
+per-cell median over the five rounds.
+
+**Final headline ratios (geometric means):**
+
+> **1x1 parent `amd_t16x32_f32_al_half`: 2.103x over `pw_tiled_4x8`, 1.850x over `auto`**,
+> 21/21 shapes, winning every cell beyond its band on both baselines.
+> **k x k parent `amd_t16x32_f32_alc_sk2_i2c_half`: 3.39x over `auto`, 1.67x over the best
+> stock route** (min of `auto`, `direct`, `im2col` - `direct` on 12 of 14 shapes, the two
+> exceptions being shapes where `auto` resolves to `direct`), 14/14 shapes.
+> **k x k fp16 best `amd_t128x128_f16_alc_sk4_i2c_half`: 3.69x over `auto`, 1.82x over the
+> best stock route.**
+
+All three exceed the 1.15x threshold, on both baselines for the 1x1 parent.
+
+**1x1 per-shape table** (`pw_tiled_4x8` / parent and `auto` / parent):
+
+| shape | pw_tiled_4x8 / parent | auto / parent | band |
+|---|---:|---:|---:|
+| `49,160,960` | 4.74 | 4.03 | 5% |
+| `49,2048,512` | 1.20 | 1.70 | 4% |
+| `49,512,2048` | 4.15 | 2.93 | 17% |
+| `49,512,4608` | 5.50 | 4.09 | 16% |
+| `49,96,576` | 4.84 | 2.97 | 2% |
+| `196,1024,256` | 1.11 | 1.11 | 2% |
+| `196,256,1024` | 2.53 | 2.03 | 3% |
+| `196,256,2304` | 2.39 | 1.69 | 4% |
+| `196,512,1024` | 1.40 | 1.51 | 6% |
+| `196,64,384` | 3.53 | 2.48 | 9% |
+| `196,96,576` | 4.16 | 2.62 | 22% |
+| `25,384,4032` | 4.81 | 3.76 | 13% |
+| `289,224,1344` | 1.87 | 1.44 | 10% |
+| `784,128,1152` | 1.47 | 1.56 | 5% |
+| `784,128,512` | 1.50 | 1.52 | 16% |
+| `784,256,512` | 1.05 | 1.06 | 2% |
+| `784,512,128` | 1.25 | 1.24 | 2% |
+| `3136,128,256` | 1.04 | 1.04 | 2% |
+| `3136,256,64` | 1.41 | 1.41 | 2% |
+| `3136,64,256` | 1.22 | 1.22 | 2% |
+| `3136,64,64` | 1.48 | 1.48 | 2% |
+
+**k x k per-shape table** (the parent column and the fp16 best column; `best stock` is
+`direct` everywhere, counting the two `auto`-resolves-to-`direct` shapes):
+
+| shape | auto / parent | best stock / parent | best stock / fp16 best | band |
+|---|---:|---:|---:|---:|
+| `1x7 192-224 17x17` | 4.62 | 1.89 | 2.29 | 12% |
+| `1x7 224-256 17x17` | 4.28 | 1.91 | 2.56 | 2% |
+| `3x3 1024-256 28x28` (dl3 layer, non-dilated) | 1.96 | 0.82 | 1.73 | 11% |
+| `3x3 128 28x28` | 3.65 | 1.21 | 1.51 | 2% |
+| `3x3 192-48 14x14` | 2.35 | 2.35 | 2.16 | 2% |
+| `3x3 192-48 28x28` | 1.80 | 1.78 | 1.60 | 2% |
+| `3x3 256 14x14` | 7.27 | 2.58 | 3.59 | 2% |
+| `3x3 448-384 5x5` | 23.36 | 4.19 | 2.51 | 15% |
+| `3x3 512 7x7` | 11.47 | 5.94 | 6.33 | 2% |
+| `3x3 64 224x224` | 0.45 | 0.45 | 0.40 | 2% |
+| `3x3 64 56x56` | 0.61 | 0.61 | 0.53 | 2% |
+| `3x3 64-256 224x224` | 0.67 | 0.67 | 0.87 | 2% |
+| `3x3 s2 256-512 14x14` | 10.91 | 2.25 | 2.16 | 2% |
+| `3x3 s2 512 14x14` | 11.42 | 3.37 | 3.59 | 2% |
+
+The parent wins ten of fourteen k x k cells against the best stock route beyond the band, the
+fp16 best eleven of fourteen; the losses are the same Cin=64 large-plane shapes as in 9.2 (plus
+`3x3 1024-256 28x28` for the parent), and the routing implication of 9.2 is unchanged.
+
+**Cross-session agreement.** Against the 4.0 selection session and the 9.2 k x k session,
+per-cell ratios reproduce: every k x k parent cell within 1.2% except `3x3 s2 256-512 14x14`
+against the best stock route (+2.8%); on the fp16 best column the same shape moves +2.1% -
+every other fp16 cell within 1.1%. On the 1x1 side every cell within 1.7% except `196,96,576`
+(4.81 -> 4.17, the cell whose baseline arm carries a cross-run spread of a quarter in both
+sessions - inside its widened band) and `25,384,4032` against `auto` (3.37 -> 3.76): its `auto` arm is bimodal in both
+sessions (per-run times cluster at two levels about 13%
+apart, and the five-run median flips between them), so the 4.0 value is itself unstable; the
+`pw_tiled_4x8` column of that cell reproduces within 0.9%. Geomeans: 2.122 -> 2.103 (-0.9%)
+and 1.838 -> 1.850 (+0.7%) for the 1x1 parent; the k x k geomeans are unchanged to two
+decimals. The selection sessions' numbers stand, and with them the 7.4 projections.
+
+## 8.3 Stage-2 input: which convolution family to take first
+
+Ranked by share of convolution time in the 7.2 workload (ten CI models, FP16): 3x3 s1 45.1%,
+1x1 15.4%, 1x7/7x1 14.4%, 3x3 dilated 7.4%, 3x3 s2 5.9%, 1x3/3x1 5.7%, 1D 5.1%, depthwise 0.2%.
+Of the three stage-2 families, the order to take them:
+
+1. **im2col GEMM (non-dilated k x k, stride 1 and 2): 51.0% of convolution time** (3x3 s1 +
+   3x3 s2). Delivered by 9.2: 3.39x over `auto`, 1.67x over the best stock route on the gate
+   set, and it also covers the 1x7/7x1 family (14.4%) - the two 1x7 gate shapes run at
+   4.3-4.6x over `auto` under the same machinery. Adoption is ready except the Cin=64
+   large-plane exception below.
+2. **direct k x k**: targets exactly that exception - the Cin=64 large-plane class where the
+   im2col gather dominates and the coopmat route loses to stock (0.45-0.67x, 9.2). The class
+   holds the two largest single configurations of the workload (edsr's 3x3 64->64 and 64->256
+   at 224x224 output; 74.3% of edsr's shader time, 7.2), so a direct WMMA path there is the
+   highest-value open family.
+3. **dilated 3x3 (dl3)**: 7.4% of convolution time but 51% of dl3's shader time (7.2).
+   Mechanically ready to reuse the im2col GEMM machinery, but blocked on the im2col routing
+   rejecting dilation != 1 - a routing change on the desktop side, not a kernel change.
+
+The 1x1 family (15.4%) was stage 1 and is delivered (4.0, 8.1). The remaining families
+(1x3/3x1 5.7%, 1D 5.1%) are smaller than all of the above and use no new machinery; they are
+candidates for the same im2col path once the routing accepts them.
+
+## 9.2 The im2col GEMM stage (k x k gate and timed session)
+
+Gate collections: the desktop layer table's eight shapes plus the six M51-heavy shapes of 7.2
+(fourteen shapes, bias and fused-residual epilogue each; `3x3 1024-256 28x28` is an actual dl3
+layer - the non-dilated 3x3 1024->256 at a 28x28 plane, im2col-routed in the 7.2 census - not
+only the GEMM-equivalent of dl3's dilated 2048->256 layers), full grid and reduced grid, ten
+repetitions, plus one run of the correctness collection. Driver canonical and clocks pinned
+throughout; every stderr empty.
+
+**Gate verdict: all 32 `amd`/`nvidia` `_i2c` variants pass 10/10 on both grids** — zero failing
+dispatches across the twenty runs (896 coopmat dispatches per run). Every variant creates its
+pipeline on the device (no shared-memory overflow skips), and every K of the fourteen shapes is
+divisible by both families' K steps.
+
+**Production-path accuracy finding.** The failures in these runs are not coopmat failures: the
+`direct` route — which `auto` selects on five of the shapes — fails validation (atol 0.1,
+rtol 0.01) on four of those five: `3x3 64 56x56` (one of the desktop shapes), `3x3 64 224x224`,
+`3x3 64-256 224x224` (both epilogues) and `3x3 192-48 28x28`, with maximum absolute errors of
+0.14-0.53 against the 0.1 tolerance (1.04 on the correctness collection's gather-grid-limit
+case). The `im2col` route passes everywhere. Mismatch counts scale with the output pixel count,
+which is why the reduced grid passes. The pattern is consistent with an fp16-accumulation
+overshoot of the direct shader (the 2.5 record shows this class exceeding fp16 accumulation
+range), but the cause on this device is **UNVERIFIED**. The baseline of this section is the
+routed path as it is today, this accuracy issue included: on the K=576-class shapes the
+incumbent fast path is out of tolerance on this device, and the tolerance-holding incumbent
+route there is `im2col`.
+
+**Timed session:** five runs with rotated arm order (auto, direct, im2col, the 32 variants),
+per-case p50 of `gpu_timestamp_route_us`, per-cell median over the five runs, A/A opens of the
+fixed `im2col` route before and after. A/A geomeans 0.9996 and 1.0021 (one cell, `3x3 s2
+256-512 14x14`, at +2.1% in the second open); observed clocks match the pin in every case. One
+cell (`3x3 192-48 28x28`) carries a 6% cross-run spread of the baseline arm; its noise band is
+widened accordingly. The run records carry the full SPEC columns (session, run order, validity
+with reason, and the binary and driver digests, the driver verified canonical after every run).
+The timing is the whole convolution, gather included.
+
+**Baselines.** `auto` is the headline baseline (today's route, and the THRESHOLDS baseline), but
+it is not the best stock route: the geometric mean of time(auto)/time(direct) over the fourteen
+shapes is 2.03 — **`direct` is about 2x faster than `auto`**. On the nine shapes where `auto`
+picks `im2col`, `direct` is 1.9-5.5x faster (`3x3 448-384 5x5` 5.5x, `3x3 s2 256-512 14x14`
+5.0x, `3x3 512 7x7` 1.9x); on the five where `auto` already resolves to `direct`, the ratio is
+1.00. The best stock route is `direct` on every shape, so a routing fix alone would already
+double the k-k convolution time; every coopmat ratio against `auto` below overstates the gain
+over that routing fix by about 2x. Ratios are therefore given against `auto` and against the
+**best stock route per shape** (min of auto, direct, im2col - `direct` everywhere).
+
+**Parent selection (fp32 accumulation, by the 1x1 rule):**
+
+> **k x k parent: `amd_t16x32_f32_alc_sk2_i2c_half`.** Geomean **3.39x over `auto`**,
+> **1.67x over the best stock route**, covering all fourteen shapes.
+
+**fp16-accumulation best, reported separately:** `amd_t128x128_f16_alc_sk4_i2c_half`, geomean
+**3.69x over `auto`**, **1.82x over the best stock route**, 5.66x over `im2col`, covering all
+fourteen shapes. Like every fp16-accumulation arm it fails the adversarial fp16-limits cases of
+the 2.5 record, which is why the parent is the fp32 arm.
+
+**Per-shape table** (time(baseline)/time(variant); the parent column and the fp16 best column;
+`best stock` is `direct` on every shape; band widened to 6% on `3x3 192-48 28x28`):
+
+| shape | auto / parent | best stock / parent | best stock / fp16 best | band |
+|---|---:|---:|---:|---:|
+| `1x7 192-224 17x17` | 4.62 | 1.88 | 2.28 | 2% |
+| `1x7 224-256 17x17` | 4.26 | 1.92 | 2.56 | 2% |
+| `3x3 1024-256 28x28` (dl3 layer, non-dilated) | 1.97 | 0.83 | 1.73 | 2% |
+| `3x3 128 28x28` | 3.65 | 1.21 | 1.50 | 2% |
+| `3x3 192-48 14x14` | 2.35 | 2.35 | 2.16 | 2% |
+| `3x3 192-48 28x28` | 1.80 | 1.80 | 1.62 | 6% |
+| `3x3 256 14x14` | 7.28 | 2.58 | 3.58 | 2% |
+| `3x3 448-384 5x5` | 23.32 | 4.21 | 2.53 | 2% |
+| `3x3 512 7x7` | 11.42 | 5.94 | 6.36 | 2% |
+| `3x3 64 224x224` | 0.45 | 0.45 | 0.40 | 2% |
+| `3x3 64 56x56` | 0.61 | 0.61 | 0.53 | 2% |
+| `3x3 64-256 224x224` | 0.67 | 0.67 | 0.87 | 2% |
+| `3x3 s2 256-512 14x14` | 10.84 | 2.19 | 2.12 | 2% |
+| `3x3 s2 512 14x14` | 11.43 | 3.38 | 3.60 | 2% |
+
+The parent wins ten of fourteen cells against the best stock route beyond the noise band, and
+the fp16 best eleven of fourteen. The losses are the Cin=64 large-plane shapes: `3x3 64
+224x224`, `3x3 64 56x56` and `3x3 64-256 224x224` run at **0.45-0.67x of stock** under the
+parent (0.40-0.87x under the fp16 best) — at Cin=64 the K=576 GEMM is small relative to the
+output plane and the im2col gather dominates; the parent additionally loses `3x3 1024-256
+28x28` (0.83x), the one shape where the fp16 best still wins (1.73x). Against the
+tolerance-holding incumbent route (`im2col`) both variants win all fourteen cells, by
+1.5x-14x.
+
+**Routing implication.** A routing rule that adopts the coopmat variants must keep the
+Cin=64-large-plane shapes on `direct` - there the coopmat route is slower than stock. But the
+`direct` precision finding above applies to exactly those shapes: the route the rule must keep
+is out of tolerance there today. Adoption on those shapes is therefore blocked on resolving the
+`direct` accuracy issue; until then the choice there is `im2col` (in tolerance, 1.5-2.4x slower
+than the coopmat route) or the out-of-tolerance fast path.
+
+The next arms: fp32 `amd_t128x128_f32_alc_sk4_i2c_half` (3.38x over `auto`, 1.67x over best
+stock) and `nvidia_t128x128_f32_alc_sk4_i2c_half` (3.38x / 1.67x); fp16
+`nvidia_t128x128_f16_alc_sk4_i2c_half` (3.50x / 1.73x), `amd_t128x128_f16_alc_sk2_i2c_half`
+(3.48x / 1.71x).
+
+## 9.3 Direct k x k (large planes) and dilated 3x3: not available
+
+Both routes are conditional on the desktop pushing them, and the pushed base
+(`origin/topic/conv2d-wmma`, tip 7f0d296b0a) has neither:
+
+- **Dilated 3x3 (dl3)** cannot reach the cooperative-matrix path. The kxk coopmat multiply
+  exists only behind the im2col gather, and the runtime refuses dilation there
+  (`Conv2dGemm.cpp`, the `im2col_coopmat` route: "dilation is not 1") - the same refusal the
+  stock `should_use_conv2d_im2col` applies, as the 7.2 census recorded for dl3's dilated
+  layers. The base's own case generator treats a `3x3 dilation 2` case as an expected SKIP
+  with that phrase, so this is the pushed behavior, not an untested gap.
+- **Direct kxk on large planes (edsr)** has no route in the base: the desktop's plan lists the
+  in-kernel-gather direct kxk kernel as future work (CAMPAIGN-PLAN step 3), and nothing in the
+  pushed tree implements it. The im2col+WMMA path is the only pushed kxk coopmat route; the
+  base's im2col case collections cover exactly the eight desktop-layer-table shapes of the 9.2
+  gate - no edsr large-plane cases were pushed.
+
+Nothing to gate or time; recorded as "not available" per the task's own verify condition.
+
+## 11.1 Re-baseline on the stage-3 board (both parents, interleaved)
+
+One interleaved session on the stage-3 board, same protocol as 8.1: 45 cases - the 31
+timed 1x1 shapes with arms `auto`, `pw_tiled_4x8` and the 1x1 parent
+`amd_t16x32_f32_al_half`, and the 14 k x k shapes with arms `auto`, `direct`, `im2col`
+and the k x k parent `amd_t16x32_f32_alc_sk2_i2c_half`. Five rounds; within each case the
+arm order is rotated per round, so no arm holds the same position in consecutive rounds.
+A/A opens before and after the rounds; a 60 s idle before the session and 10 s between
+runs. All runs exit 0 with empty stderr; the driver is verified canonical after every run;
+the observed GPU clock equals the pin in every entry of every run, and the post-session
+readback shows every pin held. The run records are `task11-1/results/s31_runs.csv` (local)
+with the full columns; zero invalid rows. The session binary is the campaign's canonical
+bench, byte-identical to the 8.1 session binary.
+
+The correctness gate preceded the session: ten repetitions of the six gate collections
+(`pw_coopmat_gate_*`, `im2col_coopmat_m51_gate_*`, `pw_coopmat_m51_extra_gate_*`, both
+grids), all `--validation_only`, driver verified canonical after every repetition. Board-
+budget deviation: the sweep was filtered to the two timed parents and the baseline arms -
+the full 78-variant sweep does not fit the stage-3 board day. Verdict: zero parent
+failures across all ten repetitions and all six collections (the 1x1 parent 420/420,
+200/200 and 280/280 dispatches per collection per repetition as applicable, the k x k
+parent 280/280 in the im2col collections). The only failures are the known 9.2 `direct`
+tolerance finding: `auto` resolving to `direct` on five k x k shapes, five FAIL events per
+repetition.
+
+**A/A:** open geomean 0.9994, close 0.9978 - both inside the 1% band. Cells outside +-2%:
+open `49,96,576` (+10.5%), `196,96,576` (-7.1%), `25,384,4032` (-7.3%) and
+`784,512,2048` (+5.7%); close `25,384,4032` (-5.7%), `49,96,576` (-2.2%),
+`784,128,1152` (-2.1%) and `196,256,1024` (+2.0%). The A/A values are computed from the
+A/A JSONs, which are not rows of the runs record. Noise bands are per cell
+`max(2%, cross-run spread of the per-run ratio)`; the widened cells are in the tables.
+
+**Headline ratios (geometric means, medians of the five rounds):**
+
+> **1x1 parent `amd_t16x32_f32_al_half`: 1.940x over `pw_tiled_4x8`, 1.702x over `auto`**,
+> 31 shapes (27/31 winning cells beyond their bands on both baselines; the four dense
+> 784-plane cells lose or tie, below).
+> **k x k parent `amd_t16x32_f32_alc_sk2_i2c_half`: 3.39x over `auto`, 1.67x over the best
+> stock route** (min of `auto`, `direct`, `im2col`), 14 shapes (10/14 winning beyond their
+> bands; the losses are the Cin=64 large-plane shapes plus `3x3 1024-256 28x28`).
+
+**% of roofline bound** (useful FLOP/s against the shape's bound, `ROOFLINE.md` method):
+the 1x1 parent sits at 14-54% across the 31 shapes, the k x k parent at 7-55% across the
+14. Per-shape values in the tables; recomputable from `s31_runs.csv` with
+`tools/roofline.py`.
+
+**1x1 per-shape table** (`pw_tiled_4x8` / parent and `auto` / parent):
+
+| shape | pw_tiled_4x8 / parent | auto / parent | % of bound | band |
+|---|---:|---:|---:|---:|
+| `144,192,768` | 3.73 | 2.29 | 25% | 7% |
+| `196,1024,256` | 1.11 | 1.10 | 26% | 2% |
+| `196,256,1024` | 2.54 | 2.02 | 25% | 3% |
+| `196,256,2304` | 2.40 | 1.69 | 26% | 3% |
+| `196,512,1024` | 1.38 | 1.49 | 27% | 7% |
+| `196,64,384` | 3.55 | 2.49 | 20% | 4% |
+| `196,96,576` | 4.81 | 2.62 | 25% | 17% |
+| `25,384,4032` | 4.78 | 3.41 | 43% | 30% |
+| `289,192,1024` | 2.38 | 1.92 | 26% | 7% |
+| `289,224,1344` | 1.83 | 1.43 | 24% | 9% |
+| `289,384,1024` | 1.30 | 1.60 | 28% | 2% |
+| `3136,128,256` | 1.04 | 1.04 | 36% | 2% |
+| `3136,256,64` | 1.41 | 1.41 | 40% | 2% |
+| `3136,64,256` | 1.22 | 1.22 | 54% | 2% |
+| `3136,64,64` | 1.48 | 1.48 | 50% | 2% |
+| `49,160,960` | 4.76 | 4.03 | 21% | 3% |
+| `49,2048,512` | 1.21 | 1.71 | 50% | 2% |
+| `49,512,2048` | 4.20 | 2.93 | 50% | 16% |
+| `49,512,4608` | 5.48 | 4.08 | 45% | 2% |
+| `49,96,576` | 4.84 | 2.98 | 14% | 8% |
+| `64,256,1536` | 4.56 | 3.28 | 32% | 2% |
+| `64,384,1536` | 4.35 | 3.11 | 42% | 3% |
+| `784,1024,256` | 1.06 | 1.06 | 32% | 2% |
+| `784,128,1152` | 1.47 | 1.57 | 29% | 6% |
+| `784,128,512` | 1.50 | 1.59 | 30% | 22% |
+| `784,2048,1024` | 0.79 | 0.79 | 35% | 2% |
+| `784,2048,512` | 0.84 | 0.84 | 34% | 2% |
+| `784,256,1024` | 0.99 | 0.99 | 31% | 2% |
+| `784,256,512` | 1.06 | 1.06 | 30% | 2% |
+| `784,512,128` | 1.24 | 1.24 | 28% | 2% |
+| `784,512,2048` | 0.76 | 0.77 | 34% | 6% |
+
+**k x k per-shape table** (`auto` / parent and best stock / parent; `best stock` is
+`direct` everywhere except the shapes where `auto` resolves to it):
+
+| shape | auto / parent | best stock / parent | % of bound | band |
+|---|---:|---:|---:|---:|
+| `1x7 192-224 17x17` | 4.62 | 1.87 | 19% | 16% |
+| `1x7 224-256 17x17` | 4.26 | 1.92 | 20% | 3% |
+| `3x3 1024-256 28x28` (dl3 layer, non-dilated) | 1.99 | 0.83 | 20% | 11% |
+| `3x3 128 28x28` | 3.64 | 1.21 | 18% | 4% |
+| `3x3 192-48 14x14` | 2.36 | 2.36 | 7% | 2% |
+| `3x3 192-48 28x28` | 1.81 | 1.78 | 10% | 7% |
+| `3x3 256 14x14` | 7.28 | 2.59 | 20% | 2% |
+| `3x3 448-384 5x5` | 23.52 | 4.10 | 55% | 3% |
+| `3x3 512 7x7` | 11.43 | 5.93 | 39% | 2% |
+| `3x3 64 224x224` | 0.45 | 0.45 | 14% | 2% |
+| `3x3 64 56x56` | 0.61 | 0.61 | 14% | 2% |
+| `3x3 64-256 224x224` | 0.67 | 0.67 | 21% | 2% |
+| `3x3 s2 256-512 14x14` | 10.80 | 2.21 | 38% | 10% |
+| `3x3 s2 512 14x14` | 11.43 | 3.39 | 41% | 2% |
+
+**Losers (stage-3 targets), best stock / parent beyond the band:** on the 1x1 side
+`784,2048,1024` (0.79), `784,2048,512` (0.84) and `784,512,2048` (0.76), with
+`784,256,1024` at parity inside its 2% band (0.99); on the k x k side `3x3 64 224x224`
+(0.45), `3x3 64 56x56` (0.61), `3x3 64-256 224x224` (0.67) and `3x3 1024-256 28x28`
+(0.83, band 11%). The previous board's expected losers are confirmed on this board: 1x1 at
+784 pixels with large N/K, and k x k Cin=64 large planes, plus the known
+`3x3 1024-256 28x28`.
+
+**Cross-board agreement** (against the 8.1 session, per-cell medians): every k x k cell
+within 5% (8.1 itself reproduced the 9.2 session within 1.2%), and every 1x1 cell within
+5% except `784,128,512` against `auto` (+5.3%), inside its 22% band. Geomeans: over the 21
+shared 1x1 shapes 2.115x / 1.843x (8.1: 2.103x / 1.850x, -0.6% / +0.4%); the k x k
+geomeans are unchanged to two decimals (3.39x over `auto`, 1.67x over best stock). The
+8.1 selection numbers stand, and with them the 7.4 projections; the stage-3 work proceeds
+from this board's numbers.
+
+**Stage-3 input.** The LDS-bound operand-delivery ceiling (F1) binds the 1x1 parent
+everywhere (14-54% of bound); the k x k losers additionally carry the im2col gather and
+merge overhead (F2), so 11.4 attacks the larger workload share first after 11.2.
+
+## 11.2 B-operand dword loads (`_bcm2`, `_bcm3`): built, gated, measured - REJECTED, family closed
+
+The 11.2 probe answered the driver question first (untimed argus `wmma.cfg` capture of the
+existing `_bcm` variants): `coopMatLoad(..., ColumnMajor)` from a K-contiguous-per-N shared
+layout lowers to `ds_load_2addr_b32` dword pairs, exactly like the A operand - zero
+`ds_load_u16*` in the whole bcm_f32 kernel. Per the decision rule the BCM fix was built:
+`_bcm2` (`conv2d_pw_coopmat_amd_t16x32_f32_al_bcm2_half`), one change against the 1x1
+parent `amd_t16x32_f32_al_half` - the parent's `[k][n]` B staging becomes `[n][k]`
+(K-contiguous per output channel), loaded ColumnMajor, with the staging stores widened to
+whole `uvec4` (one packed 4-OC block x 8 IC per item, 4 full-vector stores per tile pass)
+and `_al` alignment so the staging map drops the runtime div/mod. The option is default-off
+(`kColumnMajorBFast`, suffix `_bcm2`); every existing variant's SPIR-V is byte-identical
+(md5 lists, local), and the new shader is the only addition.
+
+**Correctness gate:** ten repetitions of the six gate collections with the `_bcm2` arm added
+to the four pw grids; the im2col grids re-validate the k x k parent on the new binary.
+`_bcm2` 1240/1240 dispatches PASS (both grids, all ten repetitions), the 1x1 parent
+1240/1240, the k x k parent 560/560; the only failures are the known 9.2 `direct` tolerance
+finding (`auto` on five k x k shapes, five FAIL events per repetition, unchanged).
+
+**Timing** (interleaved session, same protocol as 11.1: 31 1x1 shapes, arms `auto`,
+`pw_tiled_4x8`, parent, `_bcm2`, order rotated per round, A/A open/close, 620 rows, zero
+invalid, A/A geomeans 0.997/0.998): the parent and both stock arms reproduce the 11.1
+session within 0.4% geomean (per-shape within 0.7% except one 14%-banded cell at +14%).
+`_bcm2` is **slower than the parent on all 31 shapes**: time ratio geomean 1.195x, per-shape
+1.011x-1.318x. Against best stock it loses on 10 shapes (the four 784/3136-plane cells
+among them, at 0.58-0.97).
+
+**Argus before/after** (same untimed run, parent and candidate, five 1x1 shapes covering
+the probe pair and the losers; kernel `08d240d6` = `_bcm2` against parent `61b5b7cd`):
+
+| metric | parent | `_bcm2` | predicted |
+|---|---|---|---|
+| ISA B-operand LDS loads | 64 `ds_load_u16_d16[_hi]` gathers per loop | zero u16; dword `ds_load_2addr_b32` | dword pairs |
+| ISA staging stores | 12 `ds_store_b128` | 12 `ds_store_b128`, zero b64 | whole-vector |
+| LDS instructions per WMMA | 10.6 | 4.58 | ~4.5 |
+| % SALU instructions | 0.079 | 0.077 | parent level |
+| VGPRs per wave (ratio) | 1.00 | 0.81 | no regression |
+| LDS cycles per instruction | 2.11 | 6.62 | ~2.1 |
+| LDS Busy | 87.0% | 93.8% | lower |
+| WMMA ops issued per cycle (ratio) | 1.00 | 0.80 | >= 1 |
+| Wave occupancy | 21.7% | 21.4% | ~same |
+
+The lowering moved exactly as designed - the LDS instruction stream per WMMA fell 2.3x and
+the SALU and VGPR regressions of the old `_bcm` variants are fixed - but each remaining LDS
+instruction costs 3.1x more cycles: the ColumnMajor dword loads from the padded `[n][k]`
+layout are bank-conflict-bound, so LDS Busy rises and the WMMA rate falls 20%. The
+store-side widening (b64 -> b128, vs the old `_bcm`) barely moved the cycles-per-instruction
+(7.01 -> 6.62 in the probe-vs-candidate comparison), so the conflicts are on the load side.
+
+**Verdict: rejected.** A change that moves its target metric the wrong way is rejected even
+before the end-to-end loss (1.195x). Both halves of the 11.2 hypothesis are now measured:
+the u16 gather is *not* the limiter (2.11 LDS cycles per instruction, conflict-free), and
+dword-pair loads from a transposed shared layout are conflict-bound on this device. The
+A/B role-swap alternative is contraindicated by the same evidence - its input-as-B loads
+would be ColumnMajor from the same padded 2D layout. The 1x1 family records one gated
+candidate below the 2% stop threshold; the next 1x1 candidate (11.3) targets LDS ops per
+WMMA by fragment amortization (more fp32 accumulators per wave) instead of load width,
+keeping the parent's conflict-free load pattern. The `_bcm2` shader stays in-tree,
+default-off and unrouted.
+
+**Note-6 iteration (`_bcm3`, odd-dword B row stride): load walk fixed, store walk still
+conflicted - 11.2 closed.** The one allowed iteration of the family (notes 5-6) tested the
+bank-conflict hypothesis directly: B moved into its own `shared uint` region with a
+17-dword row stride (odd, so the ColumnMajor load walk is conflict-free), staged by
+dword stores, keeping the whole-vector global fetch and `_al`; the XOR-swizzle
+alternative of the note is not implementable through the single-base+stride
+`coopMatLoad` interface. Every existing variant's SPIR-V stays byte-identical; the new
+`_al_bcm3` variant is the only addition (md5 lists, local). An early gate failure was a
+host bug (the staging map and fetch sections were not compiled under the BCM3 ifdef,
+leaving B half-uninitialized), fixed before any measurement; after the fix the gate is
+ten reps of the four pw collections, filtered to the candidate and the parent: 1240/1240
+dispatches PASS for `_bcm3` and 1240/1240 for the parent.
+
+The argus before/after (same untimed run, parent `61b5b7cd` vs `_bcm3` `98459994`, the
+same five 1x1 shapes as the `_bcm2` capture) shows the load side fixed and the store
+side still conflicted:
+
+| metric | parent | `_bcm3` | note-6 criterion |
+|---|---|---|---|
+| ISA B-operand LDS loads | u16 gathers | zero u16; 24 dword `ds_load_2addr_b32` | zero u16 |
+| LDS instructions per WMMA | 10.6 | 5.13 | - |
+| LDS cycles per instruction | 2.12 | 4.98 | ~2.1 |
+| LDS Busy | 87.9% | 91.3% | lower |
+| WMMA ops issued per cycle (ratio) | 1.00 | 0.92 | >= 1 |
+| VGPRs per wave (ratio) | 1.00 | 0.79, no spill | no regression |
+| shared per workgroup (ratio) | 1.00 | 0.90 | - |
+| Wave occupancy | 23.9% | 25.4% | - |
+
+The ColumnMajor load walk is conflict-free and the LDS instruction count per WMMA
+halves, but the staging-store walk still steps 4 dwords in k against the 17-dword n
+stride (4 x 17 = 68 dwords = 4 mod 32 per row group): the same 4-way bank conflict, now
+on the merged dword stores. LDS Busy rises above the parent and the WMMA rate falls 8%,
+so LDS cycles per instruction stay far from the ~2.1 criterion. Per note 6, one capture
+that does not support the hypothesis closes the family: 11.2 is closed with no further
+tuning, and the timing session is skipped - a candidate whose target metric moved the
+wrong way is rejected before timing. The `_bcm3` shader stays in-tree, default-off and
+unrouted.
+
+The B-operand family ends with two measured negative results: the parent's u16 gather is
+conflict-free (2.12 LDS cycles per instruction), and both transposed stagings pay more in
+bank conflicts than the instruction-count saving returns - load-side in `_bcm2`,
+store-side in `_bcm3`. dword-pair B delivery is reachable on this device but not
+profitable while the staging must pass through shared memory in a 2D layout.
+
+## 11.4 Fast-gather im2col (division-free pixel decode): built, gated, measured - ADOPTED
+
+The kk losers of 11.1 are the Cin=64 large-plane shapes, where the stage-1 SQTT evidence puts
+~half the route time in the `conv2d_im2col` gather, ALU-bound on index math (VALU Busy 107.9%,
+SALU Busy 30.4%, zero L2/DRAM stall pressure). The 11.4 candidate is one default-off change
+against the kk parent `amd_t16x32_f32_alc_sk2_i2c_half`: a `_fast` variant of the gather
+shader, selected by a host `fast_gather` flag on the `im2col_coopmat` route, with three parts:
+
+- **grid re-layout** to (k4, tile-local output row, output column): the runtime-divisor pixel
+  decode (`m_local / W_out`, `% W_out`, with `W_out` UBO-derived) is structurally gone; the
+  row and column come straight from `gl_GlobalInvocationID`;
+- **spec constants** for the kernel geometry and `Cin_padded` (all shape-independent): the
+  K-index decode divisions become constant-divisor strength reductions after specialization;
+- **no `round_to_f16` emulation**: the gather is a pure fp16-to-fp16 copy (a `texelFetch` of an
+  rgba16f texture stored unmodified, plus an exact 0.0 fill for out-of-range taps), so the
+  mantissa/subnormal/overflow/NaN emulation the codegen injects into every rgba16f store is
+  pure overhead here. **Rounding change:** the fast path skips the `round_to_f16` emulation on
+  the gather stores; for this lossless copy the written values are identical, and the k x k
+  gate passed 10/10 at the unchanged tolerances (below), which is the condition set for it.
+
+Every existing variant's SPIR-V is byte-identical (md5 lists, local); the three new
+`conv2d_im2col_{texture2d,texture3d,buffer}_half_fast.spv` are the only additions.
+
+**Correctness gate** (note-4 scope: the two im2col collections only, filtered to the parent
+and the candidate, ten repetitions): candidate 560/560 dispatches PASS, parent 560/560, at
+the unchanged tolerances - the rounding change rides on this gate.
+
+**Timing** (interleaved session, 14 kk shapes, arms `auto`, `direct`, `im2col`, parent,
+candidate, order rotated per round, A/A open/close geomeans 0.999/1.004, 350 rows, zero
+invalid): the parent and all stock arms reproduce the 11.1 re-baseline (parent drift geomean
+1.000, per-shape 0.992-1.012). The candidate is **faster than the parent on 13 of 14 shapes**:
+time-ratio geomean 0.930, range 0.815-1.008, with the gains concentrated exactly on the
+gather-bound losers: `3x3 64 224x224` 0.815, `3x3 64 56x56` 0.905, `3x3 64-256 224x224`
+0.924. The sole regression is `3x3 1024-256 28x28` at 1.008 - noise-level, and the shape
+where the gather is the smallest share of the route. Against best stock the kk losers move to
+0.553 / 0.669 / 0.725 / 0.829 (from 0.449 / 0.606 / 0.669 / 0.835); the candidate remains
+behind stock on those four (the remaining gap is the GEMM itself, which the stage-1 evidence
+showed to be LDS-limited with little headroom). % of roofline bound on the Cin=64 planes
+rises 13.5-16.5 / 14.2-15.7 / 20.7-22.4 (parent-candidate).
+
+**Argus before/after** (same untimed wmma.cfg run, parent and candidate arms on the four kk
+loser shapes; gather kernels parent `91a9c0bc` against fast `42e69209`):
+
+| metric | parent gather | fast gather | predicted |
+|---|---|---|---|
+| gather VALU Busy | 106.7% | 41.9% | well below 100% (target <= ~60%) |
+| gather SALU Busy | 30.1% | 9.3% | well down |
+| ISA listing length (ratio) | 1.00 | 0.26 | much shorter |
+| ISA runtime-divisor division sequences | present | one constant-divisor mul-hi | gone |
+| ISA round-to-f16 constants | present | none | gone |
+| VGPRs per wave (ratio) | 1.00 | 0.53 | no regression |
+| wave occupancy | 97.5% | 95.5% | ~same |
+| mean gather dispatch, 56x56-class (ratio) | 1.00 | 0.52 | < 1 |
+| mean gather dispatch, 224x224-class (ratio) | 1.00 | 0.58 | < 1 |
+| mean gather dispatch, 1024-256 28x28 (ratio) | 1.00 | 1.09 | < 1 (missed; minor route share) |
+| GEMM kernel | `c32d88c4` | `c32d88c4` (unchanged) | unchanged |
+
+Every target metric moved as predicted: the gather is no longer ALU-bound (VALU Busy 106.7% to
+41.9%), the per-dispatch time roughly halves on the shapes that decided the 11.1 loser list,
+and the touched kernel is the only thing that changed (the GEMM hash is identical in both
+arms). The one counter-prediction is the 1024-256 gather dispatch (1.09x), which the route
+timing absorbs to 1.008 because the gather is a minor share there.
+
+**Verdict: adopted** as the stage-3 kk parent (the 11.6 final session measures the
+fast-gather arm). The shader and host plumbing stay default-off and unrouted in the runtime,
+as all stage-3 candidates are; the flag is the integration point. One cell the flag changes
+does not gain beyond its band - `3x3 1024-256 28x28` at 1.008 in this session and 1.005 in
+the 11.6a checkpoint, with the gather dispatch itself at 1.09x in argus - so under the
+candidate-adoption rule as written this adoption is recorded as an **owner-decision
+request** (the case for it: 0.930 geomean, 13 of 14 shapes faster, and the one flat cell
+is a minor route share), not a plain pass. The kk family remains open
+with four shapes still behind stock; the remaining gap is the LDS-limited GEMM, not the
+gather.
+
+## 11.3 Fragment amortization (`amd_t32x32_f32_al`): built, gated, measured - ADOPTED
+## PER-REGIME (predicate route); 1x1 family open at stop counter one
+
+The 11.1 1x1 losers are the M=784 (28x28) cells: `784,2048,1024` 0.791, `784,2048,512` 0.843,
+`784,256,1024` 0.986, `784,512,2048` 0.759 against best stock. The 11.3 candidate is one
+variant-table addition against the 1x1 parent `amd_t16x32_f32_al`: the shipped AMD t32x32 tile
+- 2x2 fragments of 16x16, fp32 accumulation, one subgroup - with the parent's aligned-only
+option. Loads per WMMA 1.5 -> 1.0, staging stores per WMMA ~0.75x, and 2 -> 4 independent
+accumulator chains, keeping the parent's conflict-free load pattern (the 11.2 lesson). No
+shader code changes; the new `conv2d_pw_coopmat_amd_t32x32_f32_al_half.spv` is the only
+SPIR-V addition (all pre-existing variants byte-identical, md5 lists, local). Shared memory
+10240 bytes per workgroup, under the 64 KiB budget.
+
+**Correctness gate** (note-4 scope: the four pw collections, filtered to the parent and the
+candidate, ten repetitions): candidate 1240/1240 dispatches PASS, parent 1240/1240.
+
+**Timing** (interleaved session, 31 1x1 shapes, arms `auto`, `pw_tiled_4x8`, parent,
+candidate, rotated per round, A/A 1.007/1.003, 620 rows, zero invalid; parent drift vs 11.1
+geomean 1.000): the candidate is **faster than the parent on all four 784-pixel targets** -
+0.879, 0.916, 0.976, 0.890 - and slower on the other 27 shapes, geomean 1.202 overall. The
+regressions concentrate exactly where the padding does: the M=49/25/64 cells at 1.41-2.20x
+(28-30% padded rows plus occupancy loss), the M=196 cells at 1.06-1.59x (14% padded rows).
+Against best stock the four targets move to 0.901 / 0.920 / **1.011** / 0.854 - one cell
+crosses stock parity, three remain behind by 8-15%.
+
+**Argus before/after** (same untimed wmma.cfg run, six shapes - the four targets plus a
+49-pixel and a 3136-pixel control; parent `61b5b7cd` against candidate `ceda89c9`):
+
+| metric | parent | t32x32 | predicted |
+|---|---|---|---|
+| LDS instructions per WMMA (%LDS/%WMMA) | 10.68 | 6.15 | <= ~8 |
+| LDS Busy | 86.3% | 58.3% | <= ~75% |
+| LDS cycles per instruction | 2.13 | 2.38 | ~unchanged |
+| LDS-limited launch | 78.0% | 68.8% | lower |
+| VGPRs per wave (ratio) | 1.00 | 1.02, no spill | no spill |
+| wave occupancy | 23.5% | 15.1% | ~same (missed) |
+| WMMA ops issued per cycle (ratio) | 1.00 | 1.05 | >= 1.25 (missed) |
+
+The operand-delivery half of the design moved exactly as predicted - LDS instructions per
+WMMA fall to 0.58x and LDS Busy to 58%, with no bank-conflict or spill regression - but the
+freed LDS time did not convert into WMMA rate: **wave occupancy fell 23.5% -> 15.1%**, so
+with LDS pressure gone, waves in flight are the limiter on these cells, and the WMMA rate
+rises only 5%. The route timing is consistent: the four cells where the machine has enough
+pixel tiles to fill it win; the cells where the 32-row tile pads away a third of the work
+lose badly.
+
+**Verdict: adopted per-regime, not as the parent.** As a blanket 1x1 parent the candidate is
+rejected (1.202x geomean); for the 784-pixel regime it is the best measured variant on every
+cell. The stage-3 1x1 "after" state is a **two-term shape predicate, not a per-shape oracle**:
+use t32x32 when **M = 784 and N·K ≥ 2^18**, and the parent otherwise. The predicate selects
+5 of the 31 shapes - the four 784-pixel targets above (0.879/0.916/0.976/0.890 against the
+parent) plus `784,1024,256` (0.990 against the parent in every round, 0.935 against best
+stock where the parent sits at 0.944) - and none of the losers: the nearest excluded 784
+cell has N·K 1.8x below the boundary, and every M = 3136 cell has N·K ≤ 2^15, so the
+predicate never reaches the M = 3136 losers. Geomean of the predicate route against the
+parent is 0.929 on the selected shapes (0.988 over all 31, with the parent on the rest). No
+predicate of two terms also captures the one M = 289 win (`289,224,1344`, 0.919) without
+admitting the `289,384,1024` loser (1.074); that cell keeps the parent, which already beats
+best stock there (0.689). The 11.6 session times the parent and the predicate route as its
+1x1 coopmat arms; the per-shape best of the two is reported only as a reference line
+labelled "oracle (upper bound, not a route)".
+
+**Launch limiter for t32x32 (argus, candidate kernel):** the occupancy fall is an
+**LDS-capacity limit** - not VGPR pressure and not the grid. The candidate's launch-limiter
+shares are LDS-limited 68.8%, VGPR-limited 0.0%, wave-slot-limited 0.0%,
+workgroup-limited 0.0%; its 10240 bytes of LDS per workgroup admit at most 6 workgroups per
+64 KiB CU, i.e. 6 waves per CU, consistent with the measured 15.1% occupancy. LDS capacity
+names what caps resident waves, but (note 13) it is not the binding limit on throughput:
+the M51 linear GEMM runs at one workgroup per CU with 16 independent accumulator chains
+per wave and about two times our efficiency, so low occupancy with enough chains per wave
+is fine. The next lever is more chains per wave, not more waves (TASKS 11.8).
+
+Correction of the first reading of this section: the family stop rule (THRESHOLDS stage 3) requires **two
+consecutive** gated candidates each gaining < 2% geomean on the shapes they target; `_bcm2`
+is one, and this candidate gained 8.6% geomean on its four targets, so it does not count and
+the 1x1 family remains open at counter one. The section's first ceiling statement is also
+corrected (note 13): operand delivery is fixed (11.2 measured the u16 gather conflict-free;
+11.3 amortized the fragments), and the remaining 784-cell gap to stock (0.85-0.92) is **not
+an occupancy problem** - the M51 linear GEMM evidence shows one workgroup per CU with 16
+independent accumulator chains per wave reaching about two times our efficiency, so the
+limiter is the number of independent accumulator chains per wave (2 here, 4 in t32x32,
+against 16). The next lever is the existing t128x128 f32 tiles (TASKS 11.8). One further
+note for the owner: the predicate's boundary cell `784,1024,256` sits exactly at
+N·K = 2^18 and gains 1% (inside the 2% band), so under the candidate-adoption rule as
+written ("every cell a candidate changes gains beyond the noise band") the predicate route
+is recorded as an **owner-decision request**, not a plain adoption; a strict `>` on N·K
+would drop the cell and satisfy the rule.
+
+## 11.6a Provisional checkpoint (HEAD `c4cdf712c9`): the stage-3 after state against the stage-2 parents, per shape
+
+Provisional checkpoint, not the final session (coordinator notes 13-14): candidate 11.8
+(the existing t128x128 f32 tiles, note 13) is not in it. The final 11.6 re-runs from the
+final HEAD with every adopted arm.
+
+Interleaved session from the committed HEAD build (one binary for every arm): 60 s idle,
+A/A open, five rounds with the arm order rotated per round and 10 s between runs, A/A
+close, `--validation_mode=none`, the driver md5 read back after every run (canonical every
+time), all four debug-layer settings verified clean before the session, pins held
+throughout. 840 rows, zero invalid (every cell's observed GPU clock equals the pin). Arms:
+the stock routes (`auto`, `pw_tiled_4x8` on 1x1; `auto`, `direct`, `im2col` on k x k), the
+1x1 parent `amd_t16x32_f32_al_half`, the kk parent `amd_t16x32_f32_alc_sk2_i2c_half`, the
+t32x32 variant on the five 1x1 predicate shapes (M = 784 and N·K ≥ 2^18, RESULTS 11.3),
+and the fast-gather flag on the kk parent. The "after" state is the 11.3 predicate route
+on 1x1 (t32x32 where the predicate selects, the parent elsewhere) and the fast-gather kk
+parent on k x k; "before" is the stage-2 parents.
+
+**A/A and reproduction:** open geomean 1.013; close, which decides validity, **1.007** -
+inside the 1% band. Cells outside ±2%: open `3x3 448-384 5x5` (+24%), `1x1 49,96,576`
+(+14%), `1x7 192-224 17x17` (+13%), `1x1 196,96,576` (+7%), `1x1 784,512,2048` (+6%),
+`3x3 s2 256-512 14x14` (+2.6%), `3x3 192-48 28x28` (-2.4%); close `3x3 448-384 5x5`
+(+15%), `1x1 196,96,576` (+7%), `1x1 784,128,1152` (+4%), `1x1 49,2048,512` (+3.4%),
+`3x3 192-48 28x28` (-2.5%), `1x1 25,384,4032` (+2.0%). These are the cells whose stock
+A/A arm carries the cross-run spread (`direct` on `448-384 5x5` spreads 20% across the
+five rounds and on `1x7 192-224` 8%; `pw_tiled_4x8` on `196,96,576` 7.4%); their noise
+bands widen to the observed spread. **That widening is the 4.0/7.3 session precedent,
+not a THRESHOLDS rule** - THRESHOLDS requires every A/A cell within ±2% - and is recorded
+here as a deviation for the owner to accept or reject. The parents reproduce the 11.1 re-baseline at **0.999** geomean drift; the
+largest cell drifts (`1x1 144,192,768` at 0.946, `1x1 784,128,1152` at 1.021) sit inside
+those cells' own cross-run spreads (5.7%, 6.1%).
+
+**Per shape** (ratios of p50 medians over the five rounds; "bef" = stage-2 parent, "aft" =
+stage-3 after state, "bs" = best stock route; `*` marks cells still behind best stock):
+
+| shape | aft/bef | aft/bs | bef/bs | % of bound bef | % of bound aft | drift |
+|---|---|---|---|---|---|---|
+| 1x1 144,192,768 | 1.000 | 0.413 | 0.413 | 26.7 | 26.7 | 0.946 |
+| 1x1 196,1024,256 | 1.000 | 0.902 | 0.902 | 26.4 | 26.4 | 1.000 |
+| 1x1 196,256,1024 | 1.000 | 0.492 | 0.492 | 25.3 | 25.3 | 1.001 |
+| 1x1 196,256,2304 | 1.000 | 0.578 | 0.578 | 26.3 | 26.3 | 0.974 |
+| 1x1 196,512,1024 | 1.000 | 0.724 | 0.724 | 27.4 | 27.4 | 0.999 |
+| 1x1 196,64,384 | 1.000 | 0.403 | 0.403 | 20.5 | 20.5 | 1.002 |
+| 1x1 196,96,576 | 1.000 | 0.387 | 0.387 | 24.6 | 24.6 | 1.013 |
+| 1x1 25,384,4032 | 1.000 | 0.263 | 0.263 | 42.8 | 42.8 | 1.001 |
+| 1x1 289,192,1024 | 1.000 | 0.529 | 0.529 | 25.9 | 25.9 | 1.017 |
+| 1x1 289,224,1344 | 1.000 | 0.684 | 0.684 | 24.9 | 24.9 | 0.98 |
+| 1x1 289,384,1024 | 1.000 | 0.766 | 0.766 | 28.5 | 28.5 | 1.000 |
+| 1x1 3136,128,256 | 1.000 | 0.959 | 0.959 | 36.4 | 36.4 | 1.000 |
+| 1x1 3136,256,64 | 1.000 | 0.708 | 0.708 | 40.1 | 40.1 | 1.000 |
+| 1x1 3136,64,256 | 1.000 | 0.821 | 0.821 | 54.0 | 54.0 | 0.999 |
+| 1x1 3136,64,64 | 1.000 | 0.678 | 0.678 | 50.0 | 50.0 | 0.999 |
+| 1x1 49,160,960 | 1.000 | 0.247 | 0.247 | 20.9 | 20.9 | 0.999 |
+| 1x1 49,2048,512 | 1.000 | 0.829 | 0.829 | 50.2 | 50.2 | 1.000 |
+| 1x1 49,512,2048 | 1.000 | 0.344 | 0.344 | 50.2 | 50.2 | 1.000 |
+| 1x1 49,512,4608 | 1.000 | 0.245 | 0.245 | 45.4 | 45.4 | 1.000 |
+| 1x1 49,96,576 | 1.000 | 0.337 | 0.337 | 13.6 | 13.6 | 1.002 |
+| 1x1 64,256,1536 | 1.000 | 0.303 | 0.303 | 31.8 | 31.8 | 0.999 |
+| 1x1 64,384,1536 | 1.000 | 0.322 | 0.322 | 42.1 | 42.1 | 0.999 |
+| 1x1 784,1024,256 | 0.990 | 0.935 | 0.944 | 31.8 | 32.1 | 1.000 |
+| 1x1 784,128,1152 | 1.000 | 0.691 | 0.691 | 28.6 | 28.6 | 1.021 |
+| 1x1 784,128,512 | 1.000 | 0.666 | 0.666 | 29.8 | 29.8 | 0.999 |
+| 1x1 784,2048,1024 | 0.878 | 1.109 | 1.263 | 35.1 | 40.0 | 1.000 | *
+| 1x1 784,2048,512 | 0.917 | 1.087 | 1.186 | 34.3 | 37.5 | 1.000 | *
+| 1x1 784,256,1024 | 0.976 | 0.987 | 1.012 | 31.4 | 32.2 | 1.000 |
+| 1x1 784,256,512 | 1.000 | 0.947 | 0.947 | 30.1 | 30.1 | 1.000 |
+| 1x1 784,512,128 | 1.000 | 0.806 | 0.806 | 27.9 | 27.9 | 1.000 |
+| 1x1 784,512,2048 | 0.890 | 1.227 | 1.378 | 34.2 | 38.4 | 1.000 | *
+| 1x7 192-224 17x17 | 0.941 | 0.451 | 0.480 | 19.1 | 20.3 | 1.000 |
+| 1x7 224-256 17x17 | 0.945 | 0.491 | 0.519 | 20.3 | 21.5 | 0.999 |
+| 3x3 1024-256 28x28 | 1.005 | 1.086 | 1.081 | 20.4 | 20.3 | 1.002 | *
+| 3x3 128 28x28 | 0.930 | 0.760 | 0.817 | 18.5 | 19.9 | 1.000 |
+| 3x3 192-48 14x14 | 0.875 | 0.371 | 0.424 | 7.1 | 8.1 | 0.995 |
+| 3x3 192-48 28x28 | 0.923 | 0.518 | 0.561 | 10.4 | 11.3 | 1.001 |
+| 3x3 256 14x14 | 0.939 | 0.363 | 0.386 | 20.5 | 21.9 | 1.001 |
+| 3x3 448-384 5x5 | 0.949 | 0.222 | 0.234 | 54.2 | 57.1 | 1.010 |
+| 3x3 512 7x7 | 0.962 | 0.163 | 0.169 | 39.4 | 41.0 | 0.998 |
+| 3x3 64 224x224 | 0.816 | 1.818 | 2.228 | 13.5 | 16.5 | 1.000 | *
+| 3x3 64 56x56 | 0.905 | 1.496 | 1.652 | 14.2 | 15.7 | 1.000 | *
+| 3x3 64-256 224x224 | 0.925 | 1.380 | 1.492 | 20.7 | 22.4 | 0.999 | *
+| 3x3 s2 256-512 14x14 | 0.955 | 0.427 | 0.447 | 38.6 | 40.4 | 0.990 |
+| 3x3 s2 512 14x14 | 0.963 | 0.284 | 0.295 | 40.5 | 42.1 | 1.002 |
+
+**Geomeans:** after/before **0.970** over all 45 shapes (1x1 0.988, k x k 0.930);
+after/best-stock 0.578 (1x1 0.592, k x k 0.546). Geomean % of roofline bound 27.6% -> 28.5%
+overall (1x1 31.4% -> 31.8%, k x k 20.8% -> 22.4%).
+
+**Oracle (upper bound, not a route):** the per-shape best of parent and t32x32 over the 31
+1x1 shapes is 0.986 against the parent (11.3 session medians), against 0.988 for the
+predicate route - the predicate keeps all but 0.2% of the oracle's gain.
+
+**Behind best stock after stage 3** (7 cells, down from 8; `1x1 784,256,1024` crosses to
+0.987 from 1.012):
+
+| shape | aft/bs | bef/bs |
+|---|---|---|
+| `1x1 784,2048,1024` | 1.109 | 1.263 |
+| `1x1 784,2048,512` | 1.087 | 1.186 |
+| `1x1 784,512,2048` | 1.227 | 1.378 |
+| `3x3 1024-256 28x28` | 1.086 | 1.081 |
+| `3x3 64 224x224` | 1.818 | 2.228 |
+| `3x3 64 56x56` | 1.496 | 1.652 |
+| `3x3 64-256 224x224` | 1.380 | 1.492 |
+
+The 1x1 remainder is the 784-cell gap re-attributed by the M51 linear-GEMM evidence
+(note 13): **too few independent accumulator chains per wave** - the parent holds 2 and
+t32x32 holds 4, against the 16 of the linear kernel that reaches about two times our
+efficiency at one workgroup per CU, so occupancy is not the binding limit (TASKS 11.8:
+the existing t128x128 f32 tiles). The k x k remainder is the LDS-limited GEMM on the
+Cin=64 large-plane cells (11.4 verdict: the gather is fixed, the GEMM is the gap) plus
+`3x3 1024-256 28x28`, where fast-gather stays within its own noise of the parent (1.005
+here, 1.008 in the adoption session; the cell was behind stock before stage 3 and remains
+so). The stage-3 kernel-level goal - the best gated coopmat route ahead of best stock
+beyond the noise band on every shape - is reached on 37 of the 45 shapes in this
+checkpoint; `1x1 784,256,1024` moves from 1.012 to 0.987, inside the 2% band of parity;
+the seven cells above remain behind and are the recorded gap, with the 11.8
+accumulator-amortization lever for the 784 cells and the 11.5 DRAM-roof lever for the
+small-M and large-plane k x k cells as the next candidates.
+
+## 11.8 Fragment-reuse amortization: the existing t128x128 f32 tiles (note 13)
+
+No new shader code: the candidate is the existing `amd_t128x128_f32_alc` and
+`nvidia_t128x128_f32_alc` variants (128x128 workgroup tiles, f32 accumulate, 4x2
+subgroup grid: 8 waves, each holding 2x4 = 8 accumulator fragments), gated and timed for the first time on the 784/3136 cells. Every arm
+runs on the final binary (one md5 for gate and timing; the t32x32 and fast-gather
+adoptions were re-gated on it in the same loops, closing the review's finding 4).
+
+**Gate (10 reps, 4 pw collections):** all four arms - the 1x1 parent, t32x32 (re-gate),
+amd_t128x128_f32_alc, nvidia_t128x128_f32_alc - pass 1240/1240 dispatches each, zero
+failures. Readback after the loop: driver canonical, bench canonical, all four pins held.
+
+**Timing (interleaved, 31 1x1 shapes, arms auto / pw_tiled_4x8 / parent / amd_t128 /
+nvidia_t128, 5 rotated rounds plus A/A):** 775 rows, zero invalid; A/A open geomean
+0.999 with every cell inside the 2% band; A/A close 1.005 with two cells outside it
+(worst +6.0%) - the same 4.0/7.3 session-precedent widening as 11.6a, and every
+adoption-relevant gain below is 4-20x that band; parent drift vs 11.1 0.997.
+
+| shape | amd/p | nv/p | best t128 | p/bs | best/bs | %bound p | %bound best | band |
+|---|---|---|---|---|---|---|---|---|
+| 1x1 49,160,960 | 3.016 | 3.681 | amd 3.016 | 0.249 | 0.751 | 20.9 | 6.9 | 2% |
+| 1x1 64,256,1536 | 2.867 | 2.999 | amd 2.867 | 0.303 | 0.869 | 31.8 | 11.1 | 2% |
+| 1x1 49,96,576 | 2.755 | 2.882 | amd 2.755 | 0.336 | 0.926 | 13.6 | 4.9 | 2% |
+| 1x1 25,384,4032 | 2.739 | 2.962 | amd 2.739 | 0.266 | 0.729 | 42.7 | 15.6 | 2% |
+| 1x1 64,384,1536 | 2.714 | 2.838 | amd 2.714 | 0.324 | 0.879 | 42.4 | 15.6 | 2% |
+| 1x1 196,64,384 | 2.547 | 2.649 | amd 2.547 | 0.401 | 1.021 | 20.6 | 8.1 | 2% |
+| 1x1 49,512,2048 | 2.527 | 2.649 | amd 2.527 | 0.339 | 0.857 | 50.5 | 20.0 | 2% |
+| 1x1 196,96,576 | 2.502 | 2.616 | amd 2.502 | 0.382 | 0.956 | 24.9 | 10.0 | 2% |
+| 1x1 144,192,768 | 2.228 | 2.325 | amd 2.228 | 0.412 | 0.918 | 26.7 | 12.0 | 2% |
+| 1x1 49,512,4608 | 2.111 | 2.214 | amd 2.111 | 0.245 | 0.517 | 45.3 | 21.5 | 2% |
+| 1x1 196,256,1024 | 1.865 | 2.021 | amd 1.865 | 0.491 | 0.916 | 25.3 | 13.5 | 2% |
+| 1x1 289,192,1024 | 1.778 | 1.951 | amd 1.778 | 0.512 | 0.910 | 26.8 | 15.1 | 2% |
+| 1x1 196,256,2304 | 1.492 | 1.562 | amd 1.492 | 0.581 | 0.867 | 26.2 | 17.6 | 2% |
+| 1x1 3136,64,64 | 1.598 | 1.445 | nv 1.445 | 0.677 | 0.978 | 50.0 | 34.6 | 2% |
+| 1x1 3136,64,256 | 1.435 | 1.330 | nv 1.330 | 0.821 | 1.092 | 54.0 | 40.6 | 2% |
+| 1x1 289,224,1344 | 1.228 | 1.241 | amd 1.228 | 0.698 | 0.857 | 24.7 | 20.1 | 2% |
+| 1x1 289,384,1024 | 1.162 | 1.157 | nv 1.157 | 0.766 | 0.886 | 28.6 | 24.7 | 2% |
+| 1x1 49,2048,512 | 1.081 | 1.069 | nv 1.069 | 0.829 | 0.886 | 50.1 | 46.9 | 2% |
+| 1x1 196,512,1024 | 1.017 | 1.096 | amd 1.017 | 0.722 | 0.734 | 27.4 | 27.0 | 2% |
+| 1x1 784,128,1152 | 1.010 | 1.025 | amd 1.010 | 0.698 | 0.705 | 28.1 | 27.8 | 2% |
+| 1x1 784,128,512 | 0.929 | 0.964 | amd 0.929 | 0.669 | 0.622 | 29.7 | 32.0 | 2% |
+| 1x1 3136,256,64 | 0.859 | 0.800 | nv 0.800 | 0.708 | 0.566 | 40.1 | 50.1 | 2% |
+| 1x1 196,1024,256 | 0.798 | 0.792 | nv 0.792 | 0.910 | 0.721 | 26.4 | 33.4 | 2% |
+| 1x1 784,512,128 | 0.846 | 0.784 | nv 0.784 | 0.806 | 0.632 | 27.9 | 35.6 | 2% |
+| 1x1 784,256,512 | 0.768 | 0.761 | nv 0.761 | 0.947 | 0.721 | 30.1 | 39.5 | 2% |
+| 1x1 3136,128,256 | 0.798 | 0.739 | nv 0.739 | 0.959 | 0.709 | 36.4 | 49.3 | 2% |
+| 1x1 784,256,1024 | 0.728 | 0.723 | nv 0.723 | 1.013 | 0.732 | 31.4 | 43.5 | 2% |
+| 1x1 784,1024,256 | 0.697 | 0.656 | nv 0.656 | 0.944 | 0.619 | 31.8 | 48.5 | 2% |
+| 1x1 784,512,2048 | 0.681 | 0.633 | nv 0.633 | 1.315 | 0.832 | 34.1 | 53.9 | 2% |
+| 1x1 784,2048,512 | 0.631 | 0.589 | nv 0.589 | 1.186 | 0.699 | 34.3 | 58.3 | 2% |
+| 1x1 784,2048,1024 | 0.598 | 0.557 | nv 0.557 | 1.263 | 0.703 | 35.1 | 63.1 | 2% |
+
+
+Ten target cells (the 784/3136 losers) plus one
+uncaptured win at `196,1024,256` (0.792, N*K exactly 2^18 - the same boundary shape as
+the 11.3 predicate cell; the M >= 784 term keeps it out, like the 11.3 uncaptured wins,
+because the other M=196 cells lose 1.5-2.5x or stay flat). `3136,64,*` and every small-M
+cell lose badly (up to 3.7x): one 128x128 tile per workgroup wastes the grid when M is
+small, as in the stage-1 `amd_t64x64_f32` failure.
+
+**All three 784 losers cross stock parity on the adopted amd route:** `784,2048,1024`
+1.263 -> 0.755, `784,2048,512` 1.186 -> 0.748, `784,512,2048` 1.315 -> 0.895 against
+best stock (the 11.6a recorded gap on the 1x1 side; note 16 headline; this session's
+numbers - the s119 final session confirms all three ahead of stock at 0.755/0.748/
+0.938, RESULTS 11.6). Geomean % of
+roofline bound on the three: 34.5% -> 54.3% on the amd route (the nvidia alternative
+reaches 58.3%). The parent is at 25-35% overall; the t128 cells land at 1.5-1.8x the
+parent's bound share.
+
+**argus before/after (untimed, 6 shapes x 3 arms):** the t128 kernels meet every note-13
+target against the parent:
+- LDS load instructions per WMMA ~3.1 ISA-static against the parent's ~9.1; counting
+  all LDS ops (loads + stores), 4.3 against the parent's ~11.6 - the note-1/13 basis,
+  on which the t128 sits just above the 3-4 target bracket of the linear-GEMM reference
+  (~2.9), not inside it; the dynamic instruction mix reads 3.4 vs 10.7;
+- WMMA ops per cycle at 1.56-1.59x the parent's rate (the linear kernel's own rate is
+  UNVERIFIED in its shipped form);
+- occupancy 28.3-31.6% vs the parent's 23.6% - not the mechanism, per note 13;
+- LDS Busy falls from ~90% to ~51%, cycles per LDS instruction ~2.4: the padded A/B
+  stages are effectively conflict-free;
+- LDS bytes per workgroup 32 KiB (nvidia form) / 37 KiB (amd form), inside the 64 KiB
+  device cap with no exclusions;
+- the f32 drain is two passes as designed (8 coopMatStore plus second-pass barriers); its
+  time share needs SQTT, which this trace does not carry, so the one-pass `f32xp` drain
+  stays unjudged - and unmotivated, since the 784 losers already cross parity with the
+  two-pass form (no new candidate per the 16:45 rule).
+
+**Predicate (two terms, note 18):** route to `amd_t128x128_f32_alc` when **M >= 784 and
+N >= 256**; the parent elsewhere. This tightens the first reading of this section (which
+used N >= 128): s118 measured the `784,128,1152` boundary cell losing to its parent
+beyond the band (1.050), and an adopted route may not lose beyond the band (note 16), so
+the N term moves to 256 and every N = 128 cell the first predicate selected goes back to
+the parent - listed with their s118 ratios (the win the route gives up):
+`3136,128,256` 0.798 (a beyond-band win lost), `784,128,512` 0.930, `784,128,1152`
+1.050 (the loss that triggered the change). The predicate now selects 8 cells; every
+other cell the first predicate kept has N >= 256. The 11.3 t32x32 predicate is
+superseded the same way: all five of its cells are inside the new predicate and t128
+beats t32x32 on every one (0.598/0.631/0.728/0.681/0.697 vs 0.879/0.916/0.976/0.890/
+0.990), so the 1x1 after state is one coherent rule and t32x32 returns to
+gated-but-unrouted. The 11.3/11.8 boundary-cell owner-decision requests are closed by
+this change: the cell is on the parent by rule, not by request.
+
+**amd vs nvidia (owner decision, note 16/18):** on the 8 predicate cells the nvidia
+form is faster in every session (predicate geomean vs parent: s117 and s119 both
+measure nvidia 0.683, amd 0.721) and under the N >= 256 predicate it has no losing
+cell - its only s117 loser was the `784,128,1152` boundary cell the predicate now
+drops. The amd form is the adopted
+route because it is the arm the final sessions timed on those cells; the nvidia form is
+recorded as the faster alternative for the owner (a ~5% further gain on the predicate
+cells), and the s119 final session carries the nvidia arm on the 8 cells - the
+same-session comparison is in RESULTS 11.6. No per-shape mix of the two (note 11: that is an
+oracle).
+
+**Verdict: adopted** as the 1x1 stage-3 route under the predicate above (the 11.6 final
+session measures it). The kk arm of this candidate follows below.
+
+### 11.8k The kk t128 arm on the four kk losers
+
+**Gate (10 reps, 2 kk t128 collections + the 2 fast collections):** the fast-gather
+re-gate on the final binary closes review finding 4 - kk parent 1120/1120, kk parent +
+fast_gather 560/560, t128 sk2 560/560, t128 sk4 560/560, zero failures.
+
+**Timing (interleaved, 4 kk loser shapes x 9 arms, 5 rotated rounds plus A/A):** 180
+rows, zero invalid; every A/A cell within 0.7% at both ends; kk-parent drift vs 11.1
+0.999-1.001.
+
+| shape | s2/p | s2+fg/p | s4/p | s4+fg/p | fg/p | p/bs | best arm | best/p | best/bs |
+|---|---|---|---|---|---|---|---|---|---|
+| 3x3 1024-256 28x28 | 0.570 | 0.564 | 0.521 | 0.536 | 1.007 | 1.199 | sk4 | 0.521 | 0.625 |
+| 3x3 64 224x224 | 1.045 | 0.860 | 1.240 | 1.048 | 0.819 | 2.228 | fg | 0.819 | 1.825 |
+| 3x3 64 56x56 | 1.107 | 1.011 | 1.198 | 1.104 | 0.903 | 1.646 | fg | 0.903 | 1.486 |
+| 3x3 64-256 224x224 | 0.730 | 0.657 | 0.972 | 1.029 | 0.926 | 1.490 | s2+fg | 0.657 | 0.979 |
+
+**Predicate (two terms, within the kk family):** route to
+`amd_t128x128_f32_alc_sk2_i2c` + fast_gather when **M >= 784 and N >= 256**; the kk+fg
+parent elsewhere. Exactly the two t128-winning cells match: the N=64 large-plane cells
+fail the N term, `3x3 128 28x28` (M = 784, N = 128) fails it, and every small-M cell
+fails the M term. Both changed cells gain beyond their 2% bands against the after-state
+kk parent (0.560 and 0.709 vs kk+fg) - a plain adoption, no owner-decision request.
+
+**The 11.4 flat-cell request is superseded:** `3x3 1024-256 28x28` no longer routes
+fast-gather-alone (the 1.007/1.005 flat cell of the 11.4 adoption) but the t128 arm,
+where it gains 44% on the plain parent and crosses stock parity (0.625). The 11.4
+adoption itself stays recorded as it was made; the final after state no longer exhibits
+the flat cell.
+
+`3x3 64-256 224x224` also crosses stock parity (0.979). After 11.8 the kk cells behind
+stock fall from four to two - `3x3 64 224x224` (1.83) and `3x3 64 56x56` (1.49), still
+the 11.5 DRAM-roof cells (11.4 verdict: the gather is fixed, the GEMM is the gap, and
+the t128 tile does not fit N = 64).
+
+**argus before/after (untimed, the 2 kk predicate cells, GEMM-stage kernels):** the
+t128 kk GEMM meets the note-13 targets against the kk parent GEMM:
+- LDS load instructions per WMMA ~3.1 ISA-static against the kk parent's ~9.1; counting
+  all LDS ops, 4.3 against ~11.6 - the same loads/all split as the pw pair (the dynamic
+  instruction mix reads 3.4 vs 10.7);
+- WMMA ops per cycle at 2.0x the kk parent's rate (the pw pair measured 1.56-1.59x);
+- occupancy 30.3% vs 25.9% - not the mechanism, per note 13;
+- LDS Busy 58.4% vs 83.6%;
+- LDS bytes per workgroup 37 KiB (the amd t128 pool), inside the 64 KiB device cap;
+- the fast gather (`conv2d_im2col_*_half_fast`) and the sk2 split-K merge
+  (`conv2d_pw_coopmat_sk2_merge_f32_half`, grid (M*N/4)/64) dispatch in the capture;
+  the merge runs in **both** arms (both are sk2), so it is a shared stage, not a
+  candidate difference.
+
+**The merge's share of the route (note 20, s119 shader breakdown, medians over the
+five rounds):** on `3x3 64-256 224x224` the adopted t128+fg route spends gather 0.171 /
+GEMM 0.527 / merge 0.302 of its GPU time (kk+fg: 0.121 / 0.666 / 0.213; kk parent:
+0.191 / 0.611 / 0.198) - the merge is about 30% of the adopted route on that cell and
+is DRAM-bound per the stage-1 capture (L2 stalled by DRAM). That cell is ahead of
+stock (0.975), so this is an observation for 11.5, not an open gap; the N = 64 GEMM
+gap belongs to the two open `3x3 64 *` cells (TASKS 11.5 note). On
+`3x3 1024-256 28x28` the merge is 1.5% of the
+t128+fg route (0.015; kk+fg 0.009) - negligible, and the cell's gain is the t128 GEMM
+itself, which runs at about half the kk GEMM's absolute time (GEMM share 0.831 ->
+0.707 on a route 0.58x as long).
+
+**Verdict: adopted** under the predicate above. sk4 is 8% faster than sk2 on the one
+K = 9216 cell (0.521 vs 0.564) but would cost a second routed variant; the single
+sk2+fg arm is the route and sk4 is recorded as the alternative for the owner.
+
+**Stage-3 session arm selection after 11.8** (both families, one binary, all arms gated
+on it). This is the arm choice of the timed sessions, not a route: no runtime selector
+implements these predicates, and `auto` still takes the stock path on a layer that meets
+them. A runtime selector would also need the variants' own eligibility checks (for
+example K % 32 for the AMD t128 tile: a layer with K = 36 meets the M and N terms and
+fails it).
+- 1x1: M >= 784 and N >= 256 -> `amd_t128x128_f32_alc`; else the 1x1 parent.
+- kk: M >= 784 and N >= 256 -> `amd_t128x128_f32_alc_sk2_i2c` + fast_gather; else the
+  kk parent + fast_gather.
+- t32x32 and every other stage-3 candidate: gated, default-off, unrouted.
+The 11.6 final session measures this state against the stage-2 parents and best stock
+on all 45 shapes.
+
+
+## 11.6 Final session (s119, the note-17 re-run from the final HEAD): the stage-3 after state on all 45 shapes
+
+The note-17 re-run of the first final session (s118, retained at the end of this
+section), launched from the committed HEAD past the note-18 fix (`fb20315300`),
+same binary as every gate of the adopted arms (one md5; the t128, t32x32-re-gate,
+fast-gather-re-gate and kk-t128+fast-gather gate loops all ran on it). The after
+state is the adopted route as tightened by note 18: 1x1 M >= 784 and N >= 256 ->
+amd_t128x128_f32_alc, else the 1x1 parent; kk M >= 784 and N >= 256 ->
+t128_sk2_i2c + fast_gather, else the kk parent + fast_gather. The three N = 128
+cells the first predicate selected run on the parent only (the route drops them
+by rule), and the nvidia t128 alternative arm runs on the 8 predicate cells so
+the owner decision has same-session data. Board fully idle 11 min before launch
+(no adb load; thermal state read back before and after, local log), then 120 s cooling
+idle in the loop, A/A open, five rotated rounds (905 runs), A/A close,
+readback.
+
+**Validity:** 905 rows, zero invalid; readback clean (driver canonical, bench
+canonical, layers off, pins held); parent drift vs 11.1 geomean 1.001. **A/A
+open geomean 1.0000 with 5 cells outside ±2% (worst +11.3% on `1x7 192-224
+17x17`, -4.9% on `1x1 25,384,4032`, +5.2% on `1x1 784,512,2048`); A/A close
+geomean 0.9987 with 3 cells outside ±2% (worst +11.0% on `1x7 192-224 17x17`,
+-8.3% on `1x1 196,96,576`, -2.1% on `3x3 s2 256-512 14x14`).** Both geomeans
+are inside 1% of 1, so the note-17 validity condition is met and this session
+stands as the final one; s118 (close geomean 0.9896, outside 1%) is the
+superseded first run. THRESHOLDS' every-cell-2% is still not met, so **the band
+widening is the 4.0/7.3 session precedent, not a THRESHOLDS rule**, applied as
+in 11.6a: each cell's noise band widens to its own observed A/A deviation, and
+the band column below marks which gains clear it.
+
+| shape | aft/bef | aft/bs | bef/bs | %bound bef | %bound aft | drift | band |
+|---|---|---|---|---|---|---|---|
+| 1x1 144,192,768 | 1.000 | 0.434 | 0.434 | 25.4 | 25.4 | 0.996 | 2% |
+| 1x1 196,1024,256 | 1.000 | 0.906 | 0.906 | 26.4 | 26.4 | 1.000 | 2% |
+| 1x1 196,256,1024 | 1.000 | 0.498 | 0.498 | 25.2 | 25.2 | 1.004 | 2% |
+| 1x1 196,256,2304 | 1.000 | 0.580 | 0.580 | 26.0 | 26.0 | 0.985 | 2% |
+| 1x1 196,512,1024 | 1.000 | 0.730 | 0.730 | 27.1 | 27.1 | 1.011 | 2% |
+| 1x1 196,64,384 | 1.000 | 0.403 | 0.403 | 20.5 | 20.5 | 1.002 | 2% |
+| 1x1 196,96,576 | 1.000 | 0.381 | 0.381 | 25.0 | 25.0 | 0.996 | 8.3% |
+| 1x1 25,384,4032 | 1.000 | 0.263 | 0.263 | 43.4 | 43.4 | 0.987 | 4.9% |
+| 1x1 289,192,1024 | 1.000 | 0.520 | 0.520 | 26.3 | 26.3 | 1.004 | 2% |
+| 1x1 289,224,1344 | 1.000 | 0.694 | 0.694 | 24.6 | 24.6 | 0.991 | 2% |
+| 1x1 289,384,1024 | 1.000 | 0.767 | 0.767 | 28.6 | 28.6 | 0.999 | 2% |
+| 1x1 3136,128,256 | 1.000 | 0.960 | 0.960 | 36.4 | 36.4 | 1.000 | 2% |
+| 1x1 3136,256,64 | 0.860 | 0.609 | 0.708 | 40.1 | 46.6 | 1.000 | 2% * |
+| 1x1 3136,64,256 | 1.000 | 0.822 | 0.822 | 53.9 | 53.9 | 1.000 | 2% |
+| 1x1 3136,64,64 | 1.000 | 0.677 | 0.677 | 50.0 | 50.0 | 0.999 | 2% |
+| 1x1 49,160,960 | 1.000 | 0.248 | 0.248 | 20.9 | 20.9 | 1.000 | 2% |
+| 1x1 49,2048,512 | 1.000 | 0.831 | 0.831 | 50.2 | 50.2 | 1.000 | 2% |
+| 1x1 49,512,2048 | 1.000 | 0.345 | 0.345 | 50.4 | 50.4 | 0.997 | 2% |
+| 1x1 49,512,4608 | 1.000 | 0.245 | 0.245 | 45.4 | 45.4 | 0.999 | 2% |
+| 1x1 49,96,576 | 1.000 | 0.336 | 0.336 | 13.6 | 13.6 | 1.002 | 2% |
+| 1x1 64,256,1536 | 1.000 | 0.303 | 0.303 | 31.8 | 31.8 | 0.999 | 2% |
+| 1x1 64,384,1536 | 1.000 | 0.324 | 0.324 | 42.0 | 42.0 | 0.999 | 2% |
+| 1x1 784,1024,256 | 0.697 | 0.659 | 0.944 | 31.8 | 45.6 | 1.000 | 2% * |
+| 1x1 784,128,1152 | 1.000 | 0.674 | 0.674 | 29.2 | 29.2 | 0.999 | 2% |
+| 1x1 784,128,512 | 1.000 | 0.667 | 0.667 | 29.8 | 29.8 | 1.000 | 2% |
+| 1x1 784,2048,1024 | 0.598 | 0.755 | 1.262 | 35.1 | 58.7 | 1.000 | 2% * |
+| 1x1 784,2048,512 | 0.631 | 0.748 | 1.186 | 34.3 | 54.5 | 1.000 | 2% * |
+| 1x1 784,256,1024 | 0.728 | 0.737 | 1.013 | 31.4 | 43.2 | 1.000 | 2% * |
+| 1x1 784,256,512 | 0.768 | 0.727 | 0.947 | 30.1 | 39.1 | 0.999 | 2% * |
+| 1x1 784,512,128 | 0.846 | 0.682 | 0.806 | 27.9 | 33.0 | 1.000 | 2% * |
+| 1x1 784,512,2048 | 0.680 | 0.938 | 1.379 | 34.1 | 50.2 | 1.001 | 5.2% * |
+| 1x7 192-224 17x17 | 0.941 | 0.461 | 0.490 | 19.1 | 20.3 | 1.001 | 11.3% |
+| 1x7 224-256 17x17 | 0.945 | 0.493 | 0.522 | 20.3 | 21.5 | 0.999 | 2% * |
+| 3x3 1024-256 28x28 | 0.585 | 0.703 | 1.202 | 20.3 | 34.7 | 1.005 | 2% * |
+| 3x3 128 28x28 | 0.931 | 0.760 | 0.816 | 18.5 | 19.9 | 1.000 | 2% * |
+| 3x3 192-48 14x14 | 0.876 | 0.370 | 0.422 | 7.1 | 8.1 | 0.995 | 2% * |
+| 3x3 192-48 28x28 | 0.923 | 0.517 | 0.560 | 10.4 | 11.3 | 1.001 | 2% * |
+| 3x3 256 14x14 | 0.938 | 0.362 | 0.387 | 20.5 | 21.9 | 1.002 | 2% * |
+| 3x3 448-384 5x5 | 0.950 | 0.232 | 0.244 | 54.5 | 57.3 | 1.005 | 2% * |
+| 3x3 512 7x7 | 0.968 | 0.164 | 0.170 | 39.4 | 40.7 | 0.998 | 2% * |
+| 3x3 64 224x224 | 0.812 | 1.810 | 2.229 | 13.5 | 16.6 | 1.000 | 2% * |
+| 3x3 64 56x56 | 0.905 | 1.492 | 1.649 | 14.2 | 15.7 | 1.001 | 2% * |
+| 3x3 64-256 224x224 | 0.654 | 0.975 | 1.491 | 20.7 | 31.7 | 0.999 | 2% * |
+| 3x3 s2 256-512 14x14 | 0.883 | 0.423 | 0.479 | 36.0 | 40.8 | 1.060 | 2.6% * |
+| 3x3 s2 512 14x14 | 0.963 | 0.284 | 0.294 | 40.5 | 42.1 | 1.002 | 2% * |
+
+**Geomeans:** after/before **0.903** over all 45 shapes (1x1 0.919, k x k 0.868);
+after/best-stock 0.541 (1x1 0.552, k x k 0.518). Geomean % of roofline bound
+27.6% -> 30.6% overall (1x1 31.4% -> 34.2%, k x k 20.7% -> 23.9%). Against the
+11.6a checkpoint: 0.970 -> 0.903 after/before, cells behind best stock 7 -> 2.
+The s118 rows recomputed under the same note-18 route give 0.904 / 0.539 / 27.8%
+-> 30.7% - the two sessions agree to a rounding step on every geomean.
+
+**Gains beyond the per-cell band: 21 of the 22 changed cells** (the after arm
+differs from the parent on the 8 1x1 predicate cells and all 14 k x k cells).
+The one gain inside its (widened) band: `1x7 192-224 17x17` 0.941 against an
+11.3% band (its open A/A cell). Every 11.8 adoption decision was made on the
+s117/s117k sessions, whose A/A cells were inside 2% at the open end; this
+session's bands change no adoption, and the cleaner A/A (3 cells outside at the
+close against s118's 7) is what the note-17 re-run was for.
+
+**The note-18 predicate and its cost:** the three N = 128 cells run on the
+parent here by construction (aft = bef in the table); s118 timed them on both
+arms, and its ratios are the record of what the tightened route gives up:
+`3136,128,256` 0.798 (a beyond-band win lost), `784,128,512` 0.930,
+`784,128,1152` 1.050 - the loss that triggered the tightening (s117 had it at
+1.010; the sessions bracket parity, and the cell stays far ahead of best stock
+at 0.674). The predicate's eight cells gain 14-40% beyond their 2% bands here.
+
+**The stage-3 kernel-level goal - the best gated coopmat route ahead of best
+stock beyond the noise band on every shape - is reached on 43 of the 45
+shapes.** The two remaining cells are the 11.5 DRAM-roof cells, unchanged in
+kind since 11.4: `3x3 64 224x224` (1.810 vs best stock, 0.812 vs the kk parent)
+and `3x3 64 56x56` (1.492, 0.905) - the GEMM is the gap, the t128 tile does not
+fit N = 64, and the gather still holds 29-36% of the route after fast-gather
+(this session's stage shares, gather/GEMM/merge medians: 0.356 / 0.514 / 0.130
+on 224x224 against the parent's 0.498 / 0.406 / 0.096, and 0.293 / 0.653 / 0.054
+on 56x56 against 0.477 / 0.473 / 0.050 - the merge is minor on both; the 11.5
+levers are the N = 64 GEMM and the gather). The three 784 losers of 11.6a all land
+ahead of stock: `784,2048,1024` 1.109 -> 0.755, `784,2048,512` 1.087 -> 0.748,
+`784,512,2048` 1.227 -> 0.938 (11.6a aft/bs -> final aft/bs; the earlier
+sessions read the third at 0.895-0.897 - every reading ahead of stock).
+`3x3 64-256 224x224` crosses at 0.975 and `3x3 1024-256 28x28` at 0.703.
+
+**amd vs nvidia, same session (owner decision 1 of 2):** the nvidia t128
+alternative arm runs on the 8 predicate cells, and it is faster than the
+adopted amd arm on all 8, as ratios to the 1x1 parent: `3136,256,64` 0.800 vs
+0.860, `784,1024,256` 0.657 vs 0.697, `784,2048,1024` 0.556 vs 0.598,
+`784,2048,512` 0.589 vs 0.631, `784,256,1024` 0.723 vs 0.728, `784,256,512`
+0.762 vs 0.768, `784,512,128` 0.784 vs 0.846, `784,512,2048` 0.633 vs 0.680 -
+with no losing cell under the N >= 256 predicate. Predicate geomean vs the
+parent: nvidia 0.683, amd 0.721 - the same pair s117 measured, so the ~5%
+nvidia advantage is stable across sessions. The amd form stays the adopted
+route (the arm both final sessions timed); the nvidia form is the owner's
+faster alternative, and no per-shape mix of the two is taken (note 11: that is
+an oracle).
+
+**Owner decision 2 of 2 - resolved 2026-11-25:** the two commit messages that
+stated absolute WMMA ops-per-cycle figures were reworded to ratios before the
+push (message-only rewrite; every tree unchanged).
+
+**Superseded first run (s118, the pre-note-18 session):** same protocol on the
+first predicate (the N = 128 cells timed on both arms), 880 rows zero invalid,
+parent drift 0.994. Its A/A: open geomean 1.0033 with 5 cells outside ±2%
+(worst +12.6% `1x7 192-224 17x17`, +7.2% `1x1 25,384,4032`), close geomean
+0.9896 with 7 outside (worst -18.0% `1x1 784,128,512`, -10.1% `1x7 192-224`) -
+the close geomean outside 1% of 1 fired the note-17 trigger that produced s119.
+Recomputed under the note-18 route, its geomeans (above) agree with s119 on
+every headline. Its full table is in the git history at `fb20315300`; two of
+its three reverted N = 128 rows kept stale amd-arm values through a missed
+edit, and the s119 table above is the corrected record.
+
+## Corrections and open questions (2026-11-25, after the desktop review of 6e398f15b0)
+
+- **Accumulators per wave.** The adopted `t128x128_f32_alc` tiles run a 4x2 subgroup
+  grid, so each of the 8 waves holds 8 accumulator fragments (32 x 64 of the tile), not
+  16. The progression measured in stage 3 is 2 (parent) -> 4 (t32x32) -> 8 (t128). The
+  "16 chains" figure in 11.3 and 11.6a is the M51 linear kernel's, not this one's.
+- **Occupancy is not ruled out.** In 11.8 occupancy rose with the t128 tiles
+  (23.6% -> 28-32%) together with the WMMA rate, so this session cannot separate the two
+  causes. On the Radeon 780M, the desktop branch's `_af` forms (at most 32 KiB of shared
+  memory and at most 128 VGPRs) double the resident work groups against the t128x128 f32
+  forms, and that was the lever of its second round. The "not an occupancy problem"
+  reading in 11.3 and 11.6a is therefore withdrawn as a conclusion and kept as a
+  hypothesis.
+  - Next M51 measurement: occupancy, LDS Busy and WMMA rate for `amd_t128x128_f32_alc`
+    and an `_af` form on the same layer, in one untimed session.
+- **Selection.** The 11.3, 11.6 and 11.8 predicates are session arm selection (see
+  above). Implementing a selector is open work.
+
+## 12. Stage 4: the 780M's winning forms on the merged tree (2026-11-30)
+
+Stage-4 record. Thresholds: `THRESHOLDS.md`, stage 4. All values relative; the raw sessions, argus
+traces and per-run readbacks are in the local stage-4 record.
+
+### 12.1 Merged-tree gate and re-baseline (4.1)
+
+Gate: the four stage-3 after-state arms (1x1 parent; `amd_t128x128_f32_alc` under the 1x1 predicate;
+kxk parent + fast gather; `amd_t128x128_f32_alc_sk2_i2c` + fast gather under the kxk predicate) each
+10/10 on the merged binary, full and reduced grids, bias and fused-residual epilogues. One failing rep
+would fail the arm; there were none.
+
+Re-baseline (all 45 stage-3 shapes, arms rotated over 5 rounds, A/A open and close): zero invalid
+rows, A/A geomeans 1.001 open / 1.004 close (both within 1%). Per-family geomeans against best stock
+reproduce s119 (stage 3) to a rounding step - **no merge regression**:
+
+| family | stage-4 re-baseline | s119 (stage 3) |
+|---|---|---|
+| all 45 | 0.541 | 0.541 |
+| 1x1 | 0.551 | 0.552 |
+| kxk | 0.519 | 0.518 |
+
+Same-session t128 arms on the 8 predicate cells: nvidia 0.683, amd 0.721 against the parent; nvidia
+faster on all 8 with no losing shape - note 1's choice of the nvidia arm as the 1x1 after state holds
+on the merged tree.
+
+### 12.2 kxk direct gather: measured wins, NOT ROUTED (4.2, coordinator notes 2 and 4)
+
+The 780M's `_af_dg` direct-gather forms (fp32 accumulation, tiles t64x64/t128x64/t64x128 and their
+split-K variants), gated bias-only and timed against the kxk after state (im2col t128_sk2 + fast
+gather) on the 14 kxk shapes: **wins on 13 of 14, at 0.23-0.67 of the after state** - the largest
+kernel-level gains of the stage, matching the 780M's fetch-arithmetic share.
+
+The fused-residual gate FAILs systematically (all residual dispatches of every dg candidate; bias
+passes 10/10). The note-2 discrimination (residual-only in its own process, and residual-after-bias in
+reverse order) settles it as a **kernel/route bug on this driver, not a cache-key bug**: the
+direct-route epilogue's output equals conv+bias exactly - the residual is never read - in any process
+order, on both the direct node and the sk2-merge node. Error signature: mean absolute error 0.50
+(the mean of |U(-1,1)| - i.e. the missing residual term), max 1.0, ~89% of elements mismatched, zero
+non-finite. The failure is specific to the `direct_coopmat` route; the im2col and pointwise coopmat
+routes pass the same fused-residual cases on the same board.
+
+**Not routed.** A `Conv2dCoopmatTable.h` row carries no epilogue key, so a shape-matched dg row would
+produce wrong output on any model whose fused-residual layer hits it (ResNet-18 basic blocks, EDSR) -
+a model check on models without such layers cannot catch it. Routing these forms needs a runtime
+eligibility check (the direct route refusing a fused residual) or a fix of the residual path; both
+touch other devices and are the desktop's or owner's decision. Until then the dg wins stay
+kernel-level record only.
+
+### 12.3 Occupancy and padding: the `_af` mechanism on the 784-pixel 1x1 shapes (4.3, note 4)
+
+One untimed argus session: `nvidia_t128x128_f32_alc` against `amd_t64x64_f32_alc_af_bt` on the
+784-pixel 1x1 shapes. Deviations from the task text, recorded: the nvidia arm was captured instead of
+`amd_t128x128_f32_alc` (defensible under note 1 - it is the adopted 1x1 after state and it beat amd on
+all 8 predicate cells in 4.1); the "one large 3x3 layer" was captured as the kxk after state (im2col +
+fast gather) against the dg winners, not t128 against `_af`.
+
+| metric | nvidia t128 | t64x64_af_bt |
+|---|---|---|
+| wave occupancy | 39.8% | 29.5% |
+| launch limiter | LDS 61.2% | LDS 72.1% |
+| shared memory per workgroup | 32 KiB | 20 KiB |
+| LDS Busy | 60.0% | 69.8% |
+| LDS instructions per WMMA | 3.39 | 2.59 (-24%) |
+| WMMA rate | 1.00x | 0.90x |
+| padded rows at M=784 | 112 of 896 dispatched (12.5%) | 48 of 832 (5.8%) |
+
+With the padded-row share accounted (note 4), the 0.90x issued-WMMA-rate ratio becomes **0.97x on
+useful WMMAs** (padding narrows the gap to near-parity but does not reverse it). The `_af` time win on
+these shapes is therefore **LDS-ops-per-WMMA efficiency at useful-WMMA parity, at lower occupancy** -
+occupancy is not the driver, and the accumulator count is not needed once padding is accounted. This
+closes the stage-3 open question (11.7/11.8, "occupancy is not ruled out") on this device: the
+next-lever reading for the t128 family here is its LDS pressure (32 KiB, LDS-limited launch), not its
+wave count.
+
+### 12.4 1x1 short list on the MobileNetV2/V3 FP16 layer shapes (4.4, note 1)
+
+Every MobileNetV2 and MobileNetV3 FP16 1x1 layer shape of the stage-1 survey (58 shapes with the 8
+predicate cells), against all stock routes and the stage-3 after state; arms rotated over 5 rounds;
+per-shape noise band widened to the measured A/A spread where above 2% (widened cells: ten MobileNet
+cells at 2.4-4.6% and one kxk cell at 4.6%, listed in the local record; no row decision changed).
+
+New winners beyond the after state, all fp32 accumulation, all gated 10/10 bias and residual on the
+timing binary:
+- `amd_t64x64_f32_alc_af_bt` on seven shapes, 0.70-0.90 of the after state;
+- `nvidia_t128x128_f32_alc` on the two large-plane thin-channel shapes (K=16), 0.79 and 0.60 of best
+  stock (the parent cannot run K=16; these shapes had no coopmat route before);
+- `amd_t32x64_f32_alc_af` on 96-40 14x14, 0.73 of best stock (the parent cannot run N=40);
+- `amd_t32x64_f32_alc_af_sk2` on 960-160 7x7, 0.93 of the parent.
+The stage-3 after-state arms keep the remaining shapes. M=1 squeeze-excitation shapes and the
+K%32-non-zero shapes stay stock-fallback (the registry's eligibility refuses them).
+
+### 12.5 The `_sa` ordering fix (4.5)
+
+No M51 **FP16** route form uses atomic split-K - the registry grep is clean there, and 12.2-12.4 needed no
+`_sa` fix. The INT8 probe (12.9) changed the picture: the M51 **runs** the amd q8ta `_sa` forms
+(`atomic=true` in the INT8 registry; they executed in the probe and failed validation), so the task's
+trigger - "any form that the M51 runs or routes is an atomic split-K `_sa` form" - is met for INT8. The
+desktop's `memoryBarrierBuffer()` ordering fix was therefore applied to the q8ta `_sa` path (a buffer
+barrier after the first workgroup barrier and after the counter increment, added before the last-slice
+check), committed separately and re-probed on the M51 with the same stock collection, two repetitions
+(that is not the 10-rep gate - this is a re-probe of the fix, and it FAILs). The fix
+does not resolve the failures there: the `_sa` forms still fail exact validation on every configuration they
+run, with the same max errors and still non-deterministically (12.9). The 780M re-check is pending, and the
+`_sk` failures are not explained by this fix either way (their second pass is the separate merge dispatch).
+
+### 12.6 Argus confirmation of every adopted arm (4.3 and the 4.4 adoptions)
+
+"Timing alone never adopts": every arm adopted in 12.4 has an untimed argus before/after whose
+targeted metric (LDS instructions per WMMA for the `_af` family) moved in the predicted direction.
+- `t64x64_af_bt` vs nvidia t128 (12.3's session): -24% LDS ops per WMMA at 0.90x issued / 0.97x
+  useful WMMA rate.
+- `t64x128_af_bt` vs nvidia t128 on 256-1024 28x28: -24% LDS ops per WMMA at 0.98x WMMA rate, higher
+  occupancy (45.4% vs 43.8%) - same mechanism as above.
+- `t32x64_af_sk2` vs the parent on 960-160 7x7: split-K halves the K loop per pass - -44% LDS ops
+  per WMMA, 1.53x WMMA rate on the GEMM pass; the extra merge dispatch is paid back (0.90 of the
+  parent per op in the trace, 0.93 in the timing session).
+- `t32x64_af` on 96-40 14x14 and nvidia t128 on the two K=16 shapes: the before state is the stock
+  tiled kernel (no WMMA; the parent is ineligible on all three shapes). The win is the compute path
+  itself - the stock VALU-FMA inner loop replaced by tensor-path WMMA: 0.48 / 0.80 / 0.60 of the
+  stock kernel's per-dispatch time in the trace (0.74 / 0.79 / 0.60 in the timing session).
+- kxk side (the not-routed dg forms, for the desktop's record): LDS ops per WMMA 10.8 -> 2.53-2.65,
+  WMMA rate 1.88-2.06x the after state's GEMM, the gather's fetch share (VALU busy 44.5%, SALU 9.9%)
+  collapses to SALU 1.3-1.6% in the fused kernel.
+- Note for a future pass: at K=16 the t128 kernel's LDS ops per WMMA is ~9 (one full tile load per
+  single-K-step WMMA) and it is LDS-launch-limited on the larger plane - a K-step-16-specific LDS
+  layout pass is the stage-5 candidate.
+
+### 12.7 The landed table rows (4.7, notes 1 and 4)
+
+27 pointwise 1x1 rows in `Conv2dCoopmatTable.h` under the M51's vendor/device key; no other device's
+rows touched. Row ratio (the generator's conservative basis: the fastest stock run of the session
+over the slowest run of the row's arm): **1.16x-4.10x** - every row's worst run beat every stock run
+of its session. The 13 measured dg kxk wins are deliberately absent (12.2).
+
+Gate coverage: every landed (shape, variant) pair is 10/10 on the timing binary's kernels, both
+grids, bias and fused-residual - including the nine pairs no earlier M51 gate had covered (nvidia
+t128 on the two K=16 shapes; the parent on seven shapes), gated separately on the landed 27-row
+build. The first version of that nine-pair gate transposed the layer on seven of the nine pairs
+(its generator read the row labels as cout-cin; they are cin-cout, so it built gemm N and K swapped
+and gated the wrong layer). The corrected re-gate of those seven pairs at their own geometry is
+10/10 on every cell (28 cells: seven shapes, bias and fused residual, both grids), so no row is
+withdrawn; the two K=16 nvidia pairs were correct as first run.
+
+Provenance, recorded as an open owner decision: the rows are hand-appended from the stage-4 timing
+sessions (the same selection rule as the generator's), because those sessions are not saved in the
+generator's confirmation format. `gen_conv2d_coopmat_table.py table --check` therefore reports the
+table out of date, and regenerating it without a generator-format M51 confirmation session (auto/A',
+paired-reverse, 5 runs) would silently drop the M51 rows. Either run that confirmation session and
+generate the rows, or accept the hand append with the header's provenance note - the desktop's or
+owner's decision.
+
+### 12.8 Model check and final session (4.7 and 4.8)
+
+Build provenance: the final session, the model check and the s49b gate all ran on the 876a9a5b0c build.
+HEAD's only later code change - the q8ta `_sa` ordering fix - alters just the 36 q8ta
+`_sa` SPIR-V variants, which no timed or routed FP16 arm uses (shown by the `.spv` diff against the parent
+build), so those measurements remain measurements of the code HEAD ships for every FP16 form.
+
+**Model check (the last gate).** On the committed binaries, `ETVK_CONV2D_COOPMAT=1` against `0`, interleaved,
+5 repetitions, switch order alternated per repetition, 3 executions per invocation with the first discarded,
+after 10 minutes of idle; driver, runner, bench, layer settings and pins read back canonical before and after;
+per-run driver checksums all canonical; 30 of 30 invocations clean.
+
+| model | GPU time on/off | execute call on/off | dispatches on/off | coopmat share (on) |
+|---|---|---|---|---|
+| MobileNetV2 FP16 | 0.677 | 0.677 | 1.034 | 34.0% |
+| MobileNetV3 FP16 | 0.933 | 0.969 | 1.000 | 6.5% |
+| ResNet-50 FP16 | 0.982 | 0.985 | 1.000 | 2.3% |
+
+Every model is **faster** with the switch on. The same-switch spread of the per-repetition GPU medians is
+2.5% on / 1.6% off for MobileNetV2, 1.2% / 0.9% for MobileNetV3 and 0.5% / 0.2% for ResNet-50; MobileNetV2 and
+MobileNetV3 improve beyond their bands, and ResNet-50's 0.982 is beyond its band on the favorable side. **No row
+is withdrawn.** The execute-call column is the pooled median over each arm's valid Execute blocks; on the
+per-invocation median basis it reads 0.749 / 0.883 / 0.996, and the execute wall is noisy enough at this
+repetition count (MobileNetV3's switch-on Execute blocks span a 1.6x range across invocations) that its
+MobileNetV3 change is **unresolved** - the GPU-time column, which sums dispatch durations, is the decisive
+figure. MobileNetV2's
+dispatch count rises 3.4% with the switch on (the cooperative-matrix route adds stage
+dispatches) and it still wins by a third of its GPU time. The coopmat share explains the reach per model: the
+landed 1x1 rows cover a third of MobileNetV2's GPU time, while MobileNetV3's conv time is dominated by the
+M=1 squeeze-excitation and depthwise layers the 1x1 forms cannot touch (12.4's lever split), and ResNet-50's by
+3x3 layers with no routed rows.
+
+Output comparison (cross-switch drift against same-switch run-to-run spread): PASS on all three models. The
+stock switch-off route is itself run-to-run nondeterministic on this device (same-switch mean absolute logit
+difference up to 0.074 on MobileNetV2, 0.060 on ResNet-50) - a baseline finding of this check; MobileNetV3's
+switch-off route is deterministic and the cross-switch drift there is 0.0075, an order of magnitude below the
+comparison floor. No fused-residual signature appears anywhere (the 12.2 bug is unreachable: no `_dg` row was
+landed).
+
+**Final session (the stage-4 after state against the stage-3 after state and the full stock set).** The first
+version of this session timed every arm with the model switch on, which left the switch-off `auto` route -
+today's default and the fastest stock arm on most shapes - out of the stock set, and its A/A arm skipped the
+kxk shapes. The re-run (same 60 shapes: the 45-shape stage-3 session set plus the 15 landed-row shapes outside
+it) times two processes per round with the order alternated: one with the switch on (route `auto` - the
+stage-4 after state, which the committed table routes; the stage-3 session's after arm; the stage-3 session's
+explicit stock routes - the tiled 4x8 pointwise kernel for 1x1, direct and im2col for kxk, requested explicitly
+so they bypass the table), and one with the switch off (route `auto` alone - the stock default). Its first
+attempt failed the A/A validity rule on the max/min basis (1.013/1.014; on the signed per-pair basis it reads
+1.006/1.004, which passes) and was re-run once, as the rule requires; the re-run is the session reported
+here. What drove the first attempt's miss: the direct route - the kxk A/A arm - is itself bimodal on this
+board on two of the fourteen kxk shapes (the 1x7 17x17 shape alternates between a fast and a slow mode both
+within rounds and in the re-run; the 3x3 5x5 shape showed the same two modes in the first attempt and was
+steady in the re-run), plus two noisy 1x1 shapes. Driver checksum canonical after every process,
+post-session readback canonical (pins held, layers off).
+
+- **Routing, verified at the kernel level: the switch-on `auto` dispatched the landed row's variant on all 27
+  row shapes, and the switch-off `auto` dispatched stock there.** The route inspector's metadata cannot show
+  this - it reports "pointwise" for both the tiled and the cooperative-matrix pointwise kernels - so the
+  evidence is the dispatched shader name per run. On all 33 non-row shapes the two `auto` arms dispatched the
+  same kernel: within one session, the switch is proven a no-op off the rows.
+- A/A over all 60 shapes (the kxk pairs on direct). The statistic is the per-pair max/min geomean (the
+  magnitude of the disagreement, the stricter basis): the reported session reads 1.008 open and 1.009 close,
+  and 1.003 / 1.003 on the stage-3 signed convention.
+- **Row shapes (27): the stage-4 after state takes 0.527 of the best full-stock arm's time (geomean; every row
+  shape 0.24-0.83)** and **0.906 of the stage-3 after state over the 24 row shapes that have a stage-3 arm
+  (0.879 over all 27, counting the stage-3 after state as the stock fallback on the three parent-ineligible
+  rows)** - the 4.4 adoptions hold on the landed binary, and
+  the rows that carry the stage-3 arm's variant sit at parity with it. The switch-off default is the best stock
+  arm on 20 of the 27 rows; against it alone the row geomean is also 0.527 (0.24-0.83).
+- Non-row shapes: the stage-4 after state is today's routing (the table adds no row there and the two `auto`
+  arms agree), whose standing against the explicit stock arms is the stage-3 session's baseline property,
+  unchanged by the switch. **The stage-3 arms' standing against the full stock set on the 45-shape set is
+  0.540, against the stage-3 session's 0.541 - reproduced on the same basis.**
+- The two stage-3 open kxk cells remain open and unchanged (1.811 and 1.491 of best full stock; no row lands
+  there).
+- Seven cells were judged with the band widened to their measured A/A spread (2.8%-9.3%); no decision changed.
+
+Verdict: the final session passes - no landed row is slower than the full stock set, the after state beats the
+full stock set on every row shape, and the stage-3 record is reproduced on the same stock basis.
+
+### 12.9 INT8 feasibility probe (4.6, run after the final session)
+
+The stage's INT8 item ran out of scheduled time and was left open; with the remaining time before the run cap,
+the feasibility probe alone was run: the stock q8ta cooperative-matrix correctness collection (172 cases - small
+and edge configurations, odd widths and channels, batch 2, both output layouts, relu, no bias, both extreme
+input zero points - every variant of the configuration's route), `--validation_only`, exact validation against
+the stock requantization (atol 0 on all but the nine 3-channel/6-channel 3x3 and 7x7 stem cases, which
+validate at atol 1), two repetitions on the committed bench, untimed. The driver checksum was read canonical
+after repetition 0 in the probe log; the post-probe board readback (17:56) is the repetition-1 evidence -
+the log holds no second line. Pass/fail is identical across the two repetitions; the failing outputs are not.
+
+- **Feasibility: yes.** Fifteen unsplit amd variant families pass every entry they run, bit-exact against
+  stock (max_abs_error 0.0 everywhere, including the atol-1 stem entries), and every `auto` baseline passes:
+  the four plain tile shapes `t32x32`/`t64x64`/`t128x64`/`t128x128`, their `_dg` forms, their `_af_dg` forms,
+  plus `t32x32_af`, `t32x32_dgb` and `t64x64_dgb`. Their output digests are identical between the two
+  repetitions. The M51's int8 cooperative-matrix path compiles and is numerically correct for the unsplit
+  forms.
+- **The split-K (`_sk2/4/8`) and split-A (`_sa2/4/8`) variants fail exact validation on every configuration
+  they run**, wrong by up to the full output range (255 on `_sk`, 253 on `_dg_sa`, 221 on plain `_sa`).
+  Pass/fail is identical across the repetitions, but **the failing outputs are non-deterministic: 689 of the
+  976 failing entries have a different output digest in the two repetitions** - the signature of a race or
+  missing memory ordering, not of a deterministic arithmetic error. They are not adoptable on this device as
+  they stand. The `_sa` forms run an atomic last-slice path in this shader; the `_sk` forms do not - their
+  second pass is the separate merge dispatch - so the cause of the `_sk` failures is **unverified**.
+- The nvidia and xe2 families cannot run on this device: it does not enumerate the required int8
+  cooperative-matrix type at subgroup scope.
+- The 10-rep gate and the timing on the stage-1 INT8 shapes remain open; **no INT8 row is landed**.
+
+The `_sa` ordering fix and its re-probe (4.5, applied after the probe above): the M51 runs the amd
+q8ta `_sa` forms, so the task's fix trigger was met for INT8. The desktop's fix - `memoryBarrierBuffer()`
+after the first workgroup barrier and after the counter increment, before the last-slice check - was
+applied to the q8ta `_sa` path, committed separately, and the bench rebuilt at that commit: the
+shipped-variant check against the parent build shows only the 36 `_sa` variants changed - 72 `.spv` files,
+each variant present in the build dir twice (top level and `shader_cache/`), 12 of them the amd forms the
+M51 runs - and no other `.spv` (every q8ta `.glsl` cache copy changes textually because it embeds the
+shared source). The
+same stock collection was re-run, two repetitions, `--validation_only`, untimed, driver checksum canonical
+after each. **The fix does not resolve the `_sa` failures**: every `_sa` entry it runs still fails exact
+validation (224 of 224), with the same max errors (253 on `_dg_sa`, 221 on plain `_sa`) and still
+non-deterministically - 78 of the 224 failing digests differ between the repetitions, against 84 of 224
+before the fix, so the non-determinism is essentially unchanged. The `_sk` failures are unchanged as
+expected (their second pass is the separate merge dispatch; 607 of 740 failing digests differ, against 605
+before). The unsplit amd families and the auto baselines still pass with digest-identical outputs. So the
+`_sa` defect on this device is not the ordering the desktop's fix addresses, or not only it; the cause
+remains unverified, the 780M re-check is pending, and no INT8 row is landed.
+
+A lead for the desktop, recorded as such (UNVERIFIED): the merge-dispatch `_sk` forms and the atomic `_sa`
+forms fail alike on this device, and what they share is not the atomic path - it is the SPLIT_K slice
+partition plus the scratch `coopMatStore` and its host-side sizing (the `TmpTensor` scratch, `M_pad`/`N_pad`,
+in the INT8 coopmat op), so the defect may sit there rather than in the shader's ordering.

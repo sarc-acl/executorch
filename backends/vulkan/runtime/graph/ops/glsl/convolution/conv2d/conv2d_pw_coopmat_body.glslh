@@ -94,7 +94,7 @@ const uint MMAS_PER_SG_N = SG_TILE_N / MMA_N;
 // Shared memory is addressed in uvec4 units of 8 fp16.
 const uint FP16_PER_VEC4 = 8;
 
-#if defined(FRAG_LAYOUT) && defined(BCM)
+#if defined(FRAG_LAYOUT) && (defined(BCM) || defined(BCM2))
 #error "BCM requires the padded row-major layout"
 #endif
 #if defined(B_T) && (!defined(ASYNC_A) || defined(BCM) || defined(SIMT) || \
@@ -144,7 +144,7 @@ const uint BSH_SLICE = WG_TILE_K * (WG_TILE_N / FP16_PER_VEC4);
   ((((c) / FRAG_ROW_VEC4) * WG_TILE_M + (m)) * FRAG_ROW_VEC4 + ((c) % FRAG_ROW_VEC4))
 #define B_SH_IDX(k, c) \
   ((((c) / FRAG_ROW_VEC4) * WG_TILE_K + (k)) * FRAG_ROW_VEC4 + ((c) % FRAG_ROW_VEC4))
-#elif defined(BCM) || defined(B_T)
+#elif defined(BCM) || defined(BCM2) || defined(B_T)
 // A row-major and B column-major ([n][k], the K values of an output channel
 // contiguous), each row or column padded by one uvec4. B_SH_IDX(n, c): output
 // channel n, input channels 8c ...
@@ -189,7 +189,15 @@ shared uvec4 sh[POOL_AB > POOL_C ? POOL_AB : POOL_C];
 const uint A_COLS = WG_TILE_K / FP16_PER_VEC4;
 const uint A_ITEMS = WG_TILE_M * A_COLS;
 const uint A_PASSES = (A_ITEMS + WG_SIZE - 1u) / WG_SIZE;
-#if defined(B_T)
+#ifdef BCM2
+// B item = one packed 4OC block x 8 IC: the 8 consecutive input channels of
+// four output channels, four whole uvec4, staged full-width from 8 unguarded
+// packed-block fetches. One pass covers the tile.
+const uint B_COLS = WG_TILE_N / 4u;
+const uint B_ITEMS = B_COLS * (WG_TILE_K / FP16_PER_VEC4);
+const uint B_PASSES = (B_ITEMS + WG_SIZE - 1u) / WG_SIZE;
+#define B_TEMP_LEN (4u * B_PASSES)
+#elif defined(B_T)
 // B item = the 8 consecutive K entries of one output channel (one uvec4 of the
 // transposed weights), output channels fastest.
 const uint B_ITEMS = WG_TILE_N * (WG_TILE_K / FP16_PER_VEC4);
@@ -294,7 +302,10 @@ void make_staging_map(
   }
   [[unroll]] for (uint p = 0; p < B_PASSES; ++p) {
     const uint item = min(p * WG_SIZE + tid, B_ITEMS - 1u);
-#if defined(B_T) && defined(FRAG_LAYOUT)
+#if defined(BCM2)
+    map.b_col[p] = 4u * (item % B_COLS);
+    map.b_k[p] = (item / B_COLS) * FP16_PER_VEC4;
+#elif defined(B_T) && defined(FRAG_LAYOUT)
     // b_col: the output channel in the tile; b_k: its 8-entry K block, fastest,
     // so neighboring invocations store neighboring vectors of the tile.
     map.b_k[p] = item % (WG_TILE_K / FP16_PER_VEC4);
@@ -473,6 +484,13 @@ void load_a(
       (tu_tap - tu_ty * dg_taps_w) * dg_dilation_w, tu_ty * dg_dilation_h);
   const bool tu_live = tu_tap < DG_TAPS;
 #endif
+#ifdef ABLATE_FETCH
+  // Phase ablation (debug build only): no input reads; two fp16 1.0 per
+  // component so the staged data is not all-zero.
+  [[unroll]] for (uint p = 0; p < A_PASSES; ++p) {
+    temp[p] = uvec4(0x3C003C00u);
+  }
+#else
   [[unroll]] for (uint p = 0; p < A_PASSES; ++p) {
 #if defined(TAP_UNIFORM)
     // Items past A_ITEMS read the last item and store_ab does not store them.
@@ -521,6 +539,7 @@ void load_a(
     }
 #endif
   }
+#endif
 }
 
 void load_b(
@@ -530,8 +549,47 @@ void load_b(
     const uint n4_start,
     const uint K4,
     const uint N4) {
+#ifdef ABLATE_FETCH
+  [[unroll]] for (uint p = 0; p < B_TEMP_LEN; ++p) {
+    temp[p] = uvec4(0x3C003C00u);
+  }
+#else
   [[unroll]] for (uint p = 0; p < B_PASSES; ++p) {
-#if defined(B_T)
+#if defined(BCM2)
+    // The 8 consecutive input channels k .. k + 7 of output channels
+    // 4 n4 .. 4 n4 + 3: eight packed-block fetches, one column of the
+    // transpose per output channel.
+    const uint k = k_start + map.b_k[p];
+    const uint n4 = n4_start + map.b_col[p] / 4u;
+    const f16vec4 r0 = fetch_w(k, n4, K4, N4);
+    const f16vec4 r1 = fetch_w(k + 1u, n4, K4, N4);
+    const f16vec4 r2 = fetch_w(k + 2u, n4, K4, N4);
+    const f16vec4 r3 = fetch_w(k + 3u, n4, K4, N4);
+    const f16vec4 r4 = fetch_w(k + 4u, n4, K4, N4);
+    const f16vec4 r5 = fetch_w(k + 5u, n4, K4, N4);
+    const f16vec4 r6 = fetch_w(k + 6u, n4, K4, N4);
+    const f16vec4 r7 = fetch_w(k + 7u, n4, K4, N4);
+    temp[4u * p] = uvec4(
+        packFloat2x16(f16vec2(r0.x, r1.x)),
+        packFloat2x16(f16vec2(r2.x, r3.x)),
+        packFloat2x16(f16vec2(r4.x, r5.x)),
+        packFloat2x16(f16vec2(r6.x, r7.x)));
+    temp[4u * p + 1u] = uvec4(
+        packFloat2x16(f16vec2(r0.y, r1.y)),
+        packFloat2x16(f16vec2(r2.y, r3.y)),
+        packFloat2x16(f16vec2(r4.y, r5.y)),
+        packFloat2x16(f16vec2(r6.y, r7.y)));
+    temp[4u * p + 2u] = uvec4(
+        packFloat2x16(f16vec2(r0.z, r1.z)),
+        packFloat2x16(f16vec2(r2.z, r3.z)),
+        packFloat2x16(f16vec2(r4.z, r5.z)),
+        packFloat2x16(f16vec2(r6.z, r7.z)));
+    temp[4u * p + 3u] = uvec4(
+        packFloat2x16(f16vec2(r0.w, r1.w)),
+        packFloat2x16(f16vec2(r2.w, r3.w)),
+        packFloat2x16(f16vec2(r4.w, r5.w)),
+        packFloat2x16(f16vec2(r6.w, r7.w)));
+#elif defined(B_T)
     // Output channels past the last texel read the last channel (CLAMP_N); the
     // output stage does not store their columns.
     const uint n = min(4u * n4_start + map.b_col[p], 4u * N4 - 1u);
@@ -573,6 +631,7 @@ void load_b(
     temp[p] = pack_f16x8(fetch_w(k, n4, K4, N4), fetch_w(k, n4 + 1u, K4, N4));
 #endif
   }
+#endif
 }
 
 #if defined(ASYNC_A) && defined(DIRECT)
@@ -586,6 +645,10 @@ void store_ab(
     const uvec4 temp_a[A_PASSES],
     const uvec4 temp_b[B_TEMP_LEN],
     const StagingMap map) {
+#ifdef ABLATE_STAGE
+  // Phase ablation (debug build only): no shared-memory writes. The MMA then
+  // reads stale shared memory; the ablated build is timing-only.
+#else
   const uint tid = gl_LocalInvocationID.x;
   [[unroll]] for (uint p = 0; p < A_PASSES; ++p) {
 #ifdef A_PAD_SINK
@@ -617,7 +680,16 @@ void store_ab(
   }
   [[unroll]] for (uint p = 0; p < B_PASSES; ++p) {
     if (B_ITEMS % WG_SIZE == 0u || p * WG_SIZE + tid < B_ITEMS) {
-#if defined(B_T)
+#if defined(BCM2)
+      // Output channels b_col .. b_col + 3, input channels b_k .. b_k + 7:
+      // one whole shared vector each.
+      const uint base = BSH_BASE + slice * BSH_SLICE;
+      const uint c8 = map.b_k[p] / FP16_PER_VEC4;
+      sh[base + B_SH_IDX(map.b_col[p], c8)] = temp_b[4u * p];
+      sh[base + B_SH_IDX(map.b_col[p] + 1u, c8)] = temp_b[4u * p + 1u];
+      sh[base + B_SH_IDX(map.b_col[p] + 2u, c8)] = temp_b[4u * p + 2u];
+      sh[base + B_SH_IDX(map.b_col[p] + 3u, c8)] = temp_b[4u * p + 3u];
+#elif defined(B_T)
       sh[BSH_BASE + slice * BSH_SLICE + B_SH_IDX(map.b_col[p], map.b_k[p])] =
           temp_b[p];
 #elif defined(BCM)
@@ -656,6 +728,7 @@ void store_ab(
 #endif
     }
   }
+#endif
 }
 
 #ifdef SIMT
@@ -703,7 +776,7 @@ void mma_step(const uint slice, const uvec2 sg) {
     }
     coopmat<float16_t, gl_ScopeSubgroup, MMA_K, MMA_N, gl_MatrixUseB> mat_b;
     [[unroll]] for (uint j = 0; j < MMAS_PER_SG_N; ++j) {
-#if defined(BCM) || defined(B_T)
+#if defined(BCM) || defined(BCM2) || defined(B_T)
       const uint n = MMA_N * (MMAS_PER_SG_N * sg.x + j);
       coopMatLoad(
           mat_b,
@@ -1115,23 +1188,46 @@ void main() {
   // the slice being written was last read before it.
   uint step;
   for (step = 0; step + 1u < num_k_steps; ++step) {
+#ifndef ABLATE_SYNC
     // barrier() alone does not order shared stores against a following
     // coopMatLoad on every driver.
     memoryBarrierShared();
     barrier();
+#endif
     const uint k_next = (step + 1u) * WG_TILE_K;
     load_a(temp_a, map, k_next, K4);
     load_b(temp_b, map, k_next, n4_start, K4, N4);
+#ifndef ABLATE_MMA
     mma_step(step % 2u, sg);
+#endif
     store_ab((step + 1u) % 2u, temp_a, temp_b, map);
   }
+#ifndef ABLATE_SYNC
   memoryBarrierShared();
   barrier();
+#endif
+#ifndef ABLATE_MMA
   mma_step(step % 2u, sg);
 #endif
 #endif
+#endif
 
-#if defined(SG_DRAIN) && defined(SPLIT_K)
+#ifdef ABLATE_DRAIN
+  // Phase ablation (debug build only): the drain passes (accumulator stores
+  // to shared, read-back, epilogue, output stores) are skipped. One
+  // accumulator store and one shared read keep the MMA from being eliminated.
+  coopMatStore(
+      result[0][0], sh, 0, C_ROW_VEC4, gl_CooperativeMatrixLayoutRowMajor);
+  memoryBarrierShared();
+  barrier();
+#ifdef ACC_FP32
+  if (uintBitsToFloat(sh[0].x) == 0.0) {
+#else
+  if (unpackFloat2x16(sh[0].x).x == float16_t(0.0)) {
+#endif
+    imageStore(t_out, ivec3(0), vec4(0.0));
+  }
+#elif defined(SG_DRAIN) && defined(SPLIT_K)
   drain_subgroup(1u - (step - s0) % 2u, sg, tile_m_start, n4_start, M, N4, W_out);
 #elif defined(SG_DRAIN)
   drain_subgroup(1u - step % 2u, sg, tile_m_start, n4_start, M, N4, W_out);
