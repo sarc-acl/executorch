@@ -1747,7 +1747,11 @@ of its session. The 13 measured dg kxk wins are deliberately absent (12.2).
 Gate coverage: every landed (shape, variant) pair is 10/10 on the timing binary's kernels, both
 grids, bias and fused-residual - including the nine pairs no earlier M51 gate had covered (nvidia
 t128 on the two K=16 shapes; the parent on seven shapes), gated separately on the landed 27-row
-build (36 cells, 10/10 each).
+build. The first version of that nine-pair gate transposed the layer on seven of the nine pairs
+(its generator read the row labels as cout-cin; they are cin-cout, so it built gemm N and K swapped
+and gated the wrong layer). The corrected re-gate of those seven pairs at their own geometry is
+10/10 on every cell (28 cells: seven shapes, bias and fused residual, both grids), so no row is
+withdrawn; the two K=16 nvidia pairs were correct as first run.
 
 Provenance, recorded as an open owner decision: the rows are hand-appended from the stage-4 timing
 sessions (the same selection rule as the generator's), because those sessions are not saved in the
@@ -1770,9 +1774,15 @@ per-run driver checksums all canonical; 30 of 30 invocations clean.
 | MobileNetV3 FP16 | 0.933 | 0.969 | 1.000 | 6.5% |
 | ResNet-50 FP16 | 0.982 | 0.985 | 1.000 | 2.3% |
 
-Every model is **faster** with the switch on; the same-switch noise bands are 4.0% / 3.0% / 1.1%, so MobileNetV2
-and MobileNetV3 improve beyond their bands and ResNet-50 sits on the favorable side within its band. **No row is
-withdrawn.** MobileNetV2's dispatch count rises 3.4% with the switch on (the cooperative-matrix route adds stage
+Every model is **faster** with the switch on. The same-switch spread of the per-repetition GPU medians is
+2.5% on / 1.6% off for MobileNetV2, 1.2% / 0.9% for MobileNetV3 and 0.5% / 0.2% for ResNet-50; MobileNetV2 and
+MobileNetV3 improve beyond their bands, and ResNet-50's 0.982 is beyond its band on the favorable side. **No row
+is withdrawn.** The execute-call column is the pooled median over each arm's valid Execute blocks; on the
+per-invocation median basis it reads 0.749 / 0.883 / 0.996, and the execute wall is noisy enough at this
+repetition count (MobileNetV3's switch-on Execute blocks span a 1.6x range across invocations) that its
+MobileNetV3 change is **unresolved** - the GPU-time column, which sums dispatch durations, is the decisive
+figure. MobileNetV2's
+dispatch count rises 3.4% with the switch on (the cooperative-matrix route adds stage
 dispatches) and it still wins by a third of its GPU time. The coopmat share explains the reach per model: the
 landed 1x1 rows cover a third of MobileNetV2's GPU time, while MobileNetV3's conv time is dominated by the
 M=1 squeeze-excitation and depthwise layers the 1x1 forms cannot touch (12.4's lever split), and ResNet-50's by
@@ -1785,32 +1795,35 @@ switch-off route is deterministic and the cross-switch drift there is 0.0075, an
 comparison floor. No fused-residual signature appears anywhere (the 12.2 bug is unreachable: no `_dg` row was
 landed).
 
-**Final session (the stage-4 after state against the stage-3 after state and stock).** One interleaved session
-from the committed HEAD: 60 shapes (the 45-shape stage-3 session set plus the 15 landed-row shapes outside it),
-5 rounds with the arm order rotated, A/A open and close over all 60 shapes, driver checksum canonical after
-every run, post-session readback canonical (pins held, layers off).
+**Final session (the stage-4 after state against the stage-3 after state and the full stock set).** The first
+version of this session timed every arm with the model switch on, which left the switch-off `auto` route -
+today's default and the fastest stock arm on most shapes - out of the stock set, and its A/A arm skipped the
+kxk shapes. The re-run (same 60 shapes: the 45-shape stage-3 session set plus the 15 landed-row shapes outside
+it) times two processes per round with the order alternated: one with the switch on (route `auto` - the
+stage-4 after state, which the committed table routes; the stage-3 session's after arm; the stage-3 session's
+explicit stock routes - the tiled 4x8 pointwise kernel for 1x1, direct and im2col for kxk, requested explicitly
+so they bypass the table), and one with the switch off (route `auto` alone - the stock default). Its first
+attempt failed the A/A validity rule (1.013/1.014, driven by two one-run transients on otherwise steady shapes
+and two genuinely noisy shapes) and was re-run once, as the rule requires; the re-run is the session reported
+here. Driver checksum canonical after every process, post-session readback canonical (pins held, layers off).
 
-The three states, all timed in the same invocation with the model switch on: the stage-4 after state is route
-`auto`, which the committed table routes (an explicit route request bypasses the table, so the stage-3 after
-arms and the stock arms are requested explicitly alongside); stock is the stage-3 session's stock set
-(the tiled 4x8 pointwise kernel for the 1x1 shapes, the direct and im2col routes for kxk); the stage-3 after
-state is the stage-3 session's after arm per shape, which on the three row shapes whose parent is ineligible is
-the stock fallback itself.
+- **Routing, verified at the kernel level: the switch-on `auto` dispatched the landed row's variant on all 27
+  row shapes, and the switch-off `auto` dispatched stock there.** The route inspector's metadata cannot show
+  this - it reports "pointwise" for both the tiled and the cooperative-matrix pointwise kernels - so the
+  evidence is the dispatched shader name per run. On all 33 non-row shapes the two `auto` arms dispatched the
+  same kernel: within one session, the switch is proven a no-op off the rows.
+- A/A geomeans over all 60 shapes (the kxk pairs on direct): 1.008 open, 1.009 close.
+- **Row shapes (27): the stage-4 after state takes 0.527 of the best full-stock arm's time (geomean; every row
+  shape 0.24-0.83)** and **0.906 of the stage-3 after state** - the 4.4 adoptions hold on the landed binary, and
+  the rows that carry the stage-3 arm's variant sit at parity with it. The switch-off default is the best stock
+  arm on 20 of the 27 rows; against it alone the row geomean is also 0.527 (0.24-0.83).
+- Non-row shapes: the stage-4 after state is today's routing (the table adds no row there and the two `auto`
+  arms agree), whose standing against the explicit stock arms is the stage-3 session's baseline property,
+  unchanged by the switch. **The stage-3 arms' standing against the full stock set on the 45-shape set is
+  0.540, against the stage-3 session's 0.541 - reproduced on the same basis.**
+- The two stage-3 open kxk cells remain open and unchanged (1.811 and 1.491 of best full stock; no row lands
+  there).
+- Seven cells were judged with the band widened to their measured A/A spread (2.8%-9.3%); no decision changed.
 
-- **Routing, verified at the kernel level: `auto` dispatched the landed row's variant on all 27 row shapes.**
-  The route inspector's metadata cannot show this - it reports "pointwise" for both the tiled and the
-  cooperative-matrix pointwise kernels - so the evidence is the dispatched shader name per run. A three-shape
-  control with the switch on versus off dispatched identical kernels: the switch is a no-op off the rows.
-- A/A geomeans: 1.008 open, 1.009 close.
-- **Row shapes (27): the stage-4 after state takes 0.423 of the best stock arm's time (geomean; every row shape
-  0.20-0.78)** and **0.904 of the stage-3 after state** - the 4.4 adoptions hold on the landed binary, and the
-  rows that carry the stage-3 arm's variant sit at parity with it.
-- Non-row shapes: the stage-4 after state equals the stage-3 after state by construction (the table adds no row
-  there, and the control confirms it), and the stage-3 arms' standing against stock is reproduced. Today's
-  routing (auto without a row) keeps the same standing against the explicit stock arms as in the stage-3
-  session, with the same kernels - a baseline property, unchanged by the switch.
-- The two stage-3 open kxk cells remain open and unchanged (1.811 and 1.477 of best stock; no row lands there).
-- Seven cells were judged with the band widened to their measured A/A spread (2.2%-6.3%); no decision changed.
-
-Verdict: the final session passes - no landed row slows anything, the after state beats stock on every row
-shape, and every off-row measurement reproduces the stage-3 record.
+Verdict: the final session passes - no landed row is slower than the full stock set, the after state beats the
+full stock set on every row shape, and the stage-3 record is reproduced on the same stock basis.

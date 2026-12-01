@@ -283,12 +283,18 @@ contract, coordinator notes and the raw data are in the local stage-4 record.
 - [x] 12.7 Land the winners and run the model check (4.7, coordinator notes 1 and 4).
   (RESULTS 12.7: 27 pointwise 1x1 rows landed in `Conv2dCoopmatTable.h` for the M51's vendor/device key,
   conservative row ratios 1.16x-4.10x, every (shape, variant) pair gated 10/10 on the landing binary
-  including the nine pairs no earlier gate had covered. Hand-appended with the provenance recorded in the
+  including the nine pairs no earlier gate had covered - of which the seven parent pairs were first
+  gated on the transposed layer (the gate generator read the row labels as cout-cin; they are
+  cin-cout) and re-gated 10/10 at their own geometry; no row withdrawn. Hand-appended with the
+  provenance recorded in the
   header (the stage-4 sessions are not in the generator's confirmation format) - regenerating the table
   without a generator-format confirmation session would drop them; open owner decision. Model check per
   note 1 on MobileNetV2/V3 FP16 with ResNet-50 secondary: RESULTS 12.8.)
 - [x] 12.8 Final interleaved session from the committed HEAD: the stage-4 after state against the
-  stage-3 after state and stock; board teardown. (RESULTS 12.8: 60 shapes, routing verified at the
-  kernel level on all 27 row shapes, row geomeans 0.423 vs best stock and 0.904 vs the stage-3 after
-  state, off-row measurements reproduce the stage-3 record, A/A within 1%. Board left canonical and
-  pinned, argus fully disabled.)
+  stage-3 after state and the full stock set (the explicit stock routes plus the switch-off default,
+  which the first version of the session left out; re-run); board teardown. (RESULTS 12.8: 60 shapes,
+  routing verified at the kernel level on all 27 row shapes with the switch-off arm proving the no-op
+  off the rows within the same session, row geomeans 0.527 vs best full stock and 0.906 vs the
+  stage-3 after state, the stage-3 standing reproduced on the same stock basis (0.540 vs 0.541),
+  A/A over all 60 shapes within 1% after the one re-run the validity rule allows. Board left
+  canonical and pinned, argus fully disabled.)
