@@ -1,0 +1,47 @@
+diff -ruN a/backends/vulkan/test/ops/benchmark_v2/framework/OperatorBenchmark.cpp b/backends/vulkan/test/ops/benchmark_v2/framework/OperatorBenchmark.cpp
+--- a/backends/vulkan/test/ops/benchmark_v2/framework/OperatorBenchmark.cpp	2026-11-24 08:22:49.823094254 -0800
++++ b/backends/vulkan/test/ops/benchmark_v2/framework/OperatorBenchmark.cpp	2026-11-24 08:33:52.319187397 -0800
+@@ -4,6 +4,7 @@
+ // This source code is licensed under the BSD-style license found in the
+ // LICENSE file in the root directory of this source tree.
+ 
++#include <cstdlib>
+ #include <executorch/backends/vulkan/test/ops/benchmark_v2/framework/OperatorBenchmark.h>
+ 
+ #include <executorch/backends/vulkan/test/ops/benchmark_v2/framework/RouteRegistry.h>
+@@ -118,7 +119,11 @@
+   const Json accesses =
+       tensor_accesses(graph, first, end, tensors, args.back());
+   std::map<std::string, ValueRef> outputs;
+-  if (validation_only) {
++  // Study patch hw-params (never committed): with ET_VK_POST_VALIDATE set, the timed graph also gets the output
++  // staging, and after the timed batches the output of the last timed invocation is copied out and validated.
++  const bool post_validate =
++      !validation_only && std::getenv("ET_VK_POST_VALIDATE") != nullptr;
++  if (validation_only || post_validate) {
+     outputs = add_validation_outputs(spec, graph, tensors, accesses);
+   }
+   graph.prepare();
+@@ -158,6 +163,22 @@
+   result["execute_nodes_per_invocation"] = end - first;
+   result["execute_nodes"] = std::move(execute_nodes);
+   result.update(measure(spec, graph, encode_batch, Json(result)));
++  if (post_validate) {
++    // As Timing.cpp between its batches: the timing leaves a reusable, submitted command buffer.
++    context.flush();
++    context.set_cmd();
++    context.cmd_reset_querypool();
++    for (size_t j = end; j < graph.execute_nodes().size(); ++j) {
++      graph.execute_nodes()[j]->encode(&graph);
++    }
++    vkapi::VulkanFence post_fence(context.device());
++    context.submit_cmd_to_gpu(post_fence.get_submit_handle(), true);
++    post_fence.wait();
++    result["validation_post"] =
++        validate_outputs(spec, graph, tensors, outputs, host_data);
++    result["validation_post"]["copied_nodes"] =
++        graph.execute_nodes().size() - end;
++  }
+   return result;
+ }
+ 
