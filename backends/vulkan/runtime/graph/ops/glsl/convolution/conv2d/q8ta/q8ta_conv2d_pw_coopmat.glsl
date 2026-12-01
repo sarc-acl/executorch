@@ -602,13 +602,18 @@ void main() {
 #ifdef ATOMIC_SPLIT
   // The slice that completes the tile sums every slice's partial (int32,
   // exact) and runs the epilogue; it then resets the tile's counter for the
-  // next dispatch (the counters start at zero).
+  // next dispatch (the counters start at zero). The partial sums cross
+  // workgroups, so the ordering the Vulkan memory model guarantees needs a
+  // buffer barrier after the first barrier and after the counter increment
+  // (the desktop's _sa fix).
   memoryBarrierBuffer();
   barrier();
+  memoryBarrierBuffer();
   const uint tile_id = tile_m * n_tiles + gl_WorkGroupID.x % n_tiles;
   if (tid == 0u) {
     sh_last = atomicAdd(t_counter[tile_id], 1u) == K_SLICES - 1u ? 1u : 0u;
   }
+  memoryBarrierBuffer();
   barrier();
   if (sh_last == 0u) {
     return;
