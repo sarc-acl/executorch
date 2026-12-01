@@ -1717,7 +1717,8 @@ No M51 **FP16** route form uses atomic split-K - the registry grep is clean ther
 trigger - "any form that the M51 runs or routes is an atomic split-K `_sa` form" - is met for INT8. The
 desktop's `memoryBarrierBuffer()` ordering fix was therefore applied to the q8ta `_sa` path (a buffer
 barrier after the first workgroup barrier and after the counter increment, added before the last-slice
-check), committed separately and gated on the M51 with the same stock collection, two repetitions. The fix
+check), committed separately and re-probed on the M51 with the same stock collection, two repetitions
+(that is not the 10-rep gate - this is a re-probe of the fix, and it FAILs). The fix
 does not resolve the failures there: the `_sa` forms still fail exact validation on every configuration they
 run, with the same max errors and still non-deterministically (12.9). The 780M re-check is pending, and the
 `_sk` failures are not explained by this fix either way (their second pass is the separate merge dispatch).
@@ -1769,6 +1770,11 @@ generate the rows, or accept the hand append with the header's provenance note -
 owner's decision.
 
 ### 12.8 Model check and final session (4.7 and 4.8)
+
+Build provenance: the final session, the model check and the s49b gate all ran on the 876a9a5b0c build.
+HEAD's only later code change - the q8ta `_sa` ordering fix - alters just the 36 q8ta
+`_sa` SPIR-V variants, which no timed or routed FP16 arm uses (shown by the `.spv` diff against the parent
+build), so those measurements remain measurements of the code HEAD ships for every FP16 form.
 
 **Model check (the last gate).** On the committed binaries, `ETVK_CONV2D_COOPMAT=1` against `0`, interleaved,
 5 repetitions, switch order alternated per repetition, 3 executions per invocation with the first discarded,
@@ -1875,8 +1881,10 @@ The `_sa` ordering fix and its re-probe (4.5, applied after the probe above): th
 q8ta `_sa` forms, so the task's fix trigger was met for INT8. The desktop's fix - `memoryBarrierBuffer()`
 after the first workgroup barrier and after the counter increment, before the last-slice check - was
 applied to the q8ta `_sa` path, committed separately, and the bench rebuilt at that commit: the
-shipped-variant check against the parent build shows only the 72 `_sa` SPIR-V variants changed (every
-q8ta `.glsl` cache copy changes textually because it embeds the shared source; no other `.spv` did). The
+shipped-variant check against the parent build shows only the 36 `_sa` variants changed - 72 `.spv` files,
+each variant present in the build dir twice (top level and `shader_cache/`), 12 of them the amd forms the
+M51 runs - and no other `.spv` (every q8ta `.glsl` cache copy changes textually because it embeds the
+shared source). The
 same stock collection was re-run, two repetitions, `--validation_only`, untimed, driver checksum canonical
 after each. **The fix does not resolve the `_sa` failures**: every `_sa` entry it runs still fails exact
 validation (224 of 224), with the same max errors (253 on `_dg_sa`, 221 on plain `_sa`) and still
@@ -1886,3 +1894,8 @@ expected (their second pass is the separate merge dispatch; 607 of 740 failing d
 before). The unsplit amd families and the auto baselines still pass with digest-identical outputs. So the
 `_sa` defect on this device is not the ordering the desktop's fix addresses, or not only it; the cause
 remains unverified, the 780M re-check is pending, and no INT8 row is landed.
+
+A lead for the desktop, recorded as such (UNVERIFIED): the merge-dispatch `_sk` forms and the atomic `_sa`
+forms fail alike on this device, and what they share is not the atomic path - it is the SPLIT_K slice
+partition plus the scratch `coopMatStore` and its host-side sizing (the `TmpTensor` scratch, `M_pad`/`N_pad`,
+in the INT8 coopmat op), so the defect may sit there rather than in the shader's ordering.

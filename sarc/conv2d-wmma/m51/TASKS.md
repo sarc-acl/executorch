@@ -277,7 +277,8 @@ contract, coordinator notes and the raw data are in the local stage-4 record.
 - [x] 12.5 The `_sa` ordering fix (4.5). (No M51 FP16 route form uses atomic split-K - registry grep clean
   there. The INT8 probe (12.9) showed the M51 runs the amd q8ta `_sa` forms, meeting the task's trigger for
   INT8, so the desktop's `memoryBarrierBuffer()` fix was applied to the q8ta `_sa` path, committed
-  separately and gated on the M51: it does not resolve the failures there - the `_sa` forms still fail exact
+  separately and re-probed on the M51 (2 reps, the stock correction collection - not the 10-rep gate):
+  FAIL - it does not resolve the failures there - the `_sa` forms still fail exact
   validation non-deterministically. The 780M re-check is pending; the `_sk` failures are not explained by
   this fix. RESULTS 12.5.)
 - [ ] 12.6 INT8 (4.6), only if time remains. (Feasibility probe run after the final session: 15 unsplit amd
