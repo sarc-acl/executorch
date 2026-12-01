@@ -1899,3 +1899,34 @@ A lead for the desktop, recorded as such (UNVERIFIED): the merge-dispatch `_sk` 
 forms fail alike on this device, and what they share is not the atomic path - it is the SPLIT_K slice
 partition plus the scratch `coopMatStore` and its host-side sizing (the `TmpTensor` scratch, `M_pad`/`N_pad`,
 in the INT8 coopmat op), so the defect may sit there rather than in the shader's ordering.
+
+## 13. Performance model PM1: capability, builds, capacity, frozen sets (2026-12-01)
+
+Board session PM1 of the performance-model campaign (`perf-model/SPEC.md`, `perf-model/TASKS.md`). No phase record, fit, blind test or
+row change was made; every figure below is a count, a percentage or a pass/fail.
+
+- **Capability.** `VK_KHR_shader_clock` with both `shaderSubgroupClock` and `shaderDeviceClock`: yes, on the canonical driver (stop rule not
+  triggered). **Clock check: PASS** - the device clock counts in `timestampPeriod`; on the two long dispatches the work groups' span on the
+  device clock is within 0.2 % of the dispatch's GPU timestamp (limit 1 %), and the shader clock reads the pinned GPU clock.
+- **Kit.** The desktop's kit (`perf_model/`, commit cherry-picked unchanged) passes its unit tests; its `predict.py` example reproduces.
+- **Phase patch port.** `instrument/prof_apply_m51.py`: all four modes (`dump`, `res`, `prof`, `profnr`) apply to fresh copies of HEAD, and
+  every patched shader compiles (467 variants, one full build per mode). The desktop's `prof`/`profnr` failed only on this branch's plain K
+  loop (the debug-only ablation guards); the port keeps the record layout. Not instrumentable: the `_dlprobe` (`DIRECT_B`), `_diag_once` and
+  `_simt` variants, none of which is routable or modelled. Split-K records cannot be checked (the patch skips the merge), as on the desktop.
+- **Builds.** Five Android builds of `etvk_ops_bench` from copies of HEAD: PLAIN, DUMP, PROF, RES (residency probe) and INSPECT
+  (pipeline statistics). PLAIN passes the 14 stage-4 gate collections on the canonical driver exactly as the stage-4 bench (14 of 14 runs
+  clean, every form's dispatch counts identical). Two verification sets of 22 pairs in all (plain, `_sd`, `_af`, `_ps`, `_bt`, `_i2c` stride 1 and 2, `W16`, `BCM` and split-K forms): DUMP, PROF and PLAIN ran on every pair; every plain-loop record decodes, with the output outside the record slots equal to the unmodified kernel's and the largest phase-sum gap below 0.1 % (limit 1 %); the seven split-K records close their phase sums too but cannot be output-checked (the patch skips the merge, as on the desktop); the 16-channel `nvidia_t16x16` form gives no record (N tile under 20 channels).
+- **Forms.** 191 fp32-accumulation 16x16x16 candidates in the yaml (subgroup 32, shared memory at most 58 % of the 64 KiB limit).
+  **101 modelled forms in 38 families.** Not modelled: 71 direct-gather (`_dg`) forms - bias passes, the fused-residual
+  gate fails on every dispatch, as in 12.2 (this removes every `_tu` and `_ti` form, which exist only with `_dg`); 16 chunked im2col
+  (`_ck`) forms (outside the model); the known gate failure `amd_t64x64_f32` and two correctness-only `_epi0` forms. The `_bt` forms
+  (21 pw forms) are modelled. 48 forms never gated before passed 10 of 10 repetitions of the many-work-group and the reduced-grid gate
+  with bias and fused residual (all dispatches PASS, every stderr empty); the 53 forms gated at stages 2 and 3 passed one more repetition of the full and reduced grids on the canonical driver (all dispatches PASS). No form uses scratch memory, and the static shared-memory formula equals the driver's LDS usage on all 101.
+- **Capacity.** 101 of 101 modelled forms probed with the residency probe (five processes each, on a layer with several times the resident work groups); the five processes gave the same peak on 101 of 101 forms, and the instrumented (profnr) kernel's own resident peak equals the probe value on all six verification pairs. Every form is limited by its shared memory: a rule of the form of `model.Model.capacity` whose only binding term is shared memory per work group, fitted on the 52 forms of the calibrated families (100 % exact), predicts the other 49 forms exactly (100 %) and all 101 forms exactly. The full rule with a register term, fitted on the same 52 forms, missed 1 of the other 49 (98 % exact): its cap on waves per SIMD was not fixed by the first batch; refitted on all forms it is exact on 100 %, and the register terms change no form's value. Rule and probe differ on 0 forms for the final rule; every modelled form has a probed capacity, none is rule only.
+- **Frozen sets.** 119 calibration pairs (form, layer) on 34 layers in 13 families (one property changed at a time per family: K x4 and /2, N x2, small and large output, a partly filled N tile, the `_sd` twin, split-K on a deep-K layer, im2col 3x3 stride 1 and 2); 30 blind layers (15 from MobileNetV2/V3 and ResNet-50 FP16, 15 from the stage-4 60-shape set), chosen by a rule written before the choice, every one admitted by at least 16 modelled forms; calibration and blind set are disjoint by label and both are frozen (checksums in the local record).
+- **Carried to PM2.** The direct-gather pattern law has no forms to calibrate (the residual-gate failure of 12.2 removes it), so the model covers the
+  `pw` and `i2c` patterns only; the kit's residency scale (`R = min(G, capacity) / 12`, the 780M's unit count) has to be set for the M51's
+  capacity units in `model2.py` and `fit.py` together before the fit; device parameters (dispatch start-up, stock rates) and all phase records
+  are PM2. Parameter files and records of this session stay in the local record.
+- **Session notes.** One second residency batch was started by mistake while the first was running (17 s of overlap); the nine overlapped processes were
+  re-run alone and the overlapped outputs set aside. Nothing else deviated from `perf-model/TASKS.md` PM1.

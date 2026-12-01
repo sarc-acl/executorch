@@ -5,20 +5,20 @@ only (`SPEC.md`, "Publication of model results"). Kit paths are relative to
 `backends/vulkan/test/ops/benchmark_v2/operators/convolution/conv2d/perf_model/`.
 
 ## PM1. Capability, builds, capacity, frozen sets (one board session)
-- [ ] 1.1 Step 0 on the canonical driver: extension and both features; `timestampPeriod`. Verify: recorded in
+- [x] 1.1 Step 0 on the canonical driver: extension and both features; `timestampPeriod`. Verify: recorded in
   `RESULTS.md` as yes/no only; stop rule evaluated.
-- [ ] 1.2 Port `instrument/prof_apply.py` (`profnr`, `prof`) to this branch's `conv2d_pw_coopmat_body.glslh`; `dump`,
+- [x] 1.2 Port `instrument/prof_apply.py` (`profnr`, `prof`) to this branch's `conv2d_pw_coopmat_body.glslh`; `dump`,
   `res` and `postval.patch` already apply. Verify: all four modes apply to a fresh copy; the port is a committed tool;
   the patched copy is not.
-- [ ] 1.3 Four Android builds of `etvk_ops_bench` from copies: DUMP, PROF (`postval.patch` + `profnr`), PLAIN, and an
+- [x] 1.3 Four Android builds of `etvk_ops_bench` from copies: DUMP, PROF (`postval.patch` + `profnr`), PLAIN, and an
   inspection build. Verify: checksums in the local record; PLAIN matches the unpatched build's dispatch outputs.
-- [ ] 1.4 Clock check: `clockRealtime2x32EXT` counts in `timestampPeriod` (one known-length dispatch, device clock
+- [x] 1.4 Clock check: `clockRealtime2x32EXT` counts in `timestampPeriod` (one known-length dispatch, device clock
   against the GPU timestamp). Verify: ratio within 1 % in the local record.
-- [ ] 1.5 Forms: the M51 rows and candidates in `conv2d_pw_coopmat.yaml`; `params/form-props-m51.json` from
+- [x] 1.5 Forms: the M51 rows and candidates in `conv2d_pw_coopmat.yaml`; `params/form-props-m51.json` from
   `static_props.derived()` plus pipeline statistics. Verify: every form compiles and passes the correctness gate.
-- [ ] 1.6 Residency probe of every form (five processes); `capacity-by-form.json`; statistics rule fitted to it.
+- [x] 1.6 Residency probe of every form (five processes); `capacity-by-form.json`; statistics rule fitted to it.
   Verify: per-form spread of the five processes recorded; rule disagreements listed.
-- [ ] 1.7 Calibration pairs (~120, `design/calib_design.py` edited for the M51 families) and the 30-layer blind set.
+- [x] 1.7 Calibration pairs (~120, `design/calib_design.py` edited for the M51 families) and the 30-layer blind set.
   Verify: disjoint by label; both frozen in the local record before PM2.
 
 ## PM2. Phase records, device parameters, counters, traces (one board session)
