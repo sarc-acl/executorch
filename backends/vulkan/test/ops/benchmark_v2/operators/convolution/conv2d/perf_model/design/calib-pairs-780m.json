@@ -1,0 +1,861 @@
+{
+ "rule": "calib_design.py: the calibration set of design D2 -> OUT/calib/pairs.json and OUT/calib/disjoint.md.\n\nFamilies (form without its split-K, _dg, _i2c and _sd suffixes; access pattern, split-K and drain are covariates of\nthe laws): every FP16 family the shipped 780M table uses (cooperative-matrix rows), plus amd_t128x128_f32_alc_af and\namd_t128x128_f32_alc (round-1 forms, the most frequent candidates) and amd_t64x32_f16_alc (overrated by the first\nmodel; the t16x32 families are in the table). Per family a small grid around one base 1x1 layer that changes one\ndriver at a time: K (x4), N (x2), output size (small: fewer groups than the capacity; large), a partly padded N tile,\nand the direct-gather pattern (3x3 stride 1 and stride 2) where the family has a _dg form; _sd twins on the base\nlayer; im2col for amd_t16x32_f16_alc (the table uses it); split-K on deep-K layers for the families the table uses\nsplit. Every pair must be statically eligible (CM model/eligible.py) and its label must not be any survey label\n(test half, fitting half, untimed) nor any label of any hold-out, spot-check or full-policy file of CM (scanned\ntextually); a candidate base that collides is shifted (Cin - 32, which keeps every K step aligned) until it does not.",
+ "pairs": [
+  {
+   "tag": "c000",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-128 56x56",
+   "driver": "base"
+  },
+  {
+   "tag": "c001",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 896-128 56x56",
+   "driver": "K x4"
+  },
+  {
+   "tag": "c002",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-256 56x56",
+   "driver": "N x2"
+  },
+  {
+   "tag": "c003",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-128 14x14",
+   "driver": "output small"
+  },
+  {
+   "tag": "c004",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-128 112x112",
+   "driver": "output large"
+  },
+  {
+   "tag": "c005",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-112 56x56",
+   "driver": "N tile partly padded"
+  },
+  {
+   "tag": "c006",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 112-128 56x56",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c007",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 112-128 112x112",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c008",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 112-128 14x14",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c009",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 448-128 56x56",
+   "driver": "direct gather 3x3 s1, K x4"
+  },
+  {
+   "tag": "c010",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc_i2c",
+   "label": "3x3 s1x1 p1x1 d1x1 96-128 28x28",
+   "driver": "im2col 3x3 s1"
+  },
+  {
+   "tag": "c011",
+   "family": "amd_t16x32_f16_alc",
+   "arm": "amd_t16x32_f16_alc_i2c",
+   "label": "3x3 s2x2 p1x1 d1x1 96-128 56x56",
+   "driver": "im2col 3x3 s2"
+  },
+  {
+   "tag": "c012",
+   "family": "nvidia_t16x32_f16_alc",
+   "arm": "nvidia_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-128 56x56",
+   "driver": "base"
+  },
+  {
+   "tag": "c013",
+   "family": "nvidia_t16x32_f16_alc",
+   "arm": "nvidia_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 896-128 56x56",
+   "driver": "K x4"
+  },
+  {
+   "tag": "c014",
+   "family": "nvidia_t16x32_f16_alc",
+   "arm": "nvidia_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-256 56x56",
+   "driver": "N x2"
+  },
+  {
+   "tag": "c015",
+   "family": "nvidia_t16x32_f16_alc",
+   "arm": "nvidia_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-128 14x14",
+   "driver": "output small"
+  },
+  {
+   "tag": "c016",
+   "family": "nvidia_t16x32_f16_alc",
+   "arm": "nvidia_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-128 112x112",
+   "driver": "output large"
+  },
+  {
+   "tag": "c017",
+   "family": "nvidia_t16x32_f16_alc",
+   "arm": "nvidia_t16x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-112 56x56",
+   "driver": "N tile partly padded"
+  },
+  {
+   "tag": "c018",
+   "family": "nvidia_t16x32_f16_alc",
+   "arm": "nvidia_t16x32_f16_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 112-128 56x56",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c019",
+   "family": "nvidia_t16x32_f16_alc",
+   "arm": "nvidia_t16x32_f16_alc_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 112-128 112x112",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c020",
+   "family": "nvidia_t16x32_f16_alc",
+   "arm": "nvidia_t16x32_f16_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 112-128 14x14",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c021",
+   "family": "nvidia_t16x32_f16_alc",
+   "arm": "nvidia_t16x32_f16_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 448-128 56x56",
+   "driver": "direct gather 3x3 s1, K x4"
+  },
+  {
+   "tag": "c022",
+   "family": "amd_t16x32_f16_alc_af",
+   "arm": "amd_t16x32_f16_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 112-128 56x56",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c023",
+   "family": "amd_t16x32_f16_alc_af",
+   "arm": "amd_t16x32_f16_alc_af_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 112-128 112x112",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c024",
+   "family": "amd_t16x32_f16_alc_af",
+   "arm": "amd_t16x32_f16_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 112-128 14x14",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c025",
+   "family": "amd_t16x32_f16_alc_af",
+   "arm": "amd_t16x32_f16_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 448-128 56x56",
+   "driver": "direct gather 3x3 s1, K x4"
+  },
+  {
+   "tag": "c026",
+   "family": "nvidia_t16x32_f16_alc_af",
+   "arm": "nvidia_t16x32_f16_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 112-128 56x56",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c027",
+   "family": "nvidia_t16x32_f16_alc_af",
+   "arm": "nvidia_t16x32_f16_alc_af_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 112-128 112x112",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c028",
+   "family": "nvidia_t16x32_f16_alc_af",
+   "arm": "nvidia_t16x32_f16_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 112-128 14x14",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c029",
+   "family": "nvidia_t16x32_f16_alc_af",
+   "arm": "nvidia_t16x32_f16_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 448-128 56x56",
+   "driver": "direct gather 3x3 s1, K x4"
+  },
+  {
+   "tag": "c030",
+   "family": "amd_t64x32_f16_alc",
+   "arm": "amd_t64x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-128 56x56",
+   "driver": "base"
+  },
+  {
+   "tag": "c031",
+   "family": "amd_t64x32_f16_alc",
+   "arm": "amd_t64x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 896-128 56x56",
+   "driver": "K x4"
+  },
+  {
+   "tag": "c032",
+   "family": "amd_t64x32_f16_alc",
+   "arm": "amd_t64x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-256 56x56",
+   "driver": "N x2"
+  },
+  {
+   "tag": "c033",
+   "family": "amd_t64x32_f16_alc",
+   "arm": "amd_t64x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-128 14x14",
+   "driver": "output small"
+  },
+  {
+   "tag": "c034",
+   "family": "amd_t64x32_f16_alc",
+   "arm": "amd_t64x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-128 112x112",
+   "driver": "output large"
+  },
+  {
+   "tag": "c035",
+   "family": "amd_t64x32_f16_alc",
+   "arm": "amd_t64x32_f16_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 224-112 56x56",
+   "driver": "N tile partly padded"
+  },
+  {
+   "tag": "c036",
+   "family": "amd_t64x32_f16_alc",
+   "arm": "amd_t64x32_f16_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 112-128 56x56",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c037",
+   "family": "amd_t64x32_f16_alc",
+   "arm": "amd_t64x32_f16_alc_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 112-128 112x112",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c038",
+   "family": "amd_t64x32_f16_alc",
+   "arm": "amd_t64x32_f16_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 112-128 14x14",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c039",
+   "family": "amd_t64x32_f16_alc",
+   "arm": "amd_t64x32_f16_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 448-128 56x56",
+   "driver": "direct gather 3x3 s1, K x4"
+  },
+  {
+   "tag": "c040",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 480-256 28x28",
+   "driver": "base"
+  },
+  {
+   "tag": "c041",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 1920-256 28x28",
+   "driver": "K x4"
+  },
+  {
+   "tag": "c042",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 480-512 28x28",
+   "driver": "N x2"
+  },
+  {
+   "tag": "c043",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 480-256 7x7",
+   "driver": "output small"
+  },
+  {
+   "tag": "c044",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 480-256 56x56",
+   "driver": "output large"
+  },
+  {
+   "tag": "c045",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 480-224 28x28",
+   "driver": "N tile partly padded"
+  },
+  {
+   "tag": "c046",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af_sd",
+   "label": "1x1 s1x1 p0x0 d1x1 480-256 28x28",
+   "driver": "drain _sd"
+  },
+  {
+   "tag": "c047",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 240-256 28x28",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c048",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 240-256 56x56",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c049",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 240-256 7x7",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c050",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 960-256 28x28",
+   "driver": "direct gather 3x3 s1, K x4"
+  },
+  {
+   "tag": "c051",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af_sd_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 240-256 28x28",
+   "driver": "direct gather 3x3 s1, drain _sd"
+  },
+  {
+   "tag": "c052",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af_sd_sk2",
+   "label": "1x1 s1x1 p0x0 d1x1 3840-256 7x7",
+   "driver": "split-K, deep K and few pixels"
+  },
+  {
+   "tag": "c053",
+   "family": "amd_t32x64_f32_alc_af",
+   "arm": "amd_t32x64_f32_alc_af_sd",
+   "label": "1x1 s1x1 p0x0 d1x1 3840-256 7x7",
+   "driver": "same layer unsplit"
+  },
+  {
+   "tag": "c054",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 512-512 28x28",
+   "driver": "base"
+  },
+  {
+   "tag": "c055",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 2016-512 28x28",
+   "driver": "K x4"
+  },
+  {
+   "tag": "c056",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 480-1024 28x28",
+   "driver": "N x2"
+  },
+  {
+   "tag": "c057",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 512-512 7x7",
+   "driver": "output small"
+  },
+  {
+   "tag": "c058",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 512-512 56x56",
+   "driver": "output large"
+  },
+  {
+   "tag": "c059",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 512-448 28x28",
+   "driver": "N tile partly padded"
+  },
+  {
+   "tag": "c060",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af_sd",
+   "label": "1x1 s1x1 p0x0 d1x1 512-512 28x28",
+   "driver": "drain _sd"
+  },
+  {
+   "tag": "c061",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 256-512 28x28",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c062",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 256-512 56x56",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c063",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 256-512 7x7",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c064",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 1024-512 28x28",
+   "driver": "direct gather 3x3 s1, K x4"
+  },
+  {
+   "tag": "c065",
+   "family": "amd_t64x64_f32_alc_af",
+   "arm": "amd_t64x64_f32_alc_af_sd_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 256-512 28x28",
+   "driver": "direct gather 3x3 s1, drain _sd"
+  },
+  {
+   "tag": "c066",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 28x28",
+   "driver": "base"
+  },
+  {
+   "tag": "c067",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 3968-512 28x28",
+   "driver": "K x4"
+  },
+  {
+   "tag": "c068",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-1024 28x28",
+   "driver": "N x2"
+  },
+  {
+   "tag": "c069",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 7x7",
+   "driver": "output small"
+  },
+  {
+   "tag": "c070",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 56x56",
+   "driver": "output large"
+  },
+  {
+   "tag": "c071",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-448 28x28",
+   "driver": "N tile partly padded"
+  },
+  {
+   "tag": "c072",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af_sd",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 28x28",
+   "driver": "drain _sd"
+  },
+  {
+   "tag": "c073",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 496-512 28x28",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c074",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 496-512 56x56",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c075",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 496-512 7x7",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c076",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 1984-512 28x28",
+   "driver": "direct gather 3x3 s1, K x4"
+  },
+  {
+   "tag": "c077",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af_sd_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 496-512 28x28",
+   "driver": "direct gather 3x3 s1, drain _sd"
+  },
+  {
+   "tag": "c078",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af_sd_sk2",
+   "label": "1x1 s1x1 p0x0 d1x1 7936-512 7x7",
+   "driver": "split-K, deep K and few pixels"
+  },
+  {
+   "tag": "c079",
+   "family": "amd_t64x128_f32_alc_af",
+   "arm": "amd_t64x128_f32_alc_af_sd",
+   "label": "1x1 s1x1 p0x0 d1x1 7936-512 7x7",
+   "driver": "same layer unsplit"
+  },
+  {
+   "tag": "c080",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 28x28",
+   "driver": "base"
+  },
+  {
+   "tag": "c081",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 3968-512 28x28",
+   "driver": "K x4"
+  },
+  {
+   "tag": "c082",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-1024 28x28",
+   "driver": "N x2"
+  },
+  {
+   "tag": "c083",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 7x7",
+   "driver": "output small"
+  },
+  {
+   "tag": "c084",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 56x56",
+   "driver": "output large"
+  },
+  {
+   "tag": "c085",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-448 28x28",
+   "driver": "N tile partly padded"
+  },
+  {
+   "tag": "c086",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af_sd",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 28x28",
+   "driver": "drain _sd"
+  },
+  {
+   "tag": "c087",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 496-512 28x28",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c088",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 496-512 56x56",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c089",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 496-512 7x7",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c090",
+   "family": "amd_t128x64_f32_alc_af",
+   "arm": "amd_t128x64_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 1984-512 28x28",
+   "driver": "direct gather 3x3 s1, K x4"
+  },
+  {
+   "tag": "c091",
+   "family": "amd_t96x128_f32_alc_af_ps",
+   "arm": "amd_t96x128_f32_alc_af_ps",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 28x28",
+   "driver": "base"
+  },
+  {
+   "tag": "c092",
+   "family": "amd_t96x128_f32_alc_af_ps",
+   "arm": "amd_t96x128_f32_alc_af_ps",
+   "label": "1x1 s1x1 p0x0 d1x1 3968-512 28x28",
+   "driver": "K x4"
+  },
+  {
+   "tag": "c093",
+   "family": "amd_t96x128_f32_alc_af_ps",
+   "arm": "amd_t96x128_f32_alc_af_ps",
+   "label": "1x1 s1x1 p0x0 d1x1 992-1024 28x28",
+   "driver": "N x2"
+  },
+  {
+   "tag": "c094",
+   "family": "amd_t96x128_f32_alc_af_ps",
+   "arm": "amd_t96x128_f32_alc_af_ps",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 7x7",
+   "driver": "output small"
+  },
+  {
+   "tag": "c095",
+   "family": "amd_t96x128_f32_alc_af_ps",
+   "arm": "amd_t96x128_f32_alc_af_ps",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 56x56",
+   "driver": "output large"
+  },
+  {
+   "tag": "c096",
+   "family": "amd_t96x128_f32_alc_af_ps",
+   "arm": "amd_t96x128_f32_alc_af_ps",
+   "label": "1x1 s1x1 p0x0 d1x1 992-448 28x28",
+   "driver": "N tile partly padded"
+  },
+  {
+   "tag": "c097",
+   "family": "amd_t96x128_f32_alc_af_ps",
+   "arm": "amd_t96x128_f32_alc_af_ps_sd",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 28x28",
+   "driver": "drain _sd"
+  },
+  {
+   "tag": "c098",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 28x28",
+   "driver": "base"
+  },
+  {
+   "tag": "c099",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 3968-512 28x28",
+   "driver": "K x4"
+  },
+  {
+   "tag": "c100",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-1024 28x28",
+   "driver": "N x2"
+  },
+  {
+   "tag": "c101",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 7x7",
+   "driver": "output small"
+  },
+  {
+   "tag": "c102",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 56x56",
+   "driver": "output large"
+  },
+  {
+   "tag": "c103",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 992-448 28x28",
+   "driver": "N tile partly padded"
+  },
+  {
+   "tag": "c104",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 496-512 28x28",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c105",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 496-512 56x56",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c106",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 496-512 7x7",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c107",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 1984-512 28x28",
+   "driver": "direct gather 3x3 s1, K x4"
+  },
+  {
+   "tag": "c108",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af_sk2",
+   "label": "1x1 s1x1 p0x0 d1x1 7936-512 7x7",
+   "driver": "split-K, deep K and few pixels"
+  },
+  {
+   "tag": "c109",
+   "family": "amd_t128x128_f32_alc_af",
+   "arm": "amd_t128x128_f32_alc_af",
+   "label": "1x1 s1x1 p0x0 d1x1 7936-512 7x7",
+   "driver": "same layer unsplit"
+  },
+  {
+   "tag": "c110",
+   "family": "amd_t128x128_f32_alc",
+   "arm": "amd_t128x128_f32_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 28x28",
+   "driver": "base"
+  },
+  {
+   "tag": "c111",
+   "family": "amd_t128x128_f32_alc",
+   "arm": "amd_t128x128_f32_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 3968-512 28x28",
+   "driver": "K x4"
+  },
+  {
+   "tag": "c112",
+   "family": "amd_t128x128_f32_alc",
+   "arm": "amd_t128x128_f32_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 992-1024 28x28",
+   "driver": "N x2"
+  },
+  {
+   "tag": "c113",
+   "family": "amd_t128x128_f32_alc",
+   "arm": "amd_t128x128_f32_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 7x7",
+   "driver": "output small"
+  },
+  {
+   "tag": "c114",
+   "family": "amd_t128x128_f32_alc",
+   "arm": "amd_t128x128_f32_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 992-512 56x56",
+   "driver": "output large"
+  },
+  {
+   "tag": "c115",
+   "family": "amd_t128x128_f32_alc",
+   "arm": "amd_t128x128_f32_alc",
+   "label": "1x1 s1x1 p0x0 d1x1 992-448 28x28",
+   "driver": "N tile partly padded"
+  },
+  {
+   "tag": "c116",
+   "family": "amd_t128x128_f32_alc",
+   "arm": "amd_t128x128_f32_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 496-512 28x28",
+   "driver": "direct gather 3x3 s1"
+  },
+  {
+   "tag": "c117",
+   "family": "amd_t128x128_f32_alc",
+   "arm": "amd_t128x128_f32_alc_dg",
+   "label": "3x3 s2x2 p1x1 d1x1 496-512 56x56",
+   "driver": "direct gather 3x3 s2"
+  },
+  {
+   "tag": "c118",
+   "family": "amd_t128x128_f32_alc",
+   "arm": "amd_t128x128_f32_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 496-512 7x7",
+   "driver": "direct gather 3x3 s1, output small"
+  },
+  {
+   "tag": "c119",
+   "family": "amd_t128x128_f32_alc",
+   "arm": "amd_t128x128_f32_alc_dg",
+   "label": "3x3 s1x1 p1x1 d1x1 1984-512 28x28",
+   "driver": "direct gather 3x3 s1, K x4"
+  }
+ ],
+ "skipped": [],
+ "excluded_label_count": 456,
+ "families": [
+  "amd_t128x128_f32_alc",
+  "amd_t128x128_f32_alc_af",
+  "amd_t128x64_f32_alc_af",
+  "amd_t16x32_f16_alc",
+  "amd_t16x32_f16_alc_af",
+  "amd_t32x64_f32_alc_af",
+  "amd_t64x128_f32_alc_af",
+  "amd_t64x32_f16_alc",
+  "amd_t64x64_f32_alc_af",
+  "amd_t96x128_f32_alc_af_ps",
+  "nvidia_t16x32_f16_alc",
+  "nvidia_t16x32_f16_alc_af"
+ ]
+}
