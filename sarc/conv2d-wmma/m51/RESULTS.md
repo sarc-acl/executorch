@@ -1711,9 +1711,16 @@ K%32-non-zero shapes stay stock-fallback (the registry's eligibility refuses the
 
 ### 12.5 The `_sa` ordering fix (4.5)
 
-No M51 FP16 route form uses atomic split-K (`_sa` appears only in families the M51 cannot run).
-Recorded and skipped, per the task. If a future INT8 `_sa` form is adopted, the desktop's
-`memoryBarrierBuffer()` ordering fix applies to it and the 780M re-check is pending.
+No M51 **FP16** route form uses atomic split-K - the registry grep is clean there, and 12.2-12.4 needed no
+`_sa` fix. The INT8 probe (12.9) changed the picture: the M51 **runs** the amd q8ta `_sa` forms
+(`atomic=true` in the INT8 registry; they executed in the probe and failed validation), so the task's
+trigger - "any form that the M51 runs or routes is an atomic split-K `_sa` form" - is met for INT8. The
+desktop's `memoryBarrierBuffer()` ordering fix was therefore applied to the q8ta `_sa` path (a buffer
+barrier after the first workgroup barrier and after the counter increment, added before the last-slice
+check), committed separately and gated on the M51 with the same stock collection, two repetitions. The fix
+does not resolve the failures there: the `_sa` forms still fail exact validation on every configuration they
+run, with the same max errors and still non-deterministically (12.9). The 780M re-check is pending, and the
+`_sk` failures are not explained by this fix either way (their second pass is the separate merge dispatch).
 
 ### 12.6 Argus confirmation of every adopted arm (4.3 and the 4.4 adoptions)
 
@@ -1841,16 +1848,41 @@ full stock set on every row shape, and the stage-3 record is reproduced on the s
 The stage's INT8 item ran out of scheduled time and was left open; with the remaining time before the run cap,
 the feasibility probe alone was run: the stock q8ta cooperative-matrix correctness collection (172 cases - small
 and edge configurations, odd widths and channels, batch 2, both output layouts, relu, no bias, both extreme
-input zero points - every variant of the configuration's route), `--validation_only`, exact validation
-(atol 0 against the stock requantization), two repetitions on the committed bench, untimed, driver checksum
-canonical after each repetition. Both repetitions give identical results.
+input zero points - every variant of the configuration's route), `--validation_only`, exact validation against
+the stock requantization (atol 0 on all but the nine 3-channel/6-channel 3x3 and 7x7 stem cases, which
+validate at atol 1), two repetitions on the committed bench, untimed. The driver checksum was read canonical
+after repetition 0 in the probe log; the post-probe board readback (17:56) is the repetition-1 evidence -
+the log holds no second line. Pass/fail is identical across the two repetitions; the failing outputs are not.
 
-- **Feasibility: yes.** Fifteen amd variant families - the four tile shapes with the `_af`, `_dg`, `_af_dg`
-  and `_dgb` forms - pass every entry they run, bit-exact against stock, and every `auto` baseline passes.
-  The M51's int8 cooperative-matrix path compiles and is numerically correct for the unsplit forms.
+- **Feasibility: yes.** Fifteen unsplit amd variant families pass every entry they run, bit-exact against
+  stock (max_abs_error 0.0 everywhere, including the atol-1 stem entries), and every `auto` baseline passes:
+  the four plain tile shapes `t32x32`/`t64x64`/`t128x64`/`t128x128`, their `_dg` forms, their `_af_dg` forms,
+  plus `t32x32_af`, `t32x32_dgb` and `t64x64_dgb`. Their output digests are identical between the two
+  repetitions. The M51's int8 cooperative-matrix path compiles and is numerically correct for the unsplit
+  forms.
 - **The split-K (`_sk2/4/8`) and split-A (`_sa2/4/8`) variants fail exact validation on every configuration
-  they run**, wrong by up to the full output range, stable across both repetitions. They are not adoptable on
-  this device as they stand; the 12.5 ordering-fix caveat may apply but that is unverified here.
+  they run**, wrong by up to the full output range (255 on `_sk`, 253 on `_dg_sa`, 221 on plain `_sa`).
+  Pass/fail is identical across the repetitions, but **the failing outputs are non-deterministic: 689 of the
+  976 failing entries have a different output digest in the two repetitions** - the signature of a race or
+  missing memory ordering, not of a deterministic arithmetic error. They are not adoptable on this device as
+  they stand. The `_sa` forms run an atomic last-slice path in this shader; the `_sk` forms do not - their
+  second pass is the separate merge dispatch - so the cause of the `_sk` failures is **unverified**.
 - The nvidia and xe2 families cannot run on this device: it does not enumerate the required int8
   cooperative-matrix type at subgroup scope.
 - The 10-rep gate and the timing on the stage-1 INT8 shapes remain open; **no INT8 row is landed**.
+
+The `_sa` ordering fix and its re-probe (4.5, applied after the probe above): the M51 runs the amd
+q8ta `_sa` forms, so the task's fix trigger was met for INT8. The desktop's fix - `memoryBarrierBuffer()`
+after the first workgroup barrier and after the counter increment, before the last-slice check - was
+applied to the q8ta `_sa` path, committed separately, and the bench rebuilt at that commit: the
+shipped-variant check against the parent build shows only the 72 `_sa` SPIR-V variants changed (every
+q8ta `.glsl` cache copy changes textually because it embeds the shared source; no other `.spv` did). The
+same stock collection was re-run, two repetitions, `--validation_only`, untimed, driver checksum canonical
+after each. **The fix does not resolve the `_sa` failures**: every `_sa` entry it runs still fails exact
+validation (224 of 224), with the same max errors (253 on `_dg_sa`, 221 on plain `_sa`) and still
+non-deterministically - 78 of the 224 failing digests differ between the repetitions, against 84 of 224
+before the fix, so the non-determinism is essentially unchanged. The `_sk` failures are unchanged as
+expected (their second pass is the separate merge dispatch; 607 of 740 failing digests differ, against 605
+before). The unsplit amd families and the auto baselines still pass with digest-identical outputs. So the
+`_sa` defect on this device is not the ordering the desktop's fix addresses, or not only it; the cause
+remains unverified, the 780M re-check is pending, and no INT8 row is landed.

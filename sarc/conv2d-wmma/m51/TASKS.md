@@ -274,16 +274,22 @@ contract, coordinator notes and the raw data are in the local stage-4 record.
   large-plane thin-channel shapes (0.60, 0.79), `t32x64_af` on one (0.73) and `t32x64_af_sk2` on one
   (0.93); the stage-3 after-state arms keep the rest. Argus before/after captured for every adopted arm
   (RESULTS 12.6).)
-- [x] 12.5 The `_sa` ordering fix (4.5). (No M51 FP16 route form uses atomic split-K - registry grep
-  clean; `_sa` exists only in families the M51 cannot run. Recorded and skipped, per the task. If a
-  future q8ta `_sa` form is adopted, the desktop's `memoryBarrierBuffer()` ordering fix applies and the
-  780M re-check is pending.)
+- [x] 12.5 The `_sa` ordering fix (4.5). (No M51 FP16 route form uses atomic split-K - registry grep clean
+  there. The INT8 probe (12.9) showed the M51 runs the amd q8ta `_sa` forms, meeting the task's trigger for
+  INT8, so the desktop's `memoryBarrierBuffer()` fix was applied to the q8ta `_sa` path, committed
+  separately and gated on the M51: it does not resolve the failures there - the `_sa` forms still fail exact
+  validation non-deterministically. The 780M re-check is pending; the `_sk` failures are not explained by
+  this fix. RESULTS 12.5.)
 - [ ] 12.6 INT8 (4.6), only if time remains. (Feasibility probe run after the final session: 15 unsplit amd
   families pass the stock exact-validation collection bit-exact on the M51, so the int8 cooperative-matrix
-  path works there; the split-K and split-A variants fail exact validation on every configuration they run
-  (stable across two repetitions) and are not adoptable as they stand; the nvidia/xe2 families cannot run -
-  the device does not enumerate the required int8 cooperative-matrix type. RESULTS 12.9. The 10-rep gate and
-  the timing on the stage-1 INT8 shapes remain open; no INT8 row is landed.)
+  path works there; the split-K and split-A variants fail exact validation on every configuration they run -
+  pass/fail identical across the two repetitions, but 689 of the 976 failing output digests differ between
+  them, so the failures are non-deterministic, the signature of a race or missing memory ordering, not of a
+  deterministic arithmetic error; the `_sk` cause is unverified either way, its second pass being the
+  separate merge dispatch; the 4.5 ordering fix was applied and re-probed and does not resolve the `_sa`
+  failures (12.5, 12.9); the nvidia/xe2 families cannot run - the device does not enumerate the required
+  int8 cooperative-matrix type. RESULTS 12.9. The 10-rep gate and the timing on the stage-1 INT8 shapes
+  remain open; no INT8 row is landed.)
 - [x] 12.7 Land the winners and run the model check (4.7, coordinator notes 1 and 4).
   (RESULTS 12.7: 27 pointwise 1x1 rows landed in `Conv2dCoopmatTable.h` for the M51's vendor/device key,
   conservative row ratios 1.16x-4.10x, every (shape, variant) pair gated 10/10 on the landing binary
