@@ -1835,3 +1835,22 @@ post-session readback canonical (pins held, layers off).
 
 Verdict: the final session passes - no landed row is slower than the full stock set, the after state beats the
 full stock set on every row shape, and the stage-3 record is reproduced on the same stock basis.
+
+### 12.9 INT8 feasibility probe (4.6, run after the final session)
+
+The stage's INT8 item ran out of scheduled time and was left open; with the remaining time before the run cap,
+the feasibility probe alone was run: the stock q8ta cooperative-matrix correctness collection (172 cases - small
+and edge configurations, odd widths and channels, batch 2, both output layouts, relu, no bias, both extreme
+input zero points - every variant of the configuration's route), `--validation_only`, exact validation
+(atol 0 against the stock requantization), two repetitions on the committed bench, untimed, driver checksum
+canonical after each repetition. Both repetitions give identical results.
+
+- **Feasibility: yes.** Fifteen amd variant families - the four tile shapes with the `_af`, `_dg`, `_af_dg`
+  and `_dgb` forms - pass every entry they run, bit-exact against stock, and every `auto` baseline passes.
+  The M51's int8 cooperative-matrix path compiles and is numerically correct for the unsplit forms.
+- **The split-K (`_sk2/4/8`) and split-A (`_sa2/4/8`) variants fail exact validation on every configuration
+  they run**, wrong by up to the full output range, stable across both repetitions. They are not adoptable on
+  this device as they stand; the 12.5 ordering-fix caveat may apply but that is unverified here.
+- The nvidia and xe2 families cannot run on this device: it does not enumerate the required int8
+  cooperative-matrix type at subgroup scope.
+- The 10-rep gate and the timing on the stage-1 INT8 shapes remain open; **no INT8 row is landed**.

@@ -278,8 +278,12 @@ contract, coordinator notes and the raw data are in the local stage-4 record.
   clean; `_sa` exists only in families the M51 cannot run. Recorded and skipped, per the task. If a
   future q8ta `_sa` form is adopted, the desktop's `memoryBarrierBuffer()` ordering fix applies and the
   780M re-check is pending.)
-- [ ] 12.6 INT8 (4.6), only if time remains. (Not run this stage; the q8ta probe case set is prepared in
-  the local record.)
+- [ ] 12.6 INT8 (4.6), only if time remains. (Feasibility probe run after the final session: 15 unsplit amd
+  families pass the stock exact-validation collection bit-exact on the M51, so the int8 cooperative-matrix
+  path works there; the split-K and split-A variants fail exact validation on every configuration they run
+  (stable across two repetitions) and are not adoptable as they stand; the nvidia/xe2 families cannot run -
+  the device does not enumerate the required int8 cooperative-matrix type. RESULTS 12.9. The 10-rep gate and
+  the timing on the stage-1 INT8 shapes remain open; no INT8 row is landed.)
 - [x] 12.7 Land the winners and run the model check (4.7, coordinator notes 1 and 4).
   (RESULTS 12.7: 27 pointwise 1x1 rows landed in `Conv2dCoopmatTable.h` for the M51's vendor/device key,
   conservative row ratios 1.16x-4.10x, every (shape, variant) pair gated 10/10 on the landing binary
