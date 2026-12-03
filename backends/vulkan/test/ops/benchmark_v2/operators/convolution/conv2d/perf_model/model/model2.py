@@ -9,7 +9,7 @@ Per form and layer (times in microseconds, cycles of one wave):
     G          = work groups of a multiply dispatch (CM model.geometry: ceil(M/m) ceil(N/n) slices)
     cap        = resident work groups of the plain form (CM Model.capacity: the measured P3 point, else the P11 rule,
                  from the form's VGPRs and shared memory of its compile statistics)
-    R          = min(G, cap) / 12, resident work groups per CU
+    R          = min(G, cap) / CUS, resident work groups per CU; CUS = the hardware parameter P11.cu_count_query, else 12 (the 780M)
     q          = mean K steps of a group (the slices' steps, the last slice clipped)
     law(R)     = a + b R  (a, b of the family; fetch per pattern, drain per drain type); a law marked not established
                  is replaced by the value of the nearest calibration pair of the same family and pattern (in log R, then
@@ -33,7 +33,13 @@ import re
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
-CUS = 12
+CUS = 12   # fallback of residency_scale: the 780M's compute-unit count
+
+
+def residency_scale(hw):
+    """Scale of R: the compute-unit count the device parameters carry (id P11.cu_count_query), else the 780M's 12."""
+    e = (getattr(hw, "e", None) or {}).get("P11.cu_count_query")
+    return e["value"] if e else CUS
 
 
 def family_of(arm):
@@ -67,6 +73,7 @@ class Model2:
         self.geometry = geometry
         self.kappa = params["conversion"]["ns_per_cycle"]
         self.p8 = params["start_us_per_dispatch"]
+        self.cus = residency_scale(getattr(cm_model, "P", None))
 
     def covered(self, arm, form):
         f = self.p["families"].get(family_of(arm))
@@ -110,7 +117,7 @@ class Model2:
         for part in g["parts"]:
             G = part["G"]
             conc = min(G, cap)
-            R = conc / CUS
+            R = conc / self.cus
             c = self.group_cycles(arm, form, R, q)
             for k, x in c.items():
                 terms[k] += part["count"] * self.kappa * G * x / conc / 1000.0

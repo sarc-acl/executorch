@@ -19,7 +19,7 @@ Per pair:
   - conversion: kappa = GPU time (p50 of the timestamps) of the multiply dispatch of the plain form, from its validated
     timed process in the phase loop (5 runs, procedure C1's case, right after the phase record) x 1000 / (G x mean
     cycles of a group / min(G, capacity)) [ns per cycle]; the instrumented kernel's own time gives the overhead.
-Laws (per family; fetch per access pattern, drain per drain type): value = a + b R, R = min(G, capacity) / 12, least
+Laws (per family; fetch per access pattern, drain per drain type): value = a + b R, R = min(G, capacity) / CUS (the device parameter P11.cu_count_query, else 12), least
 squares over the family's admitted pairs; b = 0 when the pairs have a single R. Residual = RMS of the relative error on
 those pairs; above 15 % the law is not established and the model uses the nearest pair's value. Conversion: median
 kappa over all admitted pairs. Merge (split-K) and gather (im2col): ns per texel of the merge and producer dispatches of
@@ -73,7 +73,7 @@ def lsq(xs, ys):
 
 
 def main(name="calib", kinds=("calib1", "calib1-r2")):
-    P = params_mod.default(); Mcm = cm.Model(P)
+    P = params_mod.default(); Mcm = cm.Model(P); cus = model2.residency_scale(P)
     props = evaluate.load_props()
     pairs = json.loads((OUT / "calib/pairs.json").read_text())["pairs"]
     D = OUT / "phases" / name
@@ -108,7 +108,7 @@ def main(name="calib", kinds=("calib1", "calib1-r2")):
         g = cm.geometry(s, form)
         cp, ci = (cap_of(Mcm, form, aco_p), cap_of(Mcm, form, aco_i)) if caps is None else (caps[arm], caps[arm])
         G = g["parts"][0]["G"]; conc = min(G, cp); q = sum(g["slice_steps"]) / form["k_slices"]
-        r.update({"G": G, "q": q, "capacity_plain": cp, "capacity_instrumented": ci, "resident": conc, "R": conc / 12,
+        r.update({"G": G, "q": q, "capacity_plain": cp, "capacity_instrumented": ci, "resident": conc, "R": conc / cus,
                   "vgprs": [aco_p["vgprs"], aco_i["vgprs"]], "lds": [aco_p["lds"], aco_i["lds"]],
                   "peak_resident_measured": dec["occupancy"]["peak_resident_work_groups"],
                   "mean_resident_measured": dec["occupancy"]["mean_resident_work_groups"],
@@ -146,7 +146,7 @@ def main(name="calib", kinds=("calib1", "calib1-r2")):
     for r in rows:
         fams.setdefault(r["family"], []).append(r)
     out = {"source": "model2/fit.py from the calibration phase records (phases/calib), compile statistics and calibration sessions",
-           "law_form": "value = a + b R, R = min(G, capacity) / 12 (resident work groups per CU)", "residual": "RMS relative error on the family's admitted calibration pairs",
+           "law_form": "value = a + b R, R = min(G, capacity) / residency_scale (resident work groups per CU)", "residency_scale": cus, "residual": "RMS relative error on the family's admitted calibration pairs",
            "not_established_above": LAW_MAX, "families": {}, "excluded_pairs": excluded}
     for f, rr in sorted(fams.items()):
         laws = {}

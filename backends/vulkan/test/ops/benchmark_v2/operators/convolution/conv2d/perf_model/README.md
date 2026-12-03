@@ -31,7 +31,7 @@ Terms (a layer as a matrix product: M output pixels, N output channels, K = Cin 
 The formula (`model/model2.py`):
 
 ```
-R        = min(G, capacity) / 12
+R        = min(G, capacity) / CUS
 law(R)   = a + b R                         two numbers per law, fitted per family
 C        = setup(R) + q x [fetch(R) + matrix(R) + store(R) + loop(R)] + drain(R)      cycles of one work group
 T_mult   = kappa x G x C / min(G, capacity)                                          kappa: ns per cycle
@@ -42,8 +42,8 @@ T        = sum of T_mult + dispatches x start + merge (split-K) + gather (im2col
 - fetch, matrix and store are those of the work group's slowest subgroup; the others wait for it at the barrier, so
   the barrier is not a separate term.
 - A law whose fit error is above 15 % is not used; the value of the nearest calibration point is used instead.
-- 12 is the 780M's compute-unit count. On another device it is only a scale of R; keep it or change it in
-  `model2.py` and `fit.py` together.
+- CUS is the device parameter `P11.cu_count_query` (compute units read from the driver's query) when `hw-params-<device>.json`
+  carries it, else 12, the 780M's compute-unit count. It is only a scale of R; `model2.py` and `fit.py` read it from the same file.
 - The stock route is not modelled. Its time comes from measured stock rates of similar layers (`model/stock.py`).
 
 ## 2. What it reached on the 780M

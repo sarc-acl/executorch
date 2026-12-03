@@ -89,5 +89,18 @@ P_CAP = {**P, "capacity_by_form": {"amd_t16x32_f16_alc": 6}}
 r_cap = model2.Model2(P_CAP, FakeCM(96), cm_model.geometry).predict(s, "amd_t16x32_f16_alc", FORM, ACO)
 check("capacity_by_form is used", r_cap["capacity"], 6)
 check("without it the rule is used", M2.predict(s, "amd_t16x32_f16_alc", FORM, ACO)["capacity"], 96)
+# The residency scale comes from the device parameters (P11.cu_count_query) and falls back to 12.
+class HW:
+    e = {"P11.cu_count_query": {"value": 16}}
+
+
+class FakeCM16(FakeCM):
+    P = HW()
+
+
+# Case 2 again with 16 compute units: R = 16 / 16 = 1; fetch per step 50 + 10 = 60; group 100 + 8 x (60 + 70) + 200 = 1340.
+r16 = model2.Model2(P, FakeCM16(96), cm_model.geometry).predict(s2, "amd_t16x32_f16_alc", FORM, ACO)
+check("scale from the device parameters", r16["total"], 0.5 * 1340 / 1000 + 2.0)
+check("scale falls back to 12", model2.residency_scale(None), 12)
 print("FAILS", fails)
 sys.exit(1 if fails else 0)
