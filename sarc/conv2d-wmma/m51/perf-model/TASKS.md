@@ -22,24 +22,50 @@ only (`SPEC.md`, "Publication of model results"). Kit paths are relative to
   Verify: disjoint by label; both frozen in the local record before PM2.
 
 ## PM2. Phase records, device parameters, counters, traces (one board session)
-- [ ] 2.1 Phase records of the calibration pairs (timed runs, warm-up 20). Verify: ≥ 100 records pass the output check
+- [x] 2.1 Phase records of the calibration pairs (timed runs, warm-up 20). Verify: ≥ 100 records pass the output check
   and the 1 % phase sum; split-K records excluded per the kit.
-- [ ] 2.2 Instrumentation cost: PROF against PLAIN per pair. Verify: distribution recorded; pairs outside the band
+- [x] 2.2 Instrumentation cost: PROF against PLAIN per pair. Verify: distribution recorded; pairs outside the band
   flagged.
-- [ ] 2.3 Stock rates of the blind layers and a grid around them; per-dispatch start-up. Verify:
+- [x] 2.3 Stock rates of the blind layers and a grid around them; per-dispatch start-up. Verify:
   `hw-params-m51.json` in the local record.
 - [ ] 2.4 Profiling session: hardware counters on PLAIN for every pair; thread traces on about 10 pairs. Verify: driver,
-  clocks and profiler configuration restored and checked afterwards.
+  clocks and profiler configuration restored and checked afterwards. (Done: counters on every runnable pair, 12 raw traces, board restored and checked; PM3: RGP capture on 12 pairs, canonical driver restored and checked. Open: the comparison of trace phase shares with the clock records, since no `.rgp` reader was found on the host.)
 
 ## PM3. Fit, blind test, verdict (one board session)
-- [ ] 3.1 Kit fit and extended fit (counter term, gather per plane size). Verify: residuals per family; laws above
+- [x] 3.1 Kit fit and extended fit (counter term, gather per plane size). Verify: residuals per family; laws above
   15 % error marked not established.
-- [ ] 3.2 Save both rankings for every blind layer before timing. Verify: file timestamps precede the timing session.
-- [ ] 3.3 Time stock and the candidates of every blind layer, one session per layer, five interleaved runs, validated
+- [x] 3.2 Save both rankings for every blind layer before timing. Verify: file timestamps precede the timing session.
+- [x] 3.3 Time stock and the candidates of every blind layer, one session per layer, five interleaved runs, validated
   runs only. Verify: `label,arm,measured_us` in the local record.
-- [ ] 3.4 Score both fits and the simple rules (`model/score.py`). Verify: `RESULTS.md` reports errors and regrets
+- [x] 3.4 Score both fits and the simple rules (`model/score.py`). Verify: `RESULTS.md` reports errors and regrets
   against the success bars, and the verdict (selector or shortlist).
 
 ## PM4 and later. Kernel speed (part A)
-- [ ] 4.1 Per stock shader, time the model's first three forms on the main layers; change rows only by the existing
+- [x] 4.1 Per stock shader, time the model's first three forms on the main layers; change rows only by the existing
   rule; model check last. Verify: per stock shader the median ratio to stock in `RESULTS.md`.
+
+## MV. Performance model v2 (one board session; `SPEC-v2.md`)
+- [x] MV0.1 Board: qualification (transfer check against the PM2 values), per-dispatch start-up by shrinking work, bandwidth floor. Verify: recorded as ratios in `RESULTS.md`.
+- [x] MV0.2 New blind set (30 layers of 8 networks, seeded stratified draw), frozen before any v2 measurement. Verify: sha256 and time in the local record; tool committed.
+- [x] MV0.3 Eligibility from the kernel's refusal rules. Verify: the unit test reproduces PM3's 117 refusals and admits every validated form.
+- [x] MV0.4 Calibration v2 (about 100 pairs, short kernels, real-network shapes, every unpriced family >= 3 pairs), frozen before the first record. Verify: disjoint by label; admitted by `eligible_v2.py`.
+- [x] MV1.1 Phase records of the calibration-v2 pairs. Verify: pass rate by the PM2 rule.
+- [x] MV1.2 Uninstrumented timings (three rounds) of the calibration-v2 pairs. Verify: spread recorded.
+- [x] MV1.3 Stock rates of the new blind layers (stock arms only, five rounds, validated). Verify: no coopmat arm of a blind layer timed before the ranking was frozen.
+- [x] MV1.4 Unpinned-clock check on about 10 development layers. Verify: pins released and restored, state checked after.
+- [x] MV2.1 `model_v2/`: shared phase laws, whole rounds, start-up, floor, time scale, gather, merge. Verify: unit tests; held-out error by leave-one-layer, network and family.
+- [x] MV2.2 Confidence range and adaptive shortlist. Verify: coverage of the range on held-out predictions.
+- [x] MV2.3 Term choice by leave-one-network-out and leave-one-family-out. Verify: `V2-CHOICE.md` (local) lists every combination tried.
+- [x] MV2.4 Score on the development set. Verify: not the verdict.
+- [x] MV2.5 Freeze v2 and the rankings of the new blind layers before any coopmat timing of them. Verify: file times precede the first screen.
+- [x] MV3.1 Blind test: screen and five-round confirm per layer. Verify: `label,arm,measured_us` in the local record.
+- [x] MV3.2 Score against the SPEC-v2 bars, v2 and the v1 kit; verdict. Verify: `RESULTS.md` section 16 (shortlist maker: four of the five bars met, first pick never slower than stock missed by one layer).
+
+## PM4. Routing rows from model v2 (one board session; `SPEC-PM4.md`)
+- [x] PM4.0 History clean-up (the two leaked literals out of the v2 history, backup ref kept local), the synthetic dispatch-law test, SPEC-PM4 committed unchanged. Verify: `git diff backup/m51-v2-pre-rewrite 6a617c375b` is empty (the test fix and the spec follow it).
+- [x] PM4.1 Board qualification by v2's transfer protocol and the `_dg` fused-residual re-check. Verify: `RESULTS.md` section 17.
+- [x] PM4.2 Layer set and v2 shortlists frozen before any coopmat timing (priority A: 61 timed layers; priority B frozen, not timed). Verify: sha256 and time in the local record.
+- [x] PM4.3 Confirm sessions (stock arms, frozen shortlist, existing row arm, five interleaved validated rounds). Verify: `label,arm,measured_us` in the local record.
+- [x] PM4.4 Row selection by the SPEC-PM4 rule, gate (bias and fused residual, full and reduced grid, 10 of 10). Verify: section 17 (25 new rows, 13 changed rows, 38 of 38 gated).
+- [x] PM4.5 Table, routing check, whole-network prediction before the model check, model check of mv2, mv3, resnet50, resnet18. Verify: section 17 (38 rows, routing 38 of 38, every model faster beyond its band).
+- [ ] PM4.6 Priority B layers (121 1x1 and 63 kxk, frozen) and the three v2 networks not in the set (efficientnet_b0, regnet_y_400mf, shufflenet_v2): not timed. Next session.
