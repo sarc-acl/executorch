@@ -58,7 +58,7 @@ struct Conv2dCoopmatTableRow final {
 };
 
 // clang-format off
-inline constexpr std::array<Conv2dCoopmatTableRow, 2850> kConv2dCoopmatTable = {{
+inline constexpr std::array<Conv2dCoopmatTableRow, 2919> kConv2dCoopmatTable = {{
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1008-192 14x14, 2.97x
     {0x8086, 0xe20b, "fp16", 1008, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-128 17x17, 3.18x
@@ -5655,32 +5655,66 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2850> kConv2dCoopmatTable = {
     {0x10de, 0x2705, "int8", 192, 192, 3, 3, 2, 2, 1, 1, 1, 1, 28, 28, "q8ta_conv2d_dw_w1"},
     // NVIDIA GeForce RTX 4070 Ti SUPER, 615.71.09: int8 3x3 s2x2 p1x1 d1x1 g16 16-16 112x112, 1.23x
     {0x10de, 0x2705, "int8", 16, 16, 3, 3, 2, 2, 1, 1, 1, 1, 112, 112, "q8ta_conv2d_dw_w2"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1024-128 17x17, 2.57x
+    {0x144d, 0x05600200, "fp16", 1024, 128, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_bt_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1024-192 17x17, 2.11x
+    {0x144d, 0x05600200, "fp16", 1024, 192, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_bt_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1024-2048 28x28, 1.42x
     {0x144d, 0x05600200, "fp16", 1024, 2048, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1024-256 14x14, 2.56x
     {0x144d, 0x05600200, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_bt_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1024-256 28x28, 1.63x
     {0x144d, 0x05600200, "fp16", 1024, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_bt_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1024-384 17x17, 2.16x
+    {0x144d, 0x05600200, "fp16", 1024, 384, 1, 1, 1, 1, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_bt_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1024-512 14x14, 2.25x
     {0x144d, 0x05600200, "fp16", 1024, 512, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_bt_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 128-512 28x28, 1.89x
     {0x144d, 0x05600200, "fp16", 128, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_bt_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1280-192 5x5, 5.70x
+    {0x144d, 0x05600200, "fp16", 1280, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1280-256 28x28, 1.52x
+    {0x144d, 0x05600200, "fp16", 1280, 256, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1280-320 5x5, 4.89x
+    {0x144d, 0x05600200, "fp16", 1280, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1280-384 5x5, 4.28x
+    {0x144d, 0x05600200, "fp16", 1280, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1280-448 5x5, 4.18x
+    {0x144d, 0x05600200, "fp16", 1280, 448, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 144-24 56x56, 1.34x
     {0x144d, 0x05600200, "fp16", 144, 24, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 144-32 28x28, 1.73x
     {0x144d, 0x05600200, "fp16", 144, 32, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 144-48 14x14, 1.69x
     {0x144d, 0x05600200, "fp16", 144, 48, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1536-256 8x8, 4.60x
+    {0x144d, 0x05600200, "fp16", 1536, 256, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 1536-384 8x8, 3.71x
+    {0x144d, 0x05600200, "fp16", 1536, 384, 1, 1, 1, 1, 0, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_bt_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 16-72 56x56, 1.67x
     {0x144d, 0x05600200, "fp16", 16, 72, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 16-96 112x112, 2.25x
     {0x144d, 0x05600200, "fp16", 16, 96, 1, 1, 1, 1, 0, 0, 1, 1, 112, 112, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 160-960 7x7, 1.42x
     {0x144d, 0x05600200, "fp16", 160, 960, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_bt_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 192-32 25x25, 1.86x
+    {0x144d, 0x05600200, "fp16", 192, 32, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t16x32_f32_al_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 192-32 28x28, 1.82x
     {0x144d, 0x05600200, "fp16", 192, 32, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t16x32_f32_al_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 192-48 25x25, 1.64x
+    {0x144d, 0x05600200, "fp16", 192, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 192-64 14x14, 2.01x
     {0x144d, 0x05600200, "fp16", 192, 64, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t16x32_f32_al_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 192-64 25x25, 1.62x
+    {0x144d, 0x05600200, "fp16", 192, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 2048-192 5x5, 7.10x
+    {0x144d, 0x05600200, "fp16", 2048, 192, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 2048-320 5x5, 6.02x
+    {0x144d, 0x05600200, "fp16", 2048, 320, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 2048-384 5x5, 5.24x
+    {0x144d, 0x05600200, "fp16", 2048, 384, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 2048-448 5x5, 5.08x
+    {0x144d, 0x05600200, "fp16", 2048, 448, 1, 1, 1, 1, 0, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 2048-512 28x28, 1.33x
     {0x144d, 0x05600200, "fp16", 2048, 512, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_bt_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 2048-512 7x7, 3.96x
@@ -5691,12 +5725,22 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2850> kConv2dCoopmatTable = {
     {0x144d, 0x05600200, "fp16", 240, 40, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 256-1024 14x14, 1.68x
     {0x144d, 0x05600200, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half"},
-    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 256-1024 28x28, 1.69x
-    {0x144d, 0x05600200, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_bt_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 256-1024 28x28, 1.71x
+    {0x144d, 0x05600200, "fp16", 256, 1024, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 256-128 56x56, 1.67x
     {0x144d, 0x05600200, "fp16", 256, 128, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_bt_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 256-21 28x28, 1.99x
+    {0x144d, 0x05600200, "fp16", 256, 21, 1, 1, 1, 1, 0, 0, 1, 1, 28, 28, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 256-48 25x25, 1.71x
+    {0x144d, 0x05600200, "fp16", 256, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 256-64 25x25, 1.80x
+    {0x144d, 0x05600200, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 256-64 56x56, 1.77x
     {0x144d, 0x05600200, "fp16", 256, 64, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sd_bt_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 288-48 25x25, 1.82x
+    {0x144d, 0x05600200, "fp16", 288, 48, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 288-64 25x25, 1.80x
+    {0x144d, 0x05600200, "fp16", 288, 64, 1, 1, 1, 1, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 288-96 7x7, 2.40x
     {0x144d, 0x05600200, "fp16", 288, 96, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f32_al_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 32-192 28x28, 2.30x
@@ -5729,6 +5773,14 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2850> kConv2dCoopmatTable = {
     {0x144d, 0x05600200, "fp16", 64, 384, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_bt_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 64-64 56x56, 1.97x
     {0x144d, 0x05600200, "fp16", 64, 64, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t128x64_f32_alc_af_sd_bt_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 64-80 54x54, 1.70x
+    {0x144d, 0x05600200, "fp16", 64, 80, 1, 1, 1, 1, 0, 0, 1, 1, 54, 54, "conv2d_pw_coopmat_amd_t64x64_f32_alc_af_sd_bt_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 768-128 12x12, 2.81x
+    {0x144d, 0x05600200, "fp16", 768, 128, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 768-160 12x12, 2.47x
+    {0x144d, 0x05600200, "fp16", 768, 160, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_half"},
+    // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 768-192 12x12, 2.37x
+    {0x144d, 0x05600200, "fp16", 768, 192, 1, 1, 1, 1, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_bt_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 96-24 56x56, 1.32x
     {0x144d, 0x05600200, "fp16", 96, 24, 1, 1, 1, 1, 0, 0, 1, 1, 56, 56, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 96-40 14x14, 1.56x
@@ -5741,12 +5793,80 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2850> kConv2dCoopmatTable = {
     {0x144d, 0x05600200, "fp16", 960, 160, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_half"},
     // Samsung M51 GPU, fp16: 1x1 s1x1 p0x0 d1x1 960-320 7x7, 3.69x
     {0x144d, 0x05600200, "fp16", 960, 320, 1, 1, 1, 1, 0, 0, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_sk4_bt_half"},
+    // Samsung M51 GPU, fp16: 1x3 s1x1 p0x1 d1x1 384-256 8x8, 2.37x
+    {0x144d, 0x05600200, "fp16", 384, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk2_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x3 s1x1 p0x1 d1x1 384-384 5x5, 2.90x
+    {0x144d, 0x05600200, "fp16", 384, 384, 1, 3, 1, 1, 0, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x3 s1x1 p0x1 d1x1 448-512 8x8, 3.66x
+    {0x144d, 0x05600200, "fp16", 448, 512, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x3 s1x1 p0x1 d1x1 512-256 8x8, 2.63x
+    {0x144d, 0x05600200, "fp16", 512, 256, 1, 3, 1, 1, 0, 1, 1, 1, 8, 8, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x7 s1x1 p0x3 d1x1 128-128 12x12, 1.69x
+    {0x144d, 0x05600200, "fp16", 128, 128, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x7 s1x1 p0x3 d1x1 128-192 12x12, 1.59x
+    {0x144d, 0x05600200, "fp16", 128, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f32_alc_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x7 s1x1 p0x3 d1x1 160-160 12x12, 1.74x
+    {0x144d, 0x05600200, "fp16", 160, 160, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x7 s1x1 p0x3 d1x1 160-192 12x12, 1.63x
+    {0x144d, 0x05600200, "fp16", 160, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk2_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x7 s1x1 p0x3 d1x1 192-192 12x12, 1.71x
+    {0x144d, 0x05600200, "fp16", 192, 192, 1, 7, 1, 1, 0, 3, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x7 s1x1 p0x3 d1x1 192-224 17x17, 2.07x
+    {0x144d, 0x05600200, "fp16", 192, 224, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x7 s1x1 p0x3 d1x1 224-256 17x17, 2.17x
+    {0x144d, 0x05600200, "fp16", 224, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 1x7 s1x1 p0x3 d1x1 256-256 17x17, 2.34x
+    {0x144d, 0x05600200, "fp16", 256, 256, 1, 7, 1, 1, 0, 3, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x1 s1x1 p1x0 d1x1 384-256 8x8, 2.72x
+    {0x144d, 0x05600200, "fp16", 384, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk2_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x1 s1x1 p1x0 d1x1 384-384 5x5, 2.92x
+    {0x144d, 0x05600200, "fp16", 384, 384, 3, 1, 1, 1, 1, 0, 1, 1, 5, 5, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x1 s1x1 p1x0 d1x1 384-448 8x8, 1.84x
+    {0x144d, 0x05600200, "fp16", 384, 448, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk2_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x1 s1x1 p1x0 d1x1 512-256 8x8, 2.64x
+    {0x144d, 0x05600200, "fp16", 512, 256, 3, 1, 1, 1, 1, 0, 1, 1, 8, 8, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk2_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p0x0 d1x1 80-192 54x54, 1.32x
+    {0x144d, 0x05600200, "fp16", 80, 192, 3, 3, 1, 1, 0, 0, 1, 1, 54, 54, "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 1024-256 28x28, 1.51x
+    {0x144d, 0x05600200, "fp16", 1024, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 128-128 28x28, 1.41x
     {0x144d, 0x05600200, "fp16", 128, 128, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 192-48 14x14, 2.36x
+    {0x144d, 0x05600200, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 192-48 28x28, 1.65x
+    {0x144d, 0x05600200, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 192-48 7x7, 3.61x
+    {0x144d, 0x05600200, "fp16", 192, 48, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 256-256 14x14, 3.22x
     {0x144d, 0x05600200, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 256-256 28x28, 1.37x
+    {0x144d, 0x05600200, "fp16", 256, 256, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 448-384 5x5, 4.41x
+    {0x144d, 0x05600200, "fp16", 448, 384, 3, 3, 1, 1, 1, 1, 1, 1, 5, 5, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 512-512 7x7, 5.86x
     {0x144d, 0x05600200, "fp16", 512, 512, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 64-96 25x25, 1.47x
+    {0x144d, 0x05600200, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 96-96 25x25, 1.48x
+    {0x144d, 0x05600200, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t16x32_f32_alc_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 192-192 12x12, 4.39x
+    {0x144d, 0x05600200, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 192-192 17x17, 3.18x
+    {0x144d, 0x05600200, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 192-320 12x12, 3.89x
+    {0x144d, 0x05600200, "fp16", 192, 320, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 224-256 35x35, 2.65x
+    {0x144d, 0x05600200, "fp16", 224, 256, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 288-384 25x25, 2.00x
+    {0x144d, 0x05600200, "fp16", 288, 384, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 320-320 17x17, 2.92x
+    {0x144d, 0x05600200, "fp16", 320, 320, 3, 3, 2, 2, 0, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk2_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 384-384 35x35, 4.18x
+    {0x144d, 0x05600200, "fp16", 384, 384, 3, 3, 2, 2, 0, 0, 1, 1, 35, 35, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 64-96 147x147, 2.03x
+    {0x144d, 0x05600200, "fp16", 64, 96, 3, 3, 2, 2, 0, 0, 1, 1, 147, 147, "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 96-96 25x25, 1.97x
+    {0x144d, 0x05600200, "fp16", 96, 96, 3, 3, 2, 2, 0, 0, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s2x2 p1x1 d1x1 128-128 56x56, 2.09x
     {0x144d, 0x05600200, "fp16", 128, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s2x2 p1x1 d1x1 128-256 28x28, 2.48x
@@ -5759,6 +5879,24 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 2850> kConv2dCoopmatTable = {
     {0x144d, 0x05600200, "fp16", 512, 512, 3, 3, 2, 2, 1, 1, 1, 1, 14, 14, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s2x2 p1x1 d1x1 64-128 56x56, 1.56x
     {0x144d, 0x05600200, "fp16", 64, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk2_i2c_half"},
+    // Samsung M51 GPU, fp16: 5x5 s1x1 p2x2 d1x1 48-64 25x25, 1.75x
+    {0x144d, 0x05600200, "fp16", 48, 64, 5, 5, 1, 1, 2, 2, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half"},
+    // Samsung M51 GPU, fp16: 7x1 s1x1 p3x0 d1x1 128-128 12x12, 1.75x
+    {0x144d, 0x05600200, "fp16", 128, 128, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 7x1 s1x1 p3x0 d1x1 128-192 12x12, 1.54x
+    {0x144d, 0x05600200, "fp16", 128, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f32_alc_i2c_half"},
+    // Samsung M51 GPU, fp16: 7x1 s1x1 p3x0 d1x1 160-160 12x12, 1.74x
+    {0x144d, 0x05600200, "fp16", 160, 160, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 7x1 s1x1 p3x0 d1x1 160-192 12x12, 1.62x
+    {0x144d, 0x05600200, "fp16", 160, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk2_i2c_half"},
+    // Samsung M51 GPU, fp16: 7x1 s1x1 p3x0 d1x1 192-192 12x12, 1.73x
+    {0x144d, 0x05600200, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk2_i2c_half"},
+    // Samsung M51 GPU, fp16: 7x1 s1x1 p3x0 d1x1 192-192 17x17, 2.10x
+    {0x144d, 0x05600200, "fp16", 192, 192, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half"},
+    // Samsung M51 GPU, fp16: 7x1 s1x1 p3x0 d1x1 224-224 17x17, 2.19x
+    {0x144d, 0x05600200, "fp16", 224, 224, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_half"},
+    // Samsung M51 GPU, fp16: 7x1 s1x1 p3x0 d1x1 224-256 17x17, 2.21x
+    {0x144d, 0x05600200, "fp16", 224, 256, 7, 1, 1, 1, 3, 0, 1, 1, 17, 17, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk4_i2c_half"},
 }};
 // clang-format on
 
