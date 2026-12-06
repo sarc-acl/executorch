@@ -77,5 +77,5 @@ only (`SPEC.md`, "Publication of model results"). Kit paths are relative to
   UNVERIFIED). Proposal only: split a heavy layer's arms into several shorter sessions, each a full five-round row-rule
   comparison against the same stock arms. Needs an owner decision; EDSR stays out unless the owner puts it back.
 - [x] PM4.10 PM4d: 53 DenseNet-161 layers through timing, row rule, gate, build, routing check and model check (RESULTS 20);
-  output check made informative on three of the four degenerate networks, Inception-v4 informative only for gross
-  errors (RESULTS 20.1). Verify: 52 of 52 gate pairs pass 10 of 10; all eleven models faster with the switch on.
+  output check made informative on three of the four degenerate networks; Inception-v4: rule F1 tripped, finding open
+  for the owner (RESULTS 20.1). Verify: 52 of 52 gate pairs pass 10 of 10; all eleven models faster with the switch on.
