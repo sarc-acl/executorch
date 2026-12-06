@@ -28,8 +28,8 @@ only (`SPEC.md`, "Publication of model results"). Kit paths are relative to
   flagged.
 - [x] 2.3 Stock rates of the blind layers and a grid around them; per-dispatch start-up. Verify:
   `hw-params-m51.json` in the local record.
-- [ ] 2.4 Profiling session: hardware counters on PLAIN for every pair; thread traces on about 10 pairs. Verify: driver,
-  clocks and profiler configuration restored and checked afterwards. (Done: counters on every runnable pair, 12 raw traces, board restored and checked; PM3: RGP capture on 12 pairs, canonical driver restored and checked. Open: the comparison of trace phase shares with the clock records, since no `.rgp` reader was found on the host.)
+- [x] 2.4 Profiling session: hardware counters on PLAIN for every pair; thread traces on about 10 pairs. Verify: driver,
+  clocks and profiler configuration restored and checked afterwards. (Done: counters on every runnable pair, 12 raw traces, board restored and checked; PM3: RGP capture on 12 pairs, canonical driver restored and checked. Closed 2026-12-06 (PM4d) as not possible on this host: the comparison of trace phase shares with the clock records needs a decoder for the thread-trace payload, and none exists here. A 20-minute search of the local tool trees found only the workspace's container parser, which reads the file header, the chunk list, the ASIC and trace descriptors and the chunk sizes but does not decode the trace data; the capture notes record that the driver tree has no trace decoder and that the profiler GUI is needed; no profiler viewer or command-line reader is installed. Nothing was installed.)
 
 ## PM3. Fit, blind test, verdict (one board session)
 - [x] 3.1 Kit fit and extended fit (counter term, gather per plane size). Verify: residuals per family; laws above
@@ -71,4 +71,11 @@ only (`SPEC.md`, "Publication of model results"). Kit paths are relative to
 - [x] PM4.6 History clean-up before the push (H.1), board qualification, 29 layers of the three v2 networks not in the set frozen with v2 shortlists. Verify: `RESULTS.md` section 18.
 - [x] PM4.7 Priority-B confirm sessions (79 PM4 priority-B layers, 74 valid, 5 invalid for an unpinned clock), row selection, gate, final table, routing check, whole-network predictions before the model check, model check of eight networks. Verify: section 18 (69 new rows, 1 changed row, 70 of 70 gated, routing 70 of 70, every model faster beyond its band).
 - [x] PM4.8 Priority-B layers not reached, part done (PM4c: 80 of the 133 labels timed, 76 valid and 4 invalid; all 29 layers of efficientnet_b0, regnet_y_400mf and shufflenet_v2, all 16 Inception-v4 layers and 30 DenseNet-161 layers; 62 new rows, 62 of 62 gated, routing 62 of 62, model check of eleven networks: ten faster beyond their band, ShuffleNetV2 a tie, no row withdrawn). Verify: `RESULTS.md` section 19.
-- [ ] PM4.9 Left from PM4c: 53 DenseNet-161 layers not reached, and the four DeepLab-v3 heavy 28x28 1x1 layers (512 to 2048, 1024 to 2048, 2048 to 512, 1024 to 512 channels), which are not reachable on this board with the current protocol (thermal early abort, cause UNVERIFIED). Proposal only: split a heavy layer's arms into several shorter sessions, each a full five-round row-rule comparison against the same stock arms. Needs an owner decision; EDSR stays out unless the owner puts it back.
+- [ ] PM4.9 Left from PM4c, narrowed by PM4d (RESULTS 20): the 53 DenseNet-161 layers are done (52 rows landed, 1 layer
+  without a row). What is left is the four DeepLab-v3 heavy 28x28 1x1 layers (512 to 2048, 1024 to 2048, 2048 to 512,
+  1024 to 512 channels), which are not reachable on this board with the current protocol (thermal early abort, cause
+  UNVERIFIED). Proposal only: split a heavy layer's arms into several shorter sessions, each a full five-round row-rule
+  comparison against the same stock arms. Needs an owner decision; EDSR stays out unless the owner puts it back.
+- [x] PM4.10 PM4d: 53 DenseNet-161 layers through timing, row rule, gate, build, routing check and model check (RESULTS 20);
+  output check made informative on three of the four degenerate networks, Inception-v4 informative only for gross
+  errors (RESULTS 20.1). Verify: 52 of 52 gate pairs pass 10 of 10; all eleven models faster with the switch on.

@@ -149,9 +149,12 @@ Starts only when `origin/topic/conv2d-wmma` has moved and contains a cooperative
   owner before TASKS 10.
 
 ## 10. Measured end to end (stage 2, PENDING: desktop routing switch)
-- [ ] 10.1 With the desktop routing switch, pick the two or three models with the largest projected gain (7.4).
+- [x] 10.1 With the desktop routing switch, pick the two or three models with the largest projected gain (7.4).
   Interleave A/B runs with the switch off and on: same binary, pinned clocks, cooled board, median of 5. Verify: the
   gain in % of GPU time and of the execute call, compared with the projection.
+  Done in PM4d: the model checks of RESULTS 12.8 and 17 to 20 are this measurement; RESULTS 20.2 sets the measured
+  reductions against the 7.4 projection for the eight models 7.4 has (all eight measure above it). No end-to-end bar
+  was set in 9.5, so the figures are reported only, not pass or fail.
 
 ## 11. Stage 3: kernel efficiency, no shape slower than stock (owner, 2026-11-20)
 Goal: every conv2d coopmat kernel beats the best stock route on every timed shape, with efficiency measured against
@@ -216,7 +219,7 @@ the roofline (`THRESHOLDS.md`, stage 3). The input facts are in the local `ROOFL
   224x224 at 0.975, 1024-256 28x28 at 0.703; the two remaining cells are the 11.5 DRAM-roof cells (1.810 / 1.492).
   Superseded first run s118: open 1.0033 (5 outside) / close 0.9896 (7 outside) fired the re-run trigger; its
   note-18-recomputed geomeans (0.904 / 0.539 / 27.8% -> 30.7%) agree with s119 to a rounding step.)
-- [ ] 11.7 (superseded by 11.8) 784-cell gap, re-attributed: the 11.3 occupancy reading is corrected by the M51
+- [x] 11.7 (superseded by 11.8) 784-cell gap, re-attributed: the 11.3 occupancy reading is corrected by the M51
   linear-GEMM evidence (note 13) - a kernel at one workgroup per CU with 16 independent accumulator chains per
   wave reaches about two times our efficiency, so the limiter is **too few independent accumulator chains per
   wave** (2 in the parent, 4 in t32x32, against 16), not occupancy. The measured t32x32 launch limiter stands
