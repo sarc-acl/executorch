@@ -4,7 +4,7 @@
 
 This tutorial demonstrates how to deploy **Llama models on Raspberry Pi 4/5 devices** using ExecuTorch:
 
-- **Prerequisites**: Linux host machine, Python 3.10-3.14, conda environment, Raspberry Pi 4/5
+- **Prerequisites**: Linux host machine, Python 3.11-3.15, conda environment, Raspberry Pi 4/5
 - **Setup**: Automated cross-compilation using `setup.sh` script for ARM toolchain installation
 - **Export**: Convert Llama models to optimized `.pte` format with quantization options
 - **Deploy**: Transfer binaries to Raspberry Pi and configure runtime libraries
@@ -19,7 +19,7 @@ This tutorial demonstrates how to deploy **Llama models on Raspberry Pi 4/5 devi
 
 **Software Dependencies**:
 
-- **Python 3.10-3.14** (ExecuTorch requirement)
+- **Python 3.11-3.15** (ExecuTorch requirement)
 - **conda** or **venv** for environment management
 - **CMake 3.26+**
 - **Git** for repository cloning
@@ -42,7 +42,7 @@ uname -s  # Should output: Linux
 uname -m  # Should output: x86_64
 
 # Check Python version
-python3 --version  # Should be 3.10-3.14
+python3 --version  # Should be 3.11-3.15
 
 # Check required tools
 hash cmake git md5sum 2>/dev/null || echo "Missing required tools"
@@ -57,7 +57,7 @@ First, clone the ExecuTorch repository with the Raspberry Pi support:
 
 ```bash
 # Create project directory
-mkdir ~/executorch-rpi && cd ~/executorch-rpi &&  git clone -b release/1.5 https://github.com/pytorch/executorch.git &&
+mkdir ~/executorch-rpi && cd ~/executorch-rpi &&  git clone -b release/1.6 https://github.com/pytorch/executorch.git &&
 cd executorch
 ```
 
@@ -65,7 +65,7 @@ cd executorch
 
 ```bash
 # Create conda environment
-conda create -yn executorch python=3.10
+conda create -yn executorch python=3.11
 conda activate executorch
 
 # Upgrade pip

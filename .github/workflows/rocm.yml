@@ -16,6 +16,7 @@ on:
       - .github/workflows/rocm.yml
       - .github/workflows/_ci-run-decision.yml
       - .github/workflows/_get-changed-files.yml
+      - .ci/scripts/install-rocm-dependencies.sh
       - .ci/scripts/test-rocm-aoti.sh
       - .ci/scripts/test-rocm-voxtral.sh
       - CMakeLists.txt
@@ -80,6 +81,7 @@ jobs:
               .github/workflows/rocm.yml | \
               .github/workflows/_ci-run-decision.yml | \
               .github/workflows/_get-changed-files.yml | \
+              .ci/scripts/install-rocm-dependencies.sh | \
               .ci/scripts/test-rocm-aoti.sh | \
               CMakeLists.txt | \
               CMakePresets.json | \
@@ -146,6 +148,7 @@ jobs:
               .github/workflows/_ci-run-decision.yml | \
               .github/workflows/_get-changed-files.yml | \
               install_requirements.py | \
+              .ci/scripts/install-rocm-dependencies.sh | \
               torch_pin.py)
                 RUN_VOXTRAL=true
                 ;;
@@ -169,13 +172,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rocm-version: ["7.2"]
+        rocm-version: ["7.14"]
     uses: pytorch/test-infra/.github/workflows/linux_job_v2.yml@main
     permissions:
       id-token: write
       contents: read
     with:
-      timeout: 90
+      # Since #23603 the quantized GEMM kernels compile and run here instead of
+      # failing fast; the job takes ~80 min, ~37 of them Int4AutotunePickTest's
+      # CPU-saturated AOTI compile.
+      timeout: 150
       no-sudo: true
       runner: linux.rocm.gpu.gfx950.1
       gpu-arch-type: rocm
@@ -187,7 +193,7 @@ jobs:
       script: |
         set -eux
         eval "$(conda shell.bash hook)"
-        conda create -n executorch-rocm-ci python=3.10 -y
+        conda create -n executorch-rocm-ci python=3.11 -y
         conda activate executorch-rocm-ci
         ROCM_VERSION=${{ matrix.rocm-version }} bash .ci/scripts/test-rocm-aoti.sh
 
@@ -206,7 +212,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rocm-version: ["7.2"]
+        rocm-version: ["7.14"]
     with:
       timeout: 180
       no-sudo: true
@@ -221,7 +227,7 @@ jobs:
       script: |
         set -eux
         eval "$(conda shell.bash hook)"
-        conda create -n executorch-rocm-ci python=3.10 -y
+        conda create -n executorch-rocm-ci python=3.11 -y
         conda activate executorch-rocm-ci
         EXPECTED_ROCM_ARCH=gfx950 EXPECTED_WARP_SIZE=64 \
           ROCM_VERSION=${{ matrix.rocm-version }} \
@@ -248,7 +254,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rocm-version: ["7.2"]
+        rocm-version: ["7.14"]
     with:
       timeout: 180
       no-sudo: true
@@ -263,7 +269,7 @@ jobs:
       script: |
         set -eux
         eval "$(conda shell.bash hook)"
-        conda create -n executorch-rocm-ci python=3.10 -y
+        conda create -n executorch-rocm-ci python=3.11 -y
         conda activate executorch-rocm-ci
         EXPECTED_ROCM_ARCH=gfx1100 EXPECTED_WARP_SIZE=32 \
           ROCM_VERSION=${{ matrix.rocm-version }} \

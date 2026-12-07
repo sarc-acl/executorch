@@ -16,11 +16,7 @@ from executorch.backends.xnnpack.partition.config.xnnpack_config import (
     ConfigPrecisionType,
     XNNPartitionerConfig,
 )
-from executorch.backends.xnnpack.utils.quant_utils import (
-    is_dequant,
-    is_quant,
-    tag_as_implicit_q_dq,
-)
+from executorch.backends.xnnpack.utils.quant_utils import is_dequant, is_quant
 from executorch.backends.xnnpack.utils.utils import (
     get_input_node,
     get_param_tensor,
@@ -34,6 +30,7 @@ from executorch.exir.backend.canonical_partitioners.config_partitioner import (
 from executorch.exir.backend.utils import is_shape_dynamic, WhyNoPartition
 from torch._subclasses.fake_tensor import FakeTensor
 from torch.export import ExportedProgram
+from torch.fx.experimental.symbolic_shapes import free_symbols
 
 logger = logging.getLogger(__name__)
 why = WhyNoPartition(logger=logger)
@@ -163,15 +160,6 @@ class GenericNodePartitionerConfig(XNNPartitionerConfig):
                 # Expected node --> fused_act (optional) --> dequant
                 return deps
 
-            # Tag input nodes (dq nodes) as implicit q/dq nodes
-            for dq_input in node.all_input_nodes:
-                if is_dequant(dq_input):
-                    tag_as_implicit_q_dq(dq_input)
-
-            # Tag node_output (q node) as an implicit q/dq node
-            if is_quant(node_output):
-                tag_as_implicit_q_dq(node_output)
-
             quantized_deps.append(node_output)
 
         return deps + quantized_deps
@@ -245,6 +233,7 @@ class AbsConfig(GenericNodePartitionerConfig):
 
 class AvgPoolingConfig(GenericNodePartitionerConfig):
     target_name = "avg_pool2d.default"
+    supports_bf16 = False
 
     def check_constraints(self, node: torch.fx.Node, ep: ExportedProgram) -> bool:
         """
@@ -368,9 +357,35 @@ class EluConfig(GenericNodePartitionerConfig):
     def get_original_aten(self) -> Optional[torch._ops.OpOverload]:
         return torch.ops.aten.elu.default
 
+    def check_constraints(self, node: torch.fx.Node, ep: ExportedProgram) -> bool:
+        if not self.check_common_constraints(node, ep):
+            return False
+        # XNNPACK's ELU has only alpha, stored in the compute dtype. An alpha
+        # that overflows it gives NaN, and on x86 an infinite, zero or
+        # subnormal alpha is also mishandled. SELU decomposes to elu with
+        # scale != 1.
+        alpha, scale, input_scale = (
+            node.args[i] if len(node.args) > i else node.kwargs.get(name, 1)
+            for i, name in enumerate(("alpha", "scale", "input_scale"), start=1)
+        )
+        finfo = torch.finfo(node.meta["val"].dtype)
+        if (
+            isinstance(alpha, bool)
+            or not finfo.tiny <= alpha <= finfo.max
+            or scale != 1
+            or input_scale != 1
+        ):
+            why(
+                node,
+                reason="ELU only supports a positive normal alpha, scale = 1 and input_scale = 1",
+            )
+            return False
+        return True
+
 
 class SoftmaxConfig(GenericNodePartitionerConfig):
     target_name = "_softmax.default"
+    supports_bf16 = False
 
     def check_constraints(self, node: torch.fx.Node, ep: ExportedProgram) -> bool:
         """
@@ -409,6 +424,29 @@ class SigmoidConfig(GenericNodePartitionerConfig):
         return [ConfigPrecisionType.FP32]
 
 
+class SiluConfig(GenericNodePartitionerConfig):
+    target_name = "silu.default"
+
+    def supported_precision_types(self) -> List[ConfigPrecisionType]:
+        return [ConfigPrecisionType.FP32]
+
+    def get_original_aten(self) -> Optional[torch._ops.OpOverload]:
+        return torch.ops.aten.silu.default
+
+    def check_constraints(self, node: torch.fx.Node, ep: ExportedProgram) -> bool:
+        if not self.check_common_constraints(node, ep):
+            return False
+
+        input_value = node.args[0].meta.get("val")
+        output_value = node.meta.get("val")
+        return (
+            isinstance(input_value, torch.Tensor)
+            and input_value.dtype == torch.float16
+            and isinstance(output_value, torch.Tensor)
+            and output_value.dtype == torch.float16
+        )
+
+
 class MulConfig(GenericNodePartitionerConfig):
     target_name = "mul.Tensor"
 
@@ -425,6 +463,7 @@ class MaximumConfig(GenericNodePartitionerConfig):
 
 class MaxPool2dConfig(GenericNodePartitionerConfig):
     target_name = "max_pool2d.default"
+    supports_bf16 = False
 
     def check_constraints(self, node: torch.fx.Node, ep: ExportedProgram) -> bool:
         """
@@ -459,6 +498,7 @@ class MaxPool2dConfig(GenericNodePartitionerConfig):
 
 class UpsampleBilinear2dConfig(GenericNodePartitionerConfig):
     target_name = "upsample_bilinear2d.vec"
+    supports_bf16 = False
 
     def check_constraints(self, node: torch.fx.Node, ep: ExportedProgram) -> bool:
         """
@@ -612,6 +652,7 @@ class ToDimOrderCopyConfig(GenericNodePartitionerConfig):
 
 class MeanDimConfig(GenericNodePartitionerConfig):
     target_name = "mean.dim"
+    supports_bf16 = False
 
     def check_constraints(self, node: torch.fx.Node, ep: ExportedProgram) -> bool:
         """
@@ -875,6 +916,10 @@ class UnsqueezeCopyConfig(GenericNodePartitionerConfig):
         input_rank = len(node.args[0].meta["val"].shape)
         if dim != -1 and dim != input_rank:
             why(node, reason="unsqueeze_copy only supported on the trailing dimension")
+            return False
+
+        if sum(bool(free_symbols(d)) for d in node.meta["val"].shape) > 1:
+            why(node, reason="XNNPACK reshape only supports one dynamic dimension")
             return False
 
         return True

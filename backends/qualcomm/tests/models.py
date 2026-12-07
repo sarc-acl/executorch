@@ -1205,6 +1205,40 @@ class Embedding(torch.nn.Module):
         return self.embedding(x)
 
 
+class EmptyMemoryFormat(torch.nn.Module):
+    def __init__(self, shape=None, dtype=None, memory_format=torch.contiguous_format):
+        super().__init__()
+        self.shape = shape
+        self.dtype = dtype
+        self.memory_format = memory_format
+
+    def forward(self, x):
+        empty = torch.empty(
+            x.shape if self.shape is None else self.shape,
+            dtype=x.dtype if self.dtype is None else self.dtype,
+            memory_format=self.memory_format,
+        )
+        return torch.add(x, torch.zeros_like(empty).to(x.dtype))
+
+
+class EmptyStrided(torch.nn.Module):
+    def __init__(self, shape, strides, dtype=None):
+        super().__init__()
+        self.shape = shape
+        self.strides = strides
+        self.dtype = dtype
+
+    def forward(self, x):
+        # empty_strided() returns uninitialized memory, so zeros_like is used to
+        # make the result deterministic and comparable against the eager reference
+        empty = torch.empty_strided(
+            self.shape,
+            self.strides,
+            dtype=x.dtype if self.dtype is None else self.dtype,
+        )
+        return torch.add(x, torch.zeros_like(empty).to(x.dtype))
+
+
 class Equal(torch.nn.Module):
     def __init__(self):
         super().__init__()
@@ -2830,6 +2864,42 @@ class Stack(torch.nn.Module):
         return torch.stack((x, y, z))
 
 
+class Stft(torch.nn.Module):
+    def __init__(
+        self,
+        n_fft,
+        hop_length=None,
+        win_length=None,
+        use_window=True,
+        onesided=True,
+        output="power",
+    ):
+        super().__init__()
+        self.n_fft = n_fft
+        self.hop_length = hop_length
+        self.win_length = win_length
+        self.onesided = onesided
+        self.output = output
+        self.window = torch.hann_window(win_length or n_fft) if use_window else None
+
+    def forward(self, x):
+        spectrum = torch.stft(
+            x,
+            n_fft=self.n_fft,
+            hop_length=self.hop_length,
+            win_length=self.win_length,
+            window=self.window,
+            center=False,
+            onesided=self.onesided,
+            return_complex=True,
+        )
+        if self.output == "power":
+            return spectrum.abs().pow(2)
+        if self.output == "magnitude":
+            return spectrum.abs()
+        return torch.view_as_real(spectrum)
+
+
 class Sub(torch.nn.Module):
     def __init__(self):
         super().__init__()
@@ -2943,6 +3013,16 @@ class Threshold(torch.nn.Module):
         )
 
 
+class ConvRelu(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv = torch.nn.Conv2d(3, 8, kernel_size=3, padding=1)
+        self.relu = torch.nn.ReLU()
+
+    def forward(self, x):
+        return self.relu(self.conv(x))
+
+
 class TopKandIndex(torch.nn.Module):
     def __init__(self):
         super().__init__()
@@ -3006,16 +3086,18 @@ class Unflatten(torch.nn.Module):
 
 
 class Unfold(torch.nn.Module):
-    def __init__(self):
+    def __init__(self, kernel_size, stride, padding=0):
         super().__init__()
-        self.patch_height = 2
-        self.patch_width = 2
+        self.kernel_size = kernel_size
+        self.stride = stride
+        self.padding = padding
 
     def forward(self, x):
         unfold = torch.nn.functional.unfold(
             x,
-            kernel_size=(self.patch_height, self.patch_width),
-            stride=(self.patch_height, self.patch_width),
+            kernel_size=self.kernel_size,
+            stride=self.stride,
+            padding=self.padding,
         )
         return unfold
 

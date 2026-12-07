@@ -483,6 +483,7 @@ Please help update following table if you are contributing new operators:
 | SparseToDense | &cross; |
 | Split | &check; |
 | Squeeze | &check; |
+| Stft | &check; |
 | StridedSlice | &check; |
 | Tanh | &check; |
 | Tile | &check; |
@@ -515,6 +516,7 @@ The following PyTorch operators are supported through decomposition or annotatio
 | `aten.div.Scalar_mode` | `LiftConstantScalarOperands` → `DecomposeDivMode` |
 | `aten.im2col`, `aten.col2im` | `DecomposeColIm` |
 | `aten.einsum` | `DecomposeEinsum` |
+| `aten.empty.memory_format`, `aten.empty_strided` | `DecomposeEmpty` |
 | `aten.special_expm1` | `DecomposeExpM1` |
 | `aten.fill.Scalar` | `DecomposeFill` |
 | `aten.floor_divide` | `DecomposeFloorDivide` |

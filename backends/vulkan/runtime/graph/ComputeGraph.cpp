@@ -124,16 +124,16 @@ TmpTensor::~TmpTensor() {
 }
 
 int64_t TmpTensor::get_sobj_idx() {
-  int64_t sobj_idx;
+  int64_t idx;
   // If no available temporary shared objects, request a new one to be created
   if (graph_p->tmp_shared_object_idxs_.empty()) {
-    sobj_idx = graph_p->shared_objects_.size();
+    idx = graph_p->shared_objects_.size();
   } else {
     // Get the first available shared object idx
-    sobj_idx = graph_p->tmp_shared_object_idxs_.top();
+    idx = graph_p->tmp_shared_object_idxs_.top();
     graph_p->tmp_shared_object_idxs_.pop();
   }
-  return sobj_idx;
+  return idx;
 }
 
 //
@@ -712,6 +712,10 @@ ValueRef ComputeGraph::set_input_tensor(
   // For texture storage, the buffer size needs to account for the zero
   // padding applied by unused texel elements.
   size_t buf_numel = get_tensor(idx)->staging_buffer_numel();
+  if (dtype_of(idx) == vkapi::kInt8x4 &&
+      vkapi::element_size(staging_dtype) == 1) {
+    buf_numel *= 4;
+  }
   ValueRef staging_idx = add_staging(
       staging_dtype, buf_numel, vkapi::CopyDirection::HOST_TO_DEVICE);
   add_staging_to_tensor_node(*this, staging_idx, idx);
@@ -737,6 +741,10 @@ ValueRef ComputeGraph::set_output_tensor(
   // For texture storage, the buffer size needs to account for the zero
   // padding applied by unused texel elements.
   size_t buf_numel = get_tensor(idx)->staging_buffer_numel();
+  if (dtype_of(idx) == vkapi::kInt8x4 &&
+      vkapi::element_size(staging_dtype) == 1) {
+    buf_numel *= 4;
+  }
   ValueRef staging_idx = add_staging(
       staging_dtype, buf_numel, vkapi::CopyDirection::DEVICE_TO_HOST);
   // We only run this when the tensor is non-empty.  When the underlying
@@ -1223,9 +1231,9 @@ void ComputeGraph::prepack() {
     shared_object.bind_users(this);
   }
   // Make sure all remaining tensors have allocations
-  for (int i = 0; i < values_.size(); i++) {
-    if (values_.at(i).isTensor()) {
-      create_dedicated_allocation_for(i);
+  for (int value_idx = 0; value_idx < values_.size(); value_idx++) {
+    if (values_.at(value_idx).isTensor()) {
+      create_dedicated_allocation_for(value_idx);
     }
   }
 }

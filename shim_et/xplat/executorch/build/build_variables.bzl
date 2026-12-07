@@ -99,6 +99,7 @@ PORTABLE_KERNELS_SRCS = [
     "kernels/portable/cpu/op_bitwise_or.cpp",
     "kernels/portable/cpu/op_bitwise_xor.cpp",
     "kernels/portable/cpu/op_bmm.cpp",
+    "kernels/portable/cpu/op_bucketize.cpp",
     "kernels/portable/cpu/op_cat.cpp",
     "kernels/portable/cpu/op_cdist_forward.cpp",
     "kernels/portable/cpu/op_ceil.cpp",
@@ -110,6 +111,7 @@ PORTABLE_KERNELS_SRCS = [
     "kernels/portable/cpu/op_copy.cpp",
     "kernels/portable/cpu/op_cos.cpp",
     "kernels/portable/cpu/op_cosh.cpp",
+    "kernels/portable/cpu/op_cummin.cpp",
     "kernels/portable/cpu/op_cumsum.cpp",
     "kernels/portable/cpu/op_detach_copy.cpp",
     "kernels/portable/cpu/op_diagonal_copy.cpp",
@@ -228,6 +230,7 @@ PORTABLE_KERNELS_SRCS = [
     "kernels/portable/cpu/op_unbind_copy.cpp",
     "kernels/portable/cpu/op_unfold_copy.cpp",
     "kernels/portable/cpu/op_unsqueeze_copy.cpp",
+    "kernels/portable/cpu/op_upsample_bicubic2d_aa.cpp",
     "kernels/portable/cpu/op_upsample_bilinear2d.cpp",
     "kernels/portable/cpu/op_upsample_bilinear2d_aa.cpp",
     "kernels/portable/cpu/op_upsample_nearest2d.cpp",
@@ -278,6 +281,7 @@ OPTIMIZED_KERNELS_SRCS = [
     "kernels/optimized/cpu/op_native_layer_norm.cpp",
     "kernels/optimized/cpu/op_sub.cpp",
     "kernels/optimized/cpu/op_sum.cpp",
+    "kernels/optimized/cpu/op_to_copy.cpp",
     "kernels/optimized/cpu/op_where.cpp",
 ]
 
@@ -297,6 +301,7 @@ QUANTIZED_KERNELS_SRCS = [
 OPTIMIZED_CPUBLAS_SRCS = [
     "kernels/optimized/blas/BlasKernel.cpp",
     "kernels/optimized/blas/CPUBlas.cpp",
+    "kernels/optimized/blas/KleidiBlas.cpp",
 ]
 
 OPTIMIZED_NATIVE_CPU_OPS_SRCS = [
@@ -320,6 +325,7 @@ OPTIMIZED_NATIVE_CPU_OPS_SRCS = [
     "kernels/optimized/cpu/op_mul.cpp",
     "kernels/optimized/cpu/op_native_layer_norm.cpp",
     "kernels/optimized/cpu/op_sub.cpp",
+    "kernels/optimized/cpu/op_to_copy.cpp",
     "kernels/optimized/cpu/op_where.cpp",
 ]
 
@@ -339,6 +345,7 @@ EXTENSION_EVALUE_UTIL_SRCS = [
 EXTENSION_FLAT_TENSOR_SRCS = [
     "extension/flat_tensor/flat_tensor_data_map.cpp",
     "extension/flat_tensor/serialize/flat_tensor_header.cpp",
+    "extension/flat_tensor/serialize/serialize.cpp",
 ]
 
 EXTENSION_MEMORY_ALLOCATOR_SRCS = [
@@ -347,6 +354,7 @@ EXTENSION_MEMORY_ALLOCATOR_SRCS = [
 
 EXTENSION_MODULE_SRCS = [
     "extension/module/module.cpp",
+    "extension/module/ptn_module.cpp",
 ]
 
 EXTENSION_NAMED_DATA_MAP_SRCS = [
@@ -383,12 +391,11 @@ EXTENSION_THREADPOOL_SRCS = ["extension/threadpool/" + x for x in THREADPOOL_SRC
 
 EXTENSION_TRAINING_SRCS = [
     "extension/training/module/training_module.cpp",
+    "extension/training/optimizer/adamw.cpp",
     "extension/training/optimizer/sgd.cpp",
 ]
 
 TRAIN_XOR_SRCS = [
-    # REVIEW: removing this breaks the build; where is it supposed to come from?
-    "extension/flat_tensor/serialize/serialize.cpp",
     "extension/training/examples/XOR/train.cpp",
 ]
 

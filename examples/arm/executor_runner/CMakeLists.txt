@@ -51,11 +51,17 @@ set(ET_NUM_INFERENCES
     "1"
     CACHE STRING "Number of inferences to run"
 )
+if(NOT ET_NUM_INFERENCES MATCHES "^[1-9][0-9]*$")
+  message(FATAL_ERROR "ET_NUM_INFERENCES must be a positive integer")
+endif()
 
 option(ET_LOG_DUMP_INPUT "Dump input in log" OFF)
 option(ET_LOG_DUMP_OUTPUT "Dump output in log" ON)
 option(ET_ARM_ETHOSU_PER_DELEGATE_PROFILING
        "Report Ethos-U PMU statistics per delegate" OFF
+)
+option(ET_ARM_ETHOSU_PROFILE_IO_COPIES
+       "Count Ethos-U backend I/O memcpy calls and bytes" OFF
 )
 set(ET_ARM_ETHOSU_MAX_PROFILED_DELEGATES
     "16"
@@ -360,6 +366,15 @@ if(ET_ARM_ETHOSU_PER_DELEGATE_PROFILING)
   )
   target_compile_definitions(
     executorch_delegate_ethos_u PRIVATE ET_ARM_ETHOSU_PER_DELEGATE_PROFILING
+  )
+endif()
+
+if(ET_ARM_ETHOSU_PROFILE_IO_COPIES)
+  target_compile_definitions(
+    arm_executor_runner PRIVATE ET_ARM_ETHOSU_PROFILE_IO_COPIES
+  )
+  target_compile_definitions(
+    executorch_delegate_ethos_u PRIVATE ET_ARM_ETHOSU_PROFILE_IO_COPIES
   )
 endif()
 
