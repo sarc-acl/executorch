@@ -71,7 +71,7 @@ shared ivec4 shared_sums[NUM_GROUPS_PER_WG][NUM_WORKERS_PER_GROUP];
 // The shared helper's write_block() assumes an ivec4-typed output resource;
 // this shader's output is a scalar int array, so opt out and write our own.
 #define SKIP_BLOCK_WRITE_HELPERS
-#include "linear_int8_input_block.glslh"
+#include "gemm/tile_utils/linear_int8_input_block.glslh"
 
 // Scatters the 4 rows of a quantized block into row-major slots. Unlike the
 // 4h4w layout, kPackedInt8_4W has NO row padding (outer_dim_align == 1), so
@@ -90,8 +90,8 @@ void write_block_rowmajor(
     }
   }
 }
-#include "linear_int8_input_scales_zps_load.glslh"
-#include "linear_fp_input_tile_load.glslh"
+#include "gemm/tile_utils/linear_int8_input_scales_zps_load.glslh"
+#include "gemm/tile_utils/linear_fp_input_tile_load.glslh"
 
 void main() {
   const int group_idx = int(gl_GlobalInvocationID.x);
