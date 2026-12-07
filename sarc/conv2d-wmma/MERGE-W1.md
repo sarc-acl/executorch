@@ -155,9 +155,20 @@ Commit **`a5ce105484`**, gcommit-gated, trailer included, one file:
 `backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2d.cpp`. It
 removes the table-driven depthwise row-selection block our change 55add7937e
 added (the `conv2d_dw_b1x1` lookup that set `b1x1` for `conv2d_dw_impl`);
-the call reverts to the merge-base form without the override. Dead code: the
-parked M51 depthwise rows are out of the table, so the lookup can never hit
-on the branch's target device.
+the call reverts to the merge-base form without the override.
+
+An earlier draft of this section called the removal dead code, narrowed to
+the branch's target device. That was wrong: only the M51 depthwise rows were
+parked. The table still carries **33 `conv2d_dw_b1x1` rows for four other
+devices** — 0x8086/0xe20b ×3, 0x8086/0xe223 ×8, 0x1002/0x15bf ×4,
+0x10de/0x2705 ×18 (fp16/fp32 depthwise shapes) — and the removed lookup was
+their only consumer. With the switch on, those four devices dispatched the
+1x1 output batch by table row on those 33 shapes; after the removal they
+fall back to the default heuristic. **The removal is a switch-on behavior
+change on four devices, not a dead-code deletion.** The rows, the generator
+branch that emits them (`variant_of("b1x1")` → `conv2d_dw_b1x1` in
+`gen_conv2d_coopmat_table.py`) and the API-test branch that accepts them are
+untouched and now unreachable from routing (see Deviations).
 
 `Conv2dDW.cpp`'s `b1x1_override` parameter was **not** removed: it is
 upstream-owned code (present in the merge-base, zero diff between our branch
@@ -299,8 +310,9 @@ accounted for.
    merge-base; the spec's instruction presumed our side had tile changes
    there, which the history does not show.
 3. **Conv2dDW.cpp `b1x1_override` plumbing kept** — upstream-owned code used
-   by the Mali heuristic and the benchmark routes; only our hook in
-   Conv2d.cpp was dead. See the b1x1 section.
+   by the Mali heuristic and the benchmark routes. Our hook in Conv2d.cpp
+   was removed per the owner's decision, but it was not dead code on four
+   other devices; see the b1x1 section and Deviations item 11.
 4. **Python environment**: the installed `executorch` package predates the
    campaign (version 1.4.1+a7b1dba; it lacks `unwrap_identity_repeat`,
    breaking imports that reach `backends/vulkan/__init__.py`). The
@@ -360,6 +372,20 @@ accounted for.
    history needs a history rewrite, which this task forbids. Before any
    push of this branch, the owner must decide whether to squash or rewrite
    that commit, or accept the text as it is.
+11. **The b1x1 hook was not dead code, and earlier claims were wrong**: the
+   spec's step-3 premise ("the parked rows are already out of the table;
+   the hook is dead code") and commit `a5ce105484`'s message ("the routing
+   table no longer carries the depthwise rows this lookup dispatched") are
+   both inaccurate. 33 `conv2d_dw_b1x1` rows for four devices remain in the
+   table (0x8086/0xe20b ×3, 0x8086/0xe223 ×8, 0x1002/0x15bf ×4,
+   0x10de/0x2705 ×18, fp16/fp32 depthwise shapes), and the removed lookup
+   was their only consumer, so its removal changed switch-on dispatch for
+   those shapes (see the b1x1 section). The commit message cannot be
+   corrected without amending, which this task forbids. The orphaned rows,
+   the generator branch and the test branch are left untouched; the owner's
+   options: (a) accept the removal, then drop the orphaned rows, generator
+   branch and test branch in a later commit; (b) revert `a5ce105484` (a
+   new commit, not a rewrite); (c) keep things as they are.
 
 ## Branch state at the end of W1
 
