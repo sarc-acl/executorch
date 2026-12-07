@@ -118,9 +118,13 @@ std::shared_ptr<Runtime> runtime_owner();
 
 Runtime* runtime();
 
-// The Vulkan version the instance requests: 1.3 when the loader supports it
-// (SPIR-V 1.6 shaders, which cooperative matrix shaders need, require a
-// Vulkan 1.3 instance and device), else 1.1.
+// The loader's instance version (via vkEnumerateInstanceVersion, dispatched
+// before any instance exists): crosses 1.3 exactly when
+// Runtime::instance_api_version() does for an instance ETVK created itself
+// (create_instance negotiates min(loader, 1.3)). A free function, not the
+// Runtime accessor, because PhysicalDevice is constructed before or outside
+// the Runtime member's reach (device enumeration inside create_instance, the
+// external/shared-device resolution, shared_physical_device).
 uint32_t instance_api_version();
 
 // Used to share instance + devices between client code and ETVK
