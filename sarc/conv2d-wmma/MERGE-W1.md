@@ -275,6 +275,6 @@ accounted for.
 No push performed; no PR touched. W2 (board re-validation of the 236 rows
 against the new stock baseline) and W3 (PR work) are out of scope here.
 
-The specification and this record were committed to the branch in a follow-up
-doc commit after this file was first written; that commit is the branch tip
-and its hash therefore does not appear above.
+The specification and this record were committed to the branch in follow-up
+doc commits made after this file was first written; those hashes therefore do
+not appear above (the latest doc commit is always the branch tip).
