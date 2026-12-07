@@ -49,12 +49,13 @@ const Row kAmdRows[] = {
     // 2538/1055/486).
     // Release 1.6 (Mesa 26.1.1): verify.sh pass; prefill 1B/3B/8B 2727/1114/496
     // tok/s vs tiled 2286/899/395; next token == tiled; pdiff (nonzero zp) pass.
-    // Next token and top-1 logit == tiled on 1B/3B/8B real text, aligned (1792
-    // tokens, row dispatched) and unaligned (1972, 1501; runtime fallback).
+    // Next-token id == tiled on 1B/3B/8B real text in all 9 items, aligned
+    // (1792 tokens, row dispatched) and unaligned (1972, 1501; runtime
+    // fallback); the top-1 logit value is equal only on the 6 unaligned items.
     // Not verified: after the aligned 1B prefill, greedy decode differs from
-    // tiled at the 4th generated token, and the near-tie stage rejects it (the
-    // fp32 reference prefers tiled's token by 0.61; default's is not in its
-    // top 10).
+    // tiled at decode step 4 (the fifth emitted token), and the near-tie stage
+    // rejects it: the fp32 reference's top-two margin is 0.6065 and default's
+    // token 7943 is outside its recorded top ten.
     {"780m",
      amd_wave64,
      Op::kDq8caLinear,
