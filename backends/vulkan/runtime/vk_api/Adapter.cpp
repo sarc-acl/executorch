@@ -463,12 +463,6 @@ PhysicalDevice shared_physical_device(
     physical.cooperative_matrix_properties.clear();
   }
 #endif
-#ifdef VK_KHR_vulkan_memory_model
-  physical.vulkan_memory_model_features.vulkanMemoryModel &=
-      f.vulkan_memory_model ? VK_TRUE : VK_FALSE;
-  physical.vulkan_memory_model_features.vulkanMemoryModelDeviceScope &=
-      f.vulkan_memory_model_device_scope ? VK_TRUE : VK_FALSE;
-#endif
 #ifdef VK_NV_cooperative_matrix2
   physical.cooperative_matrix2_features.cooperativeMatrixWorkgroupScope &=
       f.cooperative_matrix2_workgroup_scope ? VK_TRUE : VK_FALSE;
