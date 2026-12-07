@@ -352,6 +352,14 @@ accounted for.
    exit 0, identical to the stale-binary run, so the earlier conclusion
    held; the record now states which build the numbers come from
    (verification item 5).
+10. **Host identifiers remain in branch history**: the earlier review-round
+   commit `0ddcfd1cb6` still contains, in its copy of this record, the
+   campaign host's GPU model and driver identifiers that the tip's copy
+   omits (they were introduced there before the committed-text rule was
+   applied to this record and removed in `635b702a95`). Removing them from
+   history needs a history rewrite, which this task forbids. Before any
+   push of this branch, the owner must decide whether to squash or rewrite
+   that commit, or accept the text as it is.
 
 ## Branch state at the end of W1
 
