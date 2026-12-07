@@ -120,7 +120,7 @@ Tokens are matched by suffix (`ends_with` on the kernel base name), so read the 
 
 Any other shipped flag, such as zpg's `A_MAP_FULL`, is not in the name. Read the yaml entry.
 
-## Shipped variants (release 1.5)
+## Shipped variants
 
 | Device | 4w | 8da4w |
 |---|---|---|
@@ -151,7 +151,7 @@ The authoritative list is the release yaml plus `impl/sarc/table_<vendor>.cpp`.
 
 **Other dev switches:**
 - `ET_VK_SARC_UNVERIFIED=1` activates `kUnverified` rows.
-- `ET_VK_FORCE_TILED_LINEAR=1` sends the SARC linears to release 1.5's tiled/coop kernels, as the baseline.
+- `ET_VK_FORCE_TILED_LINEAR=1` sends the SARC linears to release 1.6's tiled/coop kernels, as the baseline.
 - `ET_VK_DISABLE_COOPMAT=1` sends SDPA to the upstream kernels.
 
 ## Adding a new parameter

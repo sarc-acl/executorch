@@ -1,6 +1,6 @@
-# Sourced by the SARC tools. Zone definitions for dev/1.5 (see sarc/README.md).
-SARC_BASE=${SARC_BASE:-origin/release/1.5}      # upstream release the branch forks from
-SARC_RELEASE_BRANCH=${SARC_RELEASE_BRANCH:-sarc/1.5}
+# Sourced by the SARC tools. Zone definitions for dev/1.6 (see sarc/README.md).
+SARC_BASE=${SARC_BASE:-origin/release/1.6}      # upstream release the branch forks from
+SARC_RELEASE_BRANCH=${SARC_RELEASE_BRANCH:-sarc/1.6}
 SARC_RELEASE_ZONE=(
   backends/vulkan/runtime/graph/ops/glsl/sarc/
   backends/vulkan/runtime/graph/ops/impl/sarc/

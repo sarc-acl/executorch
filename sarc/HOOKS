@@ -1,12 +1,12 @@
-# Upstream (release/1.5) files that dev/1.5 is allowed to modify, one path per
+# Upstream (release/1.6) files that dev/1.6 is allowed to modify, one path per
 # line with its reason. Everything else outside the release zone
 # (backends/vulkan/runtime/graph/ops/{glsl,impl}/sarc/) and the dev zone must be
-# byte-identical to release/1.5; sarc/tools/check.sh enforces this.
+# byte-identical to release/1.6; sarc/tools/check.sh enforces this.
 # Keep each hook a few lines; put logic in the release zone.
 #
 # kind: hook      = SARC entry point into an upstream code path
 #       fix       = correction of upstream behaviour, active in release builds
-#       backport  = cherry-picked upstream commit (name it) absent from release/1.5
+#       backport  = cherry-picked upstream commit (name it) absent from release/1.6
 # Hooks are shipped verbatim (make-release.sh drops only the dev zone), so an
 # environment variable read in a hook is read in release builds too.
 #

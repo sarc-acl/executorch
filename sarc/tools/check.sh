@@ -1,19 +1,19 @@
 #!/bin/bash
-# GPU-free checks for dev/1.5 (any agent can run them on a build host):
+# GPU-free checks for dev/1.6 (any agent can run them on a build host):
 #   1. zone rule: outside the release and dev zones only sarc/HOOKS paths differ
-#      from release/1.5 (committed, staged, unstaged and untracked changes)
+#      from release/1.6 (committed, staged, unstaged and untracked changes)
 #   2. twin template wrappers are identical from #version on
 #   3. test_sarc_select (release tables alone, and with the dev zone +
 #      ET_VK_SARC_UNVERIFIED=1)
 #   4. the release export builds (host; --android adds the Android build)
 #   5. shipped SPIR-V matches sarc/golden/spirv.json
 # usage: check.sh [--no-build] [--android] [--work <dir>]
-#   --work: scratch for the export and builds (default <workspace>/.artifacts/sarc-1.5/check)
+#   --work: scratch for the export and builds (default <workspace>/.artifacts/sarc-1.6/check)
 set -uo pipefail
 SARC_ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 . "$SARC_ROOT/sarc/tools/zones.sh"
 cd "$SARC_ROOT"
-BUILD=1; ANDROID=0; WORK=$(realpath -m "$SARC_ROOT/../../../.artifacts/sarc-1.5/check")
+BUILD=1; ANDROID=0; WORK=$(realpath -m "$SARC_ROOT/../../../.artifacts/sarc-1.6/check")
 while [[ $# -gt 0 ]]; do
   case $1 in --no-build) BUILD=0 ;; --android) ANDROID=1 ;; --work) WORK=$(realpath -m "$2"); shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;; esac; shift

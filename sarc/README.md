@@ -1,17 +1,17 @@
-# SARC development zone (dev/1.5)
+# SARC development zone (dev/1.6)
 
-`dev/1.5` is SARC's single maintained ExecuTorch branch, forked from upstream `release/1.5`. It holds two
-zones:
+`dev/1.6` is SARC's single maintained ExecuTorch branch. It continues `dev/1.5` (frozen) by a merge of upstream
+`release/1.6` (owner decision 2026-12-06). It holds two zones:
 
 | Zone | Paths | Rule |
 |---|---|---|
-| Release | `backends/vulkan/runtime/graph/ops/{glsl,impl}/sarc/`, plus the hook lines listed in `sarc/HOOKS` | Validated content only. A release is exactly this on top of `release/1.5`. |
+| Release | `backends/vulkan/runtime/graph/ops/{glsl,impl}/sarc/`, plus the hook lines listed in `sarc/HOOKS` | Validated content only. A release is exactly this on top of `release/1.6`. |
 | Dev | `backends/vulkan/runtime/graph/ops/{glsl,impl}/sarc_dev/`, `backends/vulkan/test/sarc_dev/`, `sarc/`, `openspec/` | New files only; never edits release-zone or upstream files. |
 
 Branches:
-- work on `topic/<gpu>-<what>` and open a fork PR into `dev/1.5`;
-- never rebase or force-push `dev/1.5`;
-- releases are generated: branch `sarc/1.5` and tags `sarc/1.5-rN`, by `make-release.sh`.
+- work on `topic/<gpu>-<what>` and open a fork PR into `dev/1.6`;
+- never rebase or force-push `dev/1.6`;
+- releases are generated: branch `sarc/1.6` and tags `sarc/1.6-rN`, by `make-release.sh`.
 
 ## Layout
 
@@ -20,7 +20,7 @@ Branches:
   - `kUnverified` rows are inert in a release. In a dev build, `ET_VK_SARC_UNVERIFIED=1` enables them.
   - Launch dims come from the row. Nothing parses kernel names.
 - **Op hooks**: `impl/sarc/Q4gswCoopmat.cpp` builds 4w linear on the SARC path when the device has an active row.
-  - For shapes no row covers, it falls back to release 1.5's own `linear_q4gsw_{tiled,coop}` kernels: decode, unaligned M, bias, fp32.
+  - For shapes no row covers, it falls back to release 1.6's own `linear_q4gsw_{tiled,coop}` kernels: decode, unaligned M, bias, fp32.
   - It is called from `Q4gswLinear.cpp:q4gsw_linear` (listed in `sarc/HOOKS`).
 - `impl/sarc/Dq8caCoopmat.{h,cpp}`: the 8da4w linear op path (zpg / zpgtr, see [SWEEP-PARAMETERS.md](SWEEP-PARAMETERS.md)).
 - `impl/sarc/SdpaCoopmat.{h,cpp}`: the SDPA prefill path. Its shaders are `glsl/sarc/sarc_sdpa_{qk,av}_coopmat` and `sarc_sdpa_attn_weights_softmax`.
@@ -55,12 +55,12 @@ Every yaml parameter of the 4w/8da4w coopmat shaders, and how to sweep them: [SW
 | `cpu_ref_logits.py`, `logits_probe/` | The fp32 CPU reference logits per (model, prompt) and the per-build logits probe the near-tie stage reads. |
 | `check.sh [--no-build] [--android] [--work <dir>]` | GPU-free: zone rule, twins, selection test, release-export build, SPIR-V golden. |
 | `make-release.sh --export <dir>/executorch` | Writes the release tree, for building. |
-| `make-release.sh --commit rN` | Runs `check.sh`, appends to `sarc/1.5`, tags `sarc/1.5-rN`. |
+| `make-release.sh --commit rN` | Runs `check.sh`, appends to `sarc/1.6`, tags `sarc/1.6-rN`. |
 | `spirv_golden.py` | Compares or updates `sarc/golden/spirv.json` (also `--glslc`). |
 | `compare_kernels.py <new.json> <reference>` | Compares `test_llama_microbench --json-out` results: dispatched kernel and median time per case. |
 | `zones.sh` | Sourced by the other tools; defines the release/dev zones and the twin wrappers. |
 
-## Promotion checklist (one PR into dev/1.5)
+## Promotion checklist (one PR into dev/1.6)
 
 1. Move the variant block from the `sarc_dev` sweep yaml to the release yaml, renamed `sarc_<family>_<tile>_<io>_<weight>_<dtype>`.
 2. Add a row to `table_<vendor>.cpp`, or flip its status to `kVerified`, and extend `test_sarc_select` with the device fixture.

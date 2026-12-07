@@ -4,7 +4,7 @@
 # binaries run on glibc >= 2.39 hosts).
 #
 # usage: sarc/tools/build.sh [--android] [--llama] [--traced] [--no-tests] <executorch-tree> <out-dir>
-#   <executorch-tree>  a dev/1.5 checkout or a release export (make-release.sh --export)
+#   <executorch-tree>  a dev/1.6 checkout or a release export (make-release.sh --export)
 #   <out-dir>          build root; host: <out>/{backend,tests,llama}; android: <out>/android-*
 #
 # Environment: SARC_BUILD_IMAGE (default localhost/et-vk-build:rocky10),
