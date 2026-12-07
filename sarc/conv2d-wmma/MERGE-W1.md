@@ -85,14 +85,16 @@ parents (see next section).
    declaration `uint32_t instance_api_version();` (used by Device.cpp's
    maintenance4 gate) both present. The free function's old comment ("the
    Vulkan version the instance requests") became false: upstream's
-   `create_instance` now negotiates the version itself. Reworded in the
-   follow-up commit `7d6a43911d` to say what it is — the loader's version
-   (via `vkEnumerateInstanceVersion`), which crosses 1.3 exactly when
-   `Runtime::instance_api_version()` does for an instance ETVK created
-   itself — and why it is a free function: `PhysicalDevice` is constructed
-   before or outside the Runtime member's reach (device enumeration inside
-   `create_instance`, the external/shared-device resolution,
-   `shared_physical_device`).
+   `create_instance` now negotiates the version itself. It took two reword
+   passes: `7d6a43911d` replaced the old text but overstated the function
+   (it called the return "the loader's version" — the function returns a
+   clamped 1.3-or-1.1 value, not the raw loader version — and attributed
+   device enumeration to `create_instance`, which enumerates none;
+   `create_physical_devices` does). `eec294e252` states it plainly:
+   VK_API_VERSION_1_3 if the loader supports 1.3, else 1.1 — the same 1.3
+   threshold as `Runtime::instance_api_version()`, usable where no Runtime
+   is reachable (PhysicalDevice construction during runtime init and for
+   external/shared devices).
 8. **`backends/vulkan/runtime/vk_api/Runtime.cpp`** (2 conflicts). Upstream's
    loader-negotiated `create_instance(config, instance_api_version&)` wins —
    it implements the version negotiation our free-function-based version
@@ -170,9 +172,9 @@ callers; the spec's removal item is satisfied by deleting our hook.
 All items below are green except the coopmat dispatch coverage called out in
 item 5 — a host limitation recorded under Deviations against TASK step 4.
 
-Environment notes: the host GPU is an AMD Radeon RX 7600 (RADV GFX1102) on
-Mesa 23.2.1 RADV, which does not expose VK_KHR_cooperative_matrix — no
-coopmat kernel can dispatch on this host at all (verification item 5 and the
+Environment notes: the host's Vulkan driver does not expose
+VK_KHR_cooperative_matrix — no coopmat kernel can dispatch on this host at
+all (verification item 5 and the
 Deviations entry on host coverage; an earlier draft of this note wrongly
 identified this host with the routing table's published AMD device ID, which
 belongs to a different host). The host has no GTest package (the API-test
@@ -183,8 +185,9 @@ parent directory first on the import path, which imports the merged tree.
 
 1. **Backend build + shader generation** —
    `bash backends/vulkan/test/ops/benchmark_v2/build.sh` (CMake configure,
-   build, install, then the bench sub-build), and after the two follow-up
-   commits `cmake --build cmake-out ...` rebuilds. Final: exit 0. Targets
+   build, install, then the bench sub-build), and as `cmake --build
+   cmake-out ...` rebuilds after each follow-up code commit. Final (at the
+   stage's last code commit): exit 0. Targets
    built include `vulkan_backend`, `vulkan_graph_runtime`, `executor_runner`,
    `etvk_ops_bench`, `vulkan_compute_api_test`; shader generation
    (`gen_vulkan_spv` via glslc) ran in-build. One upstream warning observed
@@ -211,11 +214,12 @@ parent directory first on the import path, which imports the merged tree.
    `CCACHE_DISABLE=1 cmake --build cmake-out --target install` (exit 0),
    `cmake --build cmake-out/backends/vulkan/test` (relinked), then the binary.
    Full run: **226 tests, 202 passed, 24 skipped, 0 failed**, exit 0. These
-   numbers hold for the final tree state (re-run again after the duplicate
-   memory-model mask removal and the Runtime.h comment reword; identical
-   counts).
-   **Coopmat dispatch coverage on this host is zero**: the host driver (Mesa
-   23.2.1 RADV, no VK_KHR_cooperative_matrix) skips every `conv2d_pw_coopmat`,
+   numbers hold for the final tree state (re-run after the duplicate
+   memory-model mask removal and again after each later code commit, most
+   recently after `eec294e252`; identical counts each time).
+   **Coopmat dispatch coverage on this host is zero**: the host's Vulkan
+   driver, which does not expose VK_KHR_cooperative_matrix, skips every
+   `conv2d_pw_coopmat`,
    `conv2d_im2col_coopmat`, direct-coopmat and coopmat-switch dispatch test —
    24 skips in the full run. The coopmat work's coverage here is the
    registry/table integrity checks (`conv2d_coopmat_switch_refuses_controls`,
@@ -251,9 +255,9 @@ parent directory first on the import path, which imports the merged tree.
 7. **Publication greps** — the merge touched no `sarc/` file (`git diff
    0eccc759fe 8252895380 --stat -- sarc/` is empty), so the post-merge
    `sarc/` tree is exactly the published tree; re-running both campaign
-   greps over it finds only the pre-existing published content. The two
-   commits created in this stage both passed the gcommit gate (both grep
-   patterns and litguard; no flagged literals, no acks needed). The merge
+   greps over it finds only the pre-existing published content. Every
+   commit created in this stage passed the gcommit gate (both grep patterns
+   and litguard; no flagged literals, no acks needed). The merge
    commit's message is short and neutral and trips neither pattern.
 
 ## Three-dot file list vs the new base
@@ -266,7 +270,7 @@ files that dropped out are `vk_api/Shader.h` and
 `vulkan_shared/runtime/SharedVulkanDevice.h`, because both sides had made
 identical (convergent) changes, so the merged files are byte-identical to
 upstream and no longer count as our surface. The b1x1-hook removal and the
-two review-fix commits changed no file-list membership (`Conv2d.cpp` still
+later review-fix commits changed no file-list membership (`Conv2d.cpp` still
 differs from upstream through the rest of the conv2d work; `Adapter.cpp` and
 `Runtime.h` keep our other increments). So the code count is 169 − 2
 convergent, within the
@@ -326,8 +330,8 @@ accounted for.
 8. **Host limitation against TASK step 4**: the step requires the tiled
    conv2d and coopmat cases in `vulkan_compute_api_test` to be "in it and
    green". On this host they are in it, but the coopmat dispatch cases skip:
-   the host driver (AMD Radeon RX 7600, RADV GFX1102, Mesa 23.2.1) does not
-   expose VK_KHR_cooperative_matrix, so no coopmat kernel can dispatch here
+   the host's Vulkan driver does not expose
+   VK_KHR_cooperative_matrix, so no coopmat kernel can dispatch here
    at all — every `conv2d_pw_coopmat`, `conv2d_im2col_coopmat`,
    direct-coopmat and coopmat-switch dispatch test is skipped (24 in the
    full run). What does run green here: the legacy tiled path and the
@@ -353,6 +357,7 @@ accounted for.
 
 Code state (what verification ran against; final tip is a doc commit below):
 
+- `eec294e252` vulkan: state the loader-version function's return plainly
 - `7d6a43911d` vulkan: describe the loader-version free function accurately
 - `2ab582abd4` vulkan: drop our duplicate shared-device memory-model mask
 - `a5ce105484` conv2d: remove the depthwise row-selection hook
@@ -360,12 +365,13 @@ Code state (what verification ran against; final tip is a doc commit below):
 - `8252895380` Merge upstream/main (parents `0eccc759fe`, `403ec74882`)
 - `0eccc759fe` (pre-merge tip, unchanged)
 
-The two review-fix commits (`2ab582abd4`, `7d6a43911d`) were added when the
-stage's review found the still-duplicated masking block and the false free
-function comment; both gcommit-gated with the trailer. The specification and
+The review-fix commits (`2ab582abd4`, `7d6a43911d`, `eec294e252`) were
+added when the stage's reviews found the still-duplicated masking block and
+the false free-function comment; all gcommit-gated with the trailer. The specification and
 this record were committed to the branch in follow-up doc commits made after
 this file was first written; the latest doc commit is always the branch tip,
 so its hash does not appear in a fixed list.
 
 No push performed; no PR touched. W2 (board re-validation of the 236 rows
 against the new stock baseline) and W3 (PR work) are out of scope here.
+
