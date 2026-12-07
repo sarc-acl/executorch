@@ -60,8 +60,16 @@ parents (see next section).
    VK_NV_cooperative_matrix2 non-enablement (with its VUID comment),
    maintenance4 enablement, the storage-image format query, the coopmat-shape
    implementation, and the shared-device feature masks in
-   `shared_physical_device`. A duplicated features-assignment block from the
-   convergent memory-model change was deduplicated.
+   `shared_physical_device`. One convergent duplicate was **not** caught in
+   the merge review: both sides had added an identical
+   `#ifdef VK_KHR_vulkan_memory_model` masking block in
+   `shared_physical_device` at different positions, and the auto-merge kept
+   both. An earlier draft of this record claimed it had been deduplicated in
+   the merge; it was actually removed in the follow-up commit `2ab582abd4`
+   ("vulkan: drop our duplicate shared-device memory-model mask"), which
+   deletes our copy (the one right after the coopmat block, whose
+   `cooperative_matrix_properties.clear()` increment stays) and keeps
+   upstream's (after the subgroup lines).
 5. **`backends/vulkan/runtime/vk_api/Device.h`** (conflict). Upstream's
    comment wording for `cooperative_matrix_properties` wins. The convergent
    `vulkan_memory_model_features` member (both sides added it at different
@@ -75,13 +83,25 @@ parents (see next section).
 7. **`backends/vulkan/runtime/vk_api/Runtime.h`** (auto-merge). Upstream's
    `instance_api_version_` member and accessor plus our free function
    declaration `uint32_t instance_api_version();` (used by Device.cpp's
-   maintenance4 gate) both present.
+   maintenance4 gate) both present. The free function's old comment ("the
+   Vulkan version the instance requests") became false: upstream's
+   `create_instance` now negotiates the version itself. Reworded in the
+   follow-up commit `7d6a43911d` to say what it is — the loader's version
+   (via `vkEnumerateInstanceVersion`), which crosses 1.3 exactly when
+   `Runtime::instance_api_version()` does for an instance ETVK created
+   itself — and why it is a free function: `PhysicalDevice` is constructed
+   before or outside the Runtime member's reach (device enumeration inside
+   `create_instance`, the external/shared-device resolution,
+   `shared_physical_device`).
 8. **`backends/vulkan/runtime/vk_api/Runtime.cpp`** (2 conflicts). Upstream's
    loader-negotiated `create_instance(config, instance_api_version&)` wins —
-   it implements the same version negotiation our free-function-based version
-   did, through the Runtime member. Our free function
-   `instance_api_version()` is retained unchanged (it queries the loader the
-   same way and feeds Device.cpp's gate).
+   it implements the version negotiation our free-function-based version
+   did, through the Runtime member, resolving
+   `vkEnumerateInstanceVersion` through `vkGetInstanceProcAddr` where our
+   free function reads the already-dispatched global symbol. The two give
+   the same answer for the `>= 1.3` maintenance4 gate in Device.cpp. Our
+   free function `instance_api_version()` is retained (it feeds that gate;
+   see item 7 for its corrected comment).
 9. **`backends/vulkan/runtime/vk_api/Shader.h`** (auto-merge, convergent).
    Both sides added the identical `VULKAN_MEMORY_MODEL` /
    `VULKAN_MEMORY_MODEL_DEVICE_SCOPE` capability entries; merged file equals
@@ -145,10 +165,17 @@ explicit depthwise routes (`DepthwiseRoutes.cpp` passes the route's tile
 choice through it). Removing it would deviate from upstream and break those
 callers; the spec's removal item is satisfied by deleting our hook.
 
-## Host verification (all mandatory items, all green)
+## Host verification
 
-Environment notes: host GPU vendor 0x1002 device 0x15bf (IDs already
-published in the routing table); the host has no GTest package (the API-test
+All items below are green except the coopmat dispatch coverage called out in
+item 5 — a host limitation recorded under Deviations against TASK step 4.
+
+Environment notes: the host GPU is an AMD Radeon RX 7600 (RADV GFX1102) on
+Mesa 23.2.1 RADV, which does not expose VK_KHR_cooperative_matrix — no
+coopmat kernel can dispatch on this host at all (verification item 5 and the
+Deviations entry on host coverage; an earlier draft of this note wrongly
+identified this host with the routing table's published AMD device ID, which
+belongs to a different host). The host has no GTest package (the API-test
 build reuses the earlier host-merge campaign's installed GTest — a configure
 pointer, no repository change), and the installed `executorch` Python package
 is stale (see Deviations), so the pytest suites ran with the repository's
@@ -174,17 +201,37 @@ parent directory first on the import path, which imports the merged tree.
    FAILS 0. All exit 0.
 4. **Pass tests** — `pytest backends/vulkan/test/test_vulkan_passes.py`:
    **70 passed** (about 7 minutes), exit 0.
-5. **`vulkan_compute_api_test`** — built and run twice (after the merge
-   resolution state, and again after the b1x1 removal; identical results).
-   Full run: **226 tests, 202 passed, 24 skipped, 0 failed**, exit 0. The
-   24 skips are device-gated (this host's GPU runs no Intel/NVIDIA coopmat
-   form; reasons like "no _i2c variant runs here"). The filtered run
-   `--gtest_filter='*coopmat*:*im2col*:*tiled*'`: 41 ran, 18 passed, 23
-   skipped, 0 failed. The tiled conv2d legacy dispatch is exercised green by
-   `conv2d_coopmat_switch_off` (dispatches `conv2d_pw_tiled_bufw_half` etc.);
-   the coopmat registry/table integrity is exercised green by
-   `conv2d_coopmat_switch_refuses_controls`, which validates every table
-   row's variant against its precision's registry.
+5. **`vulkan_compute_api_test`** — built and run against the install tree,
+   rebuilt with an explicit reinstall after the b1x1 removal and after the
+   submodule sync (the first claimed re-run had used a stale install tree:
+   `cmake --build cmake-out --target install` had not re-run after the
+   `Conv2d.cpp` edit, and the earlier build predated the submodule checkout,
+   so cpuinfo and neighbours had not recompiled). The commands that produced
+   the final numbers, run in the existing tree:
+   `CCACHE_DISABLE=1 cmake --build cmake-out --target install` (exit 0),
+   `cmake --build cmake-out/backends/vulkan/test` (relinked), then the binary.
+   Full run: **226 tests, 202 passed, 24 skipped, 0 failed**, exit 0. These
+   numbers hold for the final tree state (re-run again after the duplicate
+   memory-model mask removal and the Runtime.h comment reword; identical
+   counts).
+   **Coopmat dispatch coverage on this host is zero**: the host driver (Mesa
+   23.2.1 RADV, no VK_KHR_cooperative_matrix) skips every `conv2d_pw_coopmat`,
+   `conv2d_im2col_coopmat`, direct-coopmat and coopmat-switch dispatch test —
+   24 skips in the full run. The coopmat work's coverage here is the
+   registry/table integrity checks (`conv2d_coopmat_switch_refuses_controls`,
+   which validates every table row's variant against its precision's
+   registry) plus the legacy tiled path (`conv2d_coopmat_switch_off`
+   dispatches `conv2d_pw_tiled_bufw_half` etc. — it runs only in the run
+   without the env var below). Against TASK step 4's "the tiled conv2d and
+   coopmat cases must be in it and green": the tiled cases are green, the
+   coopmat cases are present but skip; recorded as a host limitation under
+   Deviations, not as green.
+   Two filtered runs, same command, differing only in the env var:
+   - Without: `--gtest_filter='*coopmat*:*im2col*:*tiled*'` — 41 ran,
+     **18 passed**, 23 skipped, 0 failed.
+   - With `ETVK_CONV2D_COOPMAT=1` — 41 ran, **17 passed**, 24 skipped,
+     0 failed, exit 0 (the switch-off test moves to the skipped set here
+     because the variable forces the coopmat dispatch path).
 6. **Table provenance** — fallback path taken (structural check), not full
    regeneration. Why: the generator's regeneration needs the saved
    confirmation sessions (`session.json` + `coopmat-properties.json` per
@@ -211,14 +258,18 @@ parent directory first on the import path, which imports the merged tree.
 
 ## Three-dot file list vs the new base
 
-**167 files** (`git diff --name-only upstream/main...HEAD`), all under
-`backends/vulkan/` and `sarc/conv2d-wmma/`. The pre-merge surface was 169;
-the two files that dropped out are `vk_api/Shader.h` and
+**169 files** (`git diff --name-only upstream/main...HEAD`): 167 code/config
+files, all under `backends/vulkan/`, plus the two documents committed with
+this record (`sarc/conv2d-wmma/SPEC-FRESHSTART.md`,
+`sarc/conv2d-wmma/MERGE-W1.md`). The pre-merge code surface was 169; the two
+files that dropped out are `vk_api/Shader.h` and
 `vulkan_shared/runtime/SharedVulkanDevice.h`, because both sides had made
 identical (convergent) changes, so the merged files are byte-identical to
-upstream and no longer count as our surface. The b1x1-hook removal changed
-no file-list membership (`Conv2d.cpp` still differs from upstream through
-the rest of the conv2d work). So the count is 169 − 2 convergent, within the
+upstream and no longer count as our surface. The b1x1-hook removal and the
+two review-fix commits changed no file-list membership (`Conv2d.cpp` still
+differs from upstream through the rest of the conv2d work; `Adapter.cpp` and
+`Runtime.h` keep our other increments). So the code count is 169 − 2
+convergent, within the
 spec's "169 ± the b1x1-hook removal" expectation once the convergence is
 accounted for.
 
@@ -232,9 +283,13 @@ accounted for.
    commit; it is the immediately following commit `147448d939` ("vulkan: drop
    a duplicate adapter limit query added by the merge"), gcommit-gated, one
    file. The branch tip (merge + fixup) is the state all verification ran
-   against. Three more convergent duplicates (SharedVulkanDevice.h fields,
-   Device.h member, Adapter.cpp features block) were caught by review before
-   the merge commit and are part of it.
+   against. Two more convergent duplicates (SharedVulkanDevice.h fields,
+   Device.h member) were caught by review before the merge commit and are
+   part of it. A fourth one — the duplicated vulkanMemoryModel masking block
+   in Adapter.cpp's `shared_physical_device` — was **not** caught by the
+   merge review despite an early draft of this record claiming so; review of
+   the finished stage found it still present and it was removed in the
+   follow-up commit `2ab582abd4` (see the Adapter.cpp resolution item).
 2. **conv2d_tiled.glsl/.yaml semantic merge not needed** (see the
    resolutions section): our branch never touched those files since the
    merge-base; the spec's instruction presumed our side had tile changes
@@ -243,16 +298,20 @@ accounted for.
    by the Mali heuristic and the benchmark routes; only our hook in
    Conv2d.cpp was dead. See the b1x1 section.
 4. **Python environment**: the installed `executorch` package predates the
-   campaign (it lacks `unwrap_identity_repeat`, breaking imports that reach
-   `backends/vulkan/__init__.py`). The sanctioned `pip install -e .
-   --no-build-isolation` is blocked in this environment twice over: upstream
-   pyproject now declares a Python 3.15 trove classifier the local metadata
-   toolchain rejected (fixed only by a user-site setuptools upgrade, still
-   insufficient because pip's dependency resolution then fails on upstream's
-   torchao pin, which no available index satisfies). The suites were
-   therefore run with the repository's parent directory first on the import
-   path, which imports the merged tree — the code under test is the merged
-   code. No repository file was changed for this.
+   campaign (version 1.4.1+a7b1dba; it lacks `unwrap_identity_repeat`,
+   breaking imports that reach `backends/vulkan/__init__.py`). The
+   environment change made during this stage and still in place: setuptools
+   in the user site was upgraded to 84.2.1 to teach the classifier DB the
+   new `Python :: 3.15` trove entry upstream added (the session log does not
+   record the previously effective version number; the system site carries
+   59.6.0). Not reverted; the owner decides whether it stays. The upgrade
+   was not sufficient: the sanctioned `pip install -e .
+   --no-build-isolation` still fails because pip's dependency resolution
+   fails on upstream's torchao pin, which no available index satisfies, so
+   the installed `executorch` remains the stale 1.4.1+a7b1dba. The suites
+   were therefore run with the repository's parent directory first on the
+   import path, which imports the merged tree — the code under test is the
+   merged code. No repository file was changed for this.
 5. **GTest**: the API-test CMake needs `find_package(GTest)`; the host has
    none installed, so the build points at the earlier host-merge campaign's
    installed GTest via `GTest_DIR`. Configure-time pointer only.
@@ -264,17 +323,49 @@ accounted for.
 7. **Spec fact corrections** (recorded, no action): upstream's vulkan diff
    since the merge-base is 131 files, not 22; the intersection is still the
    predicted 15.
+8. **Host limitation against TASK step 4**: the step requires the tiled
+   conv2d and coopmat cases in `vulkan_compute_api_test` to be "in it and
+   green". On this host they are in it, but the coopmat dispatch cases skip:
+   the host driver (AMD Radeon RX 7600, RADV GFX1102, Mesa 23.2.1) does not
+   expose VK_KHR_cooperative_matrix, so no coopmat kernel can dispatch here
+   at all — every `conv2d_pw_coopmat`, `conv2d_im2col_coopmat`,
+   direct-coopmat and coopmat-switch dispatch test is skipped (24 in the
+   full run). What does run green here: the legacy tiled path and the
+   registry/table integrity checks. Full coopmat dispatch coverage needs a
+   host or board with a coopmat-capable driver — the W2 board re-validation
+   covers the dispatch side. Not counted as green; the verification item
+   says so plainly.
+9. **Stale install tree in the first post-removal re-run**: the API-test
+   binary first re-run after the b1x1 removal had been relinked against an
+   install tree that predated both the `Conv2d.cpp` edit and the submodule
+   sync (`cmake --build cmake-out --target install` had not been re-run, so
+   `libvulkan_graph_runtime.a` in `cmake-out/lib` was stale, and cpuinfo and
+   its neighbours had not recompiled against the merged submodule
+   pointers). The final numbers were therefore re-produced with an explicit
+   reinstall: `CCACHE_DISABLE=1 cmake --build cmake-out --target install`
+   (exit 0), `cmake --build cmake-out/backends/vulkan/test` (relinked),
+   then the full binary — 226 tests, 202 passed, 24 skipped, 0 failed,
+   exit 0, identical to the stale-binary run, so the earlier conclusion
+   held; the record now states which build the numbers come from
+   (verification item 5).
 
 ## Branch state at the end of W1
 
+Code state (what verification ran against; final tip is a doc commit below):
+
+- `7d6a43911d` vulkan: describe the loader-version free function accurately
+- `2ab582abd4` vulkan: drop our duplicate shared-device memory-model mask
 - `a5ce105484` conv2d: remove the depthwise row-selection hook
 - `147448d939` vulkan: drop a duplicate adapter limit query added by the merge
 - `8252895380` Merge upstream/main (parents `0eccc759fe`, `403ec74882`)
 - `0eccc759fe` (pre-merge tip, unchanged)
 
+The two review-fix commits (`2ab582abd4`, `7d6a43911d`) were added when the
+stage's review found the still-duplicated masking block and the false free
+function comment; both gcommit-gated with the trailer. The specification and
+this record were committed to the branch in follow-up doc commits made after
+this file was first written; the latest doc commit is always the branch tip,
+so its hash does not appear in a fixed list.
+
 No push performed; no PR touched. W2 (board re-validation of the 236 rows
 against the new stock baseline) and W3 (PR work) are out of scope here.
-
-The specification and this record were committed to the branch in follow-up
-doc commits made after this file was first written; those hashes therefore do
-not appear above (the latest doc commit is always the branch tip).
