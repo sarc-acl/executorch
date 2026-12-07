@@ -13,8 +13,9 @@ table mechanism already exists (`Conv2d.cpp`, depthwise branch, under the same s
 model-checked like every PM4 row. No shader, kernel or yaml change is in scope.
 
 ## Scope
-- All 19 distinct depthwise stride-1 shapes of MobileNetV2 and MobileNetV3 (10 surveyed, 9 new to the
-  bench), FP16, ungrouped-family rules as the depthwise path itself enforces (groups = channels).
+- All 19 distinct depthwise shapes of MobileNetV2 and MobileNetV3 (11 stride-1, 8 stride-2; 10 surveyed, 9 new
+  to the bench), FP16, ungrouped-family rules as the depthwise path itself enforces (groups = channels). The
+  stride-2 shapes were timed as arms and tie (one kernel); rows can land only on the stride-1 shapes.
 - Stride-2 depthwise is out: the path has one kernel and no alternative arm.
 - SE fusion, the classifier linear, INT8, and any new kernel are out of scope.
 
