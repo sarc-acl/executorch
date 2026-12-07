@@ -135,4 +135,4 @@ const uint SG_GRID_X = ${SG_GRID_X};
 const uint SG_GRID_Y = ${SG_GRID_Y};
 const uint SUBGROUP_SIZE = ${SUBGROUP_SIZE};
 
-#include "sarc_linear_q4gsw_coopmat_body.glslh"
+#include "sarc/sarc_linear_q4gsw_coopmat_body.glslh"

@@ -102,4 +102,4 @@ $if A_MULTI_BLOCK:
   #define A_MULTI_BLOCK
 const uint A_BLOCKS = ${A_BLOCKS};
 
-#include "sarc_linear_dq8ca_coopmat_zpg_body.glslh"
+#include "sarc/sarc_linear_dq8ca_coopmat_zpg_body.glslh"
