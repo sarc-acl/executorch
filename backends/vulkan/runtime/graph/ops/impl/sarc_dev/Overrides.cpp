@@ -14,7 +14,13 @@
 //   ET_VK_FORCE_TILED_LINEAR=1        SARC linear ops use their non-SARC
 //                                     fallback kernel (the tiled baseline;
 //                                     SDPA stays as selected, as on 1.4)
-//   ET_VK_DISABLE_COOPMAT=1           SARC SDPA ops use the upstream kernels
+//   ET_VK_DISABLE_COOPMAT=1           SARC SDPA QK^T and attn*V use the
+//                                     upstream kernels. The softmax stays
+//                                     SARC while the device has an active
+//                                     QK row (sdpa_softmax_shader_name), so
+//                                     this is not a full upstream-attention
+//                                     baseline; that needs a build with no
+//                                     active QK row
 //   ET_VK_SARC_Q4GSW_VARIANT=<tile>   use this sweep/release tile for 4w
 //                                     prefill wherever it fits, e.g.
 //                                     t128x128k32g24s32f32c; builds 4w on the

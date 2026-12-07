@@ -36,7 +36,9 @@ Branches:
   - `ET_VK_FORCE_TILED_LINEAR` (tiled baseline);
   - `ET_VK_SARC_Q4GSW_VARIANT=<tile>` (sweep; also builds 4w on the SARC path on devices without rows);
   - `ET_VK_SARC_DQ8CA_VARIANT=<tile>` (8da4w sweep, only on devices with active dq8ca rows);
-  - `ET_VK_DISABLE_COOPMAT` (SARC SDPA ops use the upstream kernels);
+  - `ET_VK_DISABLE_COOPMAT` (QK^T and attn*V use the upstream kernels; the SARC softmax stays selected while the
+    device has an active SDPA QK row, so this is not a full upstream-attention baseline: for that, use a build
+    with no active QK row);
   - the sweep candidate rows.
   - Usage of the sweep variables: [SWEEP-PARAMETERS.md](SWEEP-PARAMETERS.md#running-a-sweep-candidate).
 - **Benchmarks and tests**: `test/sarc_dev/`, a standalone CMake project with `test_llama_microbench` and `test_sarc_select`. The latter is GPU-free.

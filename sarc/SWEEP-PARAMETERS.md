@@ -152,7 +152,9 @@ The authoritative list is the release yaml plus `impl/sarc/table_<vendor>.cpp`.
 **Other dev switches:**
 - `ET_VK_SARC_UNVERIFIED=1` activates `kUnverified` rows.
 - `ET_VK_FORCE_TILED_LINEAR=1` sends the SARC linears to release 1.6's tiled/coop kernels, as the baseline.
-- `ET_VK_DISABLE_COOPMAT=1` sends SDPA to the upstream kernels.
+- `ET_VK_DISABLE_COOPMAT=1` sends QK^T and attn*V to the upstream kernels. The softmax stays the SARC one
+  whenever the device has an active SDPA QK row (`sdpa_softmax_shader_name` in `impl/sarc/SdpaCoopmat.cpp`), so
+  this is not a full upstream-attention baseline. For one, use a build in which the device has no active QK row.
 
 ## Adding a new parameter
 
