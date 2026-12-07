@@ -570,10 +570,6 @@ class Adapter final {
   bool supports_storage_image_format(VkFormat format, VkImageTiling tiling)
       const;
 
-  inline uint32_t max_compute_shared_memory_size() const {
-    return physical_device_.properties.limits.maxComputeSharedMemorySize;
-  }
-
   inline utils::uvec3 max_compute_workgroup_count() const {
     const auto& limits = physical_device_.properties.limits;
     return {
