@@ -77,7 +77,21 @@ Every yaml parameter of the 4w/8da4w coopmat shaders, and how to sweep them: [SW
 A change that alters another device's shipped SPIR-V fails the golden check. It needs that device's owner to
 re-verify first.
 
-## Devices (release 1.5 status)
+## Devices (release 1.6 status)
+
+The port to release 1.6 (2026-12-06, `.artifacts/2026-12-06-port-1.6/REPORT.md` in the workspace) set every
+row to `kUnverified`. A row is `kVerified` on 1.6 only after `verify.sh` on that device with a 1.6 build.
+`test_sarc_select` lists the verified (device, op) pairs and fails when a table disagrees.
+
+| Device | 4w | 8da4w | SDPA prefill | Evidence |
+|---|---|---|---|---|
+| Radeon 780M | unverified | unverified | unverified | – |
+| Arc B580 / Arc Pro B70 | unverified | unverified | stock | – |
+| RTX 4070 Ti SUPER | unverified | unverified | stock | – |
+| Jetson Orin | unverified | unverified | stock | – |
+| Xclipse (M51), Adreno 840, Mali-G1, RX 7900 XTX, RX 7600 | as on 1.5 (unverified or none) | as on 1.5 | as on 1.5 | – |
+
+## Devices (release 1.5 status, record)
 
 | Device | 4w | 8da4w | SDPA prefill | Evidence |
 |---|---|---|---|---|

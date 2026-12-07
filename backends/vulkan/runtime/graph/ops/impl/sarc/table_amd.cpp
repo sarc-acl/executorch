@@ -38,7 +38,7 @@ const Row kAmdRows[] = {
      k780mDims,
      kTex3dTex2d | kBufTex2d | kBufBuf,
      /*shape_ok=*/nullptr,
-     Status::kVerified},
+     Status::kUnverified},
     // Radeon 780M 8da4w: zpg (4h4w activations), full A map. Verified on
     // release 1.5 (sarc-1.5-8da4w-port): kernels 0.992x of the 1.4 study;
     // with the SDPA rows, prefill 1B/3B/8B 2544/1048/487 tok/s (1.4:
@@ -50,7 +50,7 @@ const Row kAmdRows[] = {
      {128, 64, 32, 4, 2, 32, 16, false},
      kTex3dTex2d | kBufTex2d,
      nullptr,
-     Status::kVerified},
+     Status::kUnverified},
 
     // Samsung Xclipse (M51): 4w on the 1.4 tile with fp32 accumulate and, for
     // texture3d, the one-pass full-tile drain from a shared LDS pool (required
@@ -85,7 +85,7 @@ const Row kAmdRows[] = {
      {128, 64, 32, 2, 2, 64, 16, false},
      kBufBuf,
      nullptr,
-     Status::kVerified},
+     Status::kUnverified},
     {"780m",
      amd_wave64,
      Op::kSdpaAv,
@@ -93,7 +93,7 @@ const Row kAmdRows[] = {
      {64, 64, 32, 2, 2, 64, 16, false},
      kBufBuf,
      nullptr,
-     Status::kVerified},
+     Status::kUnverified},
     // Samsung Xclipse (M51): SDPA prefill coopmat (QK^T, attn*V; the softmax truncation comes
     // with them). 1.4 SARC branches; on the 780M it recovers ~307 ms of the
     // 1B 2048-token prefill (.artifacts/sarc-1.5/sdpa-gap/REPORT.md).

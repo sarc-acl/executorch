@@ -31,12 +31,12 @@ const Row kIntelRows[] = {
     {"", in_xe2_family, Op::kQ4gswLinear,
      "sarc_linear_q4gsw_coopmat_t128x128k16g82s16m8flib",
      {128, 128, 16, 8, 2, 16, 8, false}, kTex3dTex2d, nullptr,
-     Status::kVerified},
+     Status::kUnverified},
     // 4w, buffer IO: the release-1.5 Xe2 tile (sarc-1.5-4w-port).
     {"", in_xe2_family, Op::kQ4gswLinear,
      "sarc_linear_q4gsw_coopmat_t128x128k16g44s16m8fli",
      {128, 128, 16, 4, 4, 16, 8, false}, kBufTex2d, nullptr,
-     Status::kVerified},
+     Status::kUnverified},
     // 8da4w: zpg with texel-wise B staging and a full A thread map. On the
     // weight-heavy projections (K * N >= 24e6) workgroups run in blocks of at
     // most 13 N tiles, all M tiles of a block first ('n13'); elsewhere in
@@ -44,11 +44,11 @@ const Row kIntelRows[] = {
     {"", in_xe2_family, Op::kDq8caLinear,
      "sarc_linear_dq8ca_coopmat_zpg_xe2bto_t128x128k64g84s16m8n13",
      {128, 128, 64, 8, 4, 16, 8, false}, kTex3dTex2d | kBufTex2d,
-     xe2_weight_heavy, Status::kVerified},
+     xe2_weight_heavy, Status::kUnverified},
     {"", in_xe2_family, Op::kDq8caLinear,
      "sarc_linear_dq8ca_coopmat_zpg_xe2bto_t128x128k64g84s16m8i",
      {128, 128, 64, 8, 4, 16, 8, false}, kTex3dTex2d | kBufTex2d, nullptr,
-     Status::kVerified},
+     Status::kUnverified},
 };
 
 struct Registrar {

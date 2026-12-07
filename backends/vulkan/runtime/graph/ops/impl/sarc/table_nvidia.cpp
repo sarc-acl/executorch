@@ -74,48 +74,48 @@ const Row kNvidiaRows[] = {
     // 8B down projection (K = 14336).
     {"4070 ti super", nullptr, Op::kQ4gswLinear,
      "sarc_linear_q4gsw_coopmat_t256x128k16g42s32ga", kT256x128k16g42,
-     kTex3dTex2d, large_k_wide_n, Status::kVerified},
+     kTex3dTex2d, large_k_wide_n, Status::kUnverified},
     // K > 8192: fp32 accumulate, texel-wise B staging ('bx'), drain in Ash.
     {"", in_nvidia_family, Op::kQ4gswLinear,
      "sarc_linear_q4gsw_coopmat_bx_t128x128k32g42s32f32c", kT128x128k32g42c,
-     kTex3dTex2d, nv_large_k, Status::kVerified},
+     kTex3dTex2d, nv_large_k, Status::kUnverified},
     // K <= 8192: N-major B in LDS ('bt').
     {"", in_nvidia_family, Op::kQ4gswLinear,
      "sarc_linear_q4gsw_coopmat_t256x128k16g42s32bt", kT256x128k16g42,
-     kTex3dTex2d, nv_256, Status::kVerified},
+     kTex3dTex2d, nv_256, Status::kUnverified},
     // RTX 4070 Ti SUPER (Ada). fp16 MMA per quantization group plus an fp32
     // total ('ga'). Verified on release 1.5 (sarc-1.5-4w-port): prefill
     // 1B/3B/8B 19692/8790/4491 vs stock 1.5 6850/2557/1111 tok/s.
     {"4070 ti super", nullptr, Op::kQ4gswLinear,
      "sarc_linear_q4gsw_coopmat_t256x128k16g42s32ga", kT256x128k16g42,
-     kTex3dTex2d, wide_n, Status::kVerified},
+     kTex3dTex2d, wide_n, Status::kUnverified},
     {"4070 ti super", nullptr, Op::kQ4gswLinear,
      "sarc_linear_q4gsw_coopmat_t128x128k16g24s32ga", kT128x128k16g24,
-     kTex3dTex2d, nullptr, Status::kVerified},
+     kTex3dTex2d, nullptr, Status::kUnverified},
     {"4070 ti super", nullptr, Op::kQ4gswLinear,
      "sarc_linear_q4gsw_coopmat_t128x256k16g42s32ga", kT128x256k16g42,
-     kBufTex2d, wide_n, Status::kVerified},
+     kBufTex2d, wide_n, Status::kUnverified},
     {"4070 ti super", nullptr, Op::kQ4gswLinear,
      "sarc_linear_q4gsw_coopmat_t128x128k16g42s32ga", kT128x128k16g42,
-     kBufTex2d | kBufBuf, nullptr, Status::kVerified},
+     kBufTex2d | kBufBuf, nullptr, Status::kUnverified},
     // NVIDIA family, the measured shapes no tile above fits (M not a multiple
     // of 256, and M = 256 at N % 2048 != 0). Buffer IO keeps the upstream path.
     {"", in_nvidia_family, Op::kQ4gswLinear,
      "sarc_linear_q4gsw_coopmat_t128x128k16g22s32", kT128x128k16g22,
-     kTex3dTex2d, nv_default, Status::kVerified},
+     kTex3dTex2d, nv_default, Status::kUnverified},
 
     // 8da4w. NVIDIA family: zpgtr (row-major activations), MMA 16x16x32, K 64,
     // 2 x 4 subgroups ('bf', from the Orin study). texture3d only.
     {"", in_nvidia_family, Op::kDq8caLinear,
      "sarc_linear_dq8ca_coopmat_zpgtr_bf_t128x128k64g24s32mk32ra",
-     kT128x128k64g24, kTex3dTex2d, nv_measured, Status::kVerified,
+     kT128x128k64g24, kTex3dTex2d, nv_measured, Status::kUnverified,
      /*rowmajor_a=*/true},
     // RTX 4070 Ti SUPER: the release-1.5 tile for the rest (buffer IO,
     // unmeasured shapes). 1.4 branch -4070ti: 1B prefill vs tiled 6942 ->
     // 21558 tok/s.
     {"4070 ti super", nullptr, Op::kDq8caLinear,
      "sarc_linear_dq8ca_coopmat_zpgtr_t128x128k64g44s32mk32ra", kT128x128k64g44,
-     kTex3dTex2d | kBufTex2d, nullptr, Status::kVerified,
+     kTex3dTex2d | kBufTex2d, nullptr, Status::kUnverified,
      /*rowmajor_a=*/true},
 };
 

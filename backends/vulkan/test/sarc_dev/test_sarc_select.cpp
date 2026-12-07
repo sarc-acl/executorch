@@ -565,9 +565,34 @@ int main(int argc, char** argv) {
     set_override(saved);
   }
 
-  // NVIDIA family edges: shapes the 256-row tile leaves out, an unmeasured
-  // shape, and the family key on its own.
+  // Rows verified on release 1.6 (device substring, op); every other row is
+  // kUnverified until verify.sh evidence on that device says otherwise.
   {
+    const std::vector<std::pair<std::string, Op>> verified_16 = {};
+    for (const Row& r : rows()) {
+      const bool listed =
+          std::find(
+              verified_16.begin(),
+              verified_16.end(),
+              std::make_pair(std::string(r.device_substr), r.op)) !=
+          verified_16.end();
+      EXPECT(
+          (r.status == Status::kVerified) == listed,
+          "row %s (%s, op %d): status does not match the release 1.6 list",
+          r.kernel_base,
+          r.device_substr,
+          (int)r.op);
+    }
+  }
+
+  // NVIDIA family edges: shapes the 256-row tile leaves out, an unmeasured
+  // shape, and the family key on its own. Tile choice only: the rows' status
+  // is covered by the fixtures above, so unverified rows are allowed here.
+  {
+    const Override saved = get_override();
+    Override all = saved;
+    all.allow_unverified = true;
+    set_override(all);
     const DeviceInfo ti =
         nvidia(device("nvidia geforce rtx 4070 ti super", false, 32, 32, 32));
     const DeviceInfo orin =
@@ -614,6 +639,7 @@ int main(int argc, char** argv) {
     DeviceInfo xe2_sg8 = xe2(device("intel(r) graphics (lnl)", false, 8, 8, 8));
     xe2_sg8.subgroup_size_control = false;
     EXPECT(device_family(xe2_sg8) == Family::kNone, "Xe2 key needs subgroup 16");
+    set_override(saved);
   }
 
   // SDPA prefill rows: only the AMD wave64 devices (780M, M51); the QK^T
