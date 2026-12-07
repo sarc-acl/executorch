@@ -22,8 +22,10 @@ ap.add_argument("--prefix", default=""); ap.add_argument("--glslc", default="")
 a = ap.parse_args()
 
 import itertools
+glsl_root = f"{root}/backends/vulkan/runtime/graph/ops/glsl"
 names = []
-for y in sorted(glob.glob(f"{root}/backends/vulkan/runtime/graph/ops/glsl/sarc/*.yaml")):
+spv_subdir = {}  # NAME -> directory of its yaml, relative to glsl/
+for y in sorted(glob.glob(f"{glsl_root}/sarc/*.yaml")):
     for tmpl in yaml.safe_load(open(y)).values():
         # generate_variant_forall appends _<VALUE> per key, in key order.
         forall = tmpl.get("generate_variant_forall") or {}
@@ -35,11 +37,17 @@ for y in sorted(glob.glob(f"{root}/backends/vulkan/runtime/graph/ops/glsl/sarc/*
             else:
                 axes.append([x["VALUE"] for x in vals])
         suffixes = ["".join("_" + x for x in combo) for combo in itertools.product(*axes)] or [""]
-        names += [v["NAME"] + sfx for v in tmpl.get("shader_variants", []) for sfx in suffixes]
+        new = [v["NAME"] + sfx for v in tmpl.get("shader_variants", []) for sfx in suffixes]
+        names += new
+        spv_subdir.update((n, os.path.relpath(os.path.dirname(y), glsl_root)) for n in new)
 gold = json.load(open(a.golden)) if os.path.exists(a.golden) else {"glslc": "", "variants": {}}
 bad = 0
 for n in names:
-    p = os.path.join(a.spv_dir, n + ".spv")
+    # Since release 1.6 the codegen keeps the source subdirectory (sarc/NAME.spv);
+    # release 1.5 builds wrote NAME.spv flat.
+    p = os.path.join(a.spv_dir, spv_subdir[n], n + ".spv")
+    if not os.path.exists(p):
+        p = os.path.join(a.spv_dir, n + ".spv")
     if not os.path.exists(p):
         print(f"MISSING spv {n}"); bad += 1; continue
     h = hashlib.sha256(open(p, "rb").read()).hexdigest()
