@@ -2389,6 +2389,18 @@ Board session of the PM4E task (one board, one session; the same row rule, tie r
 
 ## 22. DW: depthwise b1x1 rows for MobileNetV2 and MobileNetV3 (2026-12-06)
 
+**PARKED 2026-12-07 (owner decision): the 10 rows of this section are not in the routing
+table.** The manager wants only WMMA-related changes in this PR; the depthwise b1x1 variant
+is the depthwise shader's 1x1 output batch and contains no matrix instructions, so the rows
+were reverted out of `Conv2dCoopmatTable.h` (table back to the 236 cooperative-matrix M51
+rows of section 21; the b1x1 row-hook stays, dead code without a row). The section's
+measurements stand as the record and the attribution evidence: the speedup attribution is
+readable from this section against section 21 — the 236 WMMA rows alone give MobileNetV2
+0.650, MobileNetV3 0.906 and EfficientNet-B0 0.807; the parked depthwise rows added a
+further MobileNetV2 0.650 -> 0.588, MobileNetV3 0.906 -> 0.891, EfficientNet-B0 0.807 ->
+0.800 (and touched no other network). To re-enable the rows, re-apply the rows of the
+reverted commit; no other code change is needed.
+
 Board session of the DW task (one board, one session; the spec is SPEC-DW, owner-approved 2026-12-06 with all eight recommendations; the row rule, tie rule, gate and model-check protocol are SPEC-PM4's, as in sections 17 to 21). Every figure is a count, a percentage or a ratio relative to stock ExecuTorch (or between two of our own arms); no time, rate, temperature or board identifier is published. The 2026-12-06 depthwise survey (section 20.2's sibling record, PM4E-SURVEY) found the depthwise stride-1 layers of MobileNetV2 and MobileNetV3 running the default 4x2 output tile while the same shader's 1x1 output batch (`conv2d_dw_b1x1`) is faster on most surveyed shapes; the M51 had no depthwise row. This run took all 19 distinct MV2+MV3 depthwise shapes (10 surveyed, 9 new; the list frozen with sha256 before the first timed arm) through the confirm protocol and landed rows where the variant wins.
 
 - **Protocol.** One confirm session per shape, arms `auto`, `b4x2` and `b1x1`; validation once, five interleaved rotated rounds, 20 warm-up runs, route p50, the thermal early abort, a cool-down call before every session, and the board state, driver pins and the layer properties checked at every session start: every session's record holds the Vulkan and SDRML layer properties and the three Android global debug-layer settings, all clear in every session. The vendor debug properties (the 12 `debug.mariner.Feature::*` and the 3 `debug.svk.*` properties, the set PM4E found set at the end of its run) were read at the board-session start, once more read-only after the model check, and at the session end: all 15 empty at every read; PM4E's slip did not recur. They were not re-read inside the confirm sessions. The shapes with 7x7 or 14x14 planes (the survey's high-spread shapes, 7 of the 19) got a second session; both sessions must be valid and both must qualify before a row is considered (how the two passes' start states differ is in the cool-down bullet below). Qualification before the first timed arm: PM4d's pair set, median 1.0000 (pairs 1.0001, blind stock 0.9997), range 0.962 to 1.051 against the 2 % bar, blind validation 10 of 10. Pass 1 covered all 19 shapes (20 sessions run: the first session was invalidated by two host timeouts in its validation pull, an adb failure with empty stderr, not a board fault; its redo was valid and the failure did not recur) and pass 2 the 7 high-spread shapes (7 sessions): 27 sessions, 26 valid on the first run plus 1 valid redo, no thermal abort, no session invalid for a clock below the pin.

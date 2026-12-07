@@ -1,5 +1,11 @@
 # M51 depthwise b1x1 routing rows: specification delta
 
+**Status: PARKED 2026-12-07 (owner decision).** The landed rows were reverted from the
+routing table — the manager wants only WMMA-related changes in this PR, and the depthwise
+b1x1 variant carries no matrix instructions. The spec and the section 22 record stay as the
+measurement evidence; re-applying the reverted rows (and nothing else) re-enables the
+routing.
+
 Extends the conv2d-wmma campaign. Every rule of `perf-model/SPEC-PM4.md` and `../THRESHOLDS.md` applies
 unless this file changes it. Survey evidence: RESULTS §20.2 records of 2026-12-06 (the local survey file
 holds the absolute numbers; only ratios and shapes appear in committed text).
