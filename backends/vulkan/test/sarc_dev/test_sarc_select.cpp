@@ -568,7 +568,12 @@ int main(int argc, char** argv) {
   // Rows verified on release 1.6 (device substring, op); every other row is
   // kUnverified until verify.sh evidence on that device says otherwise.
   {
-    const std::vector<std::pair<std::string, Op>> verified_16 = {};
+    const std::vector<std::pair<std::string, Op>> verified_16 = {
+        {"780m", Op::kQ4gswLinear},
+        {"780m", Op::kDq8caLinear},
+        {"780m", Op::kSdpaQk},
+        {"780m", Op::kSdpaAv},
+    };
     for (const Row& r : rows()) {
       const bool listed =
           std::find(

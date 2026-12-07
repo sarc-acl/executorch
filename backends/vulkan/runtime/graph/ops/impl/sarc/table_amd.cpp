@@ -31,6 +31,8 @@ const Row kAmdRows[] = {
     // (openspec/changes/sarc-1.5-bootstrap/results/780m): 2048-token prefill
     // 1B/3B/8B 1916/683/352 tok/s vs stock 1.5 1205/421/194; kernel times
     // within -1.6..-0.2 % of the 1.4 study; next token == tiled; pdiff pass.
+    // Release 1.6 (Mesa 26.1.1): verify.sh pass; 2048-token prefill 1B/3B/8B
+    // 2667/1086/486 tok/s vs tiled 825/297/120; next token == tiled; pdiff pass.
     {"780m",
      amd_wave64,
      Op::kQ4gswLinear,
@@ -38,11 +40,13 @@ const Row kAmdRows[] = {
      k780mDims,
      kTex3dTex2d | kBufTex2d | kBufBuf,
      /*shape_ok=*/nullptr,
-     Status::kUnverified},
+     Status::kVerified},
     // Radeon 780M 8da4w: zpg (4h4w activations), full A map. Verified on
     // release 1.5 (sarc-1.5-8da4w-port): kernels 0.992x of the 1.4 study;
     // with the SDPA rows, prefill 1B/3B/8B 2544/1048/487 tok/s (1.4:
     // 2538/1055/486).
+    // Release 1.6 (Mesa 26.1.1): verify.sh pass; prefill 1B/3B/8B 2727/1114/496
+    // tok/s vs tiled 2286/899/395; next token == tiled; pdiff (nonzero zp) pass.
     {"780m",
      amd_wave64,
      Op::kDq8caLinear,
@@ -50,7 +54,7 @@ const Row kAmdRows[] = {
      {128, 64, 32, 4, 2, 32, 16, false},
      kTex3dTex2d | kBufTex2d,
      nullptr,
-     Status::kUnverified},
+     Status::kVerified},
 
     // Samsung Xclipse (M51): 4w on the 1.4 tile with fp32 accumulate and, for
     // texture3d, the one-pass full-tile drain from a shared LDS pool (required
@@ -78,6 +82,7 @@ const Row kAmdRows[] = {
     // Radeon 780M: SDPA prefill coopmat (QK^T, attn*V; the softmax truncation comes
     // with them). Verified on release 1.5 (sarc-1.5-sdpa-port): SDPA correctness
     // 4/4 (0 mismatches); prefill back to the 1.4 level, 1B 4w 2695 vs 2702.
+    // Release 1.6 (Mesa 26.1.1): SDPA correctness 4/4 (0 mismatches) in 3 repeats.
     {"780m",
      amd_wave64,
      Op::kSdpaQk,
@@ -85,7 +90,7 @@ const Row kAmdRows[] = {
      {128, 64, 32, 2, 2, 64, 16, false},
      kBufBuf,
      nullptr,
-     Status::kUnverified},
+     Status::kVerified},
     {"780m",
      amd_wave64,
      Op::kSdpaAv,
@@ -93,7 +98,7 @@ const Row kAmdRows[] = {
      {64, 64, 32, 2, 2, 64, 16, false},
      kBufBuf,
      nullptr,
-     Status::kUnverified},
+     Status::kVerified},
     // Samsung Xclipse (M51): SDPA prefill coopmat (QK^T, attn*V; the softmax truncation comes
     // with them). 1.4 SARC branches; on the 780M it recovers ~307 ms of the
     // 1B 2048-token prefill (.artifacts/sarc-1.5/sdpa-gap/REPORT.md).
