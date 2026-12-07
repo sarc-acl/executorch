@@ -31,10 +31,16 @@ const Row kAmdRows[] = {
     // (openspec/changes/sarc-1.5-bootstrap/results/780m): 2048-token prefill
     // 1B/3B/8B 1916/683/352 tok/s vs stock 1.5 1205/421/194; kernel times
     // within -1.6..-0.2 % of the 1.4 study; next token == tiled; pdiff pass.
-    // Release 1.6 (Mesa 26.1.1): verify.sh pass (prefill 1B/3B/8B 2667/1086/486
-    // tok/s vs tiled 825/297/120), but not verified: on an unaligned 8B prompt
-    // this path's linear_q4gsw_tiled fallback exceeds the 2 s amdgpu lockup
-    // timeout per submission; the ring reset yields a wrong next token.
+    // Release 1.6 (Mesa 26.1.1), verify.sh: microbench correctness and pdiff
+    // pass; 1B next token == tiled (prompts of 1972 and 1792 tokens, the latter
+    // aligned); 1B decode only. The microbench linear comparison is invalid
+    // (rc 1: its tiled case dispatched coopmat). The 8B tiled baseline aborted
+    // on a GPU ring timeout. Prefill 1B/3B/8B 2667/1086/486 tok/s vs tiled
+    // 825/297/120; the 8B tiled rate is from a separate rerun with
+    // ET_VK_EXECUTE_NODE_THRESHOLD=16.
+    // Not verified: in the e2e check on an unaligned 8B prompt (1972 tokens),
+    // where this path falls back to linear_q4gsw_tiled, the GPU ring timed out
+    // (2 s amdgpu lockup timeout) and was reset, and the next token was wrong.
     {"780m",
      amd_wave64,
      Op::kQ4gswLinear,
@@ -47,8 +53,11 @@ const Row kAmdRows[] = {
     // release 1.5 (sarc-1.5-8da4w-port): kernels 0.992x of the 1.4 study;
     // with the SDPA rows, prefill 1B/3B/8B 2544/1048/487 tok/s (1.4:
     // 2538/1055/486).
-    // Release 1.6 (Mesa 26.1.1): verify.sh pass; prefill 1B/3B/8B 2727/1114/496
-    // tok/s vs tiled 2286/899/395; next token == tiled; pdiff (nonzero zp) pass.
+    // Release 1.6 (Mesa 26.1.1), verify.sh: microbench correctness and pdiff
+    // (nonzero zp) pass; 1B next token == tiled (prompts of 1972 and 1792
+    // tokens, the latter aligned); 1B decode only. The microbench linear
+    // comparison is invalid (rc 1: its tiled case dispatched coopmat). Prefill
+    // 1B/3B/8B 2727/1114/496 tok/s vs tiled 2286/899/395.
     // Next-token id == tiled on 1B/3B/8B real text in all 9 items, aligned
     // (1792 tokens, row dispatched) and unaligned (1972, 1501; runtime
     // fallback); the top-1 logit value is equal only on the 6 unaligned items.
