@@ -71,11 +71,12 @@ only (`SPEC.md`, "Publication of model results"). Kit paths are relative to
 - [x] PM4.6 History clean-up before the push (H.1), board qualification, 29 layers of the three v2 networks not in the set frozen with v2 shortlists. Verify: `RESULTS.md` section 18.
 - [x] PM4.7 Priority-B confirm sessions (79 PM4 priority-B layers, 74 valid, 5 invalid for an unpinned clock), row selection, gate, final table, routing check, whole-network predictions before the model check, model check of eight networks. Verify: section 18 (69 new rows, 1 changed row, 70 of 70 gated, routing 70 of 70, every model faster beyond its band).
 - [x] PM4.8 Priority-B layers not reached, part done (PM4c: 80 of the 133 labels timed, 76 valid and 4 invalid; all 29 layers of efficientnet_b0, regnet_y_400mf and shufflenet_v2, all 16 Inception-v4 layers and 30 DenseNet-161 layers; 62 new rows, 62 of 62 gated, routing 62 of 62, model check of eleven networks: ten faster beyond their band, ShuffleNetV2 a tie, no row withdrawn). Verify: `RESULTS.md` section 19.
-- [ ] PM4.9 Left from PM4c, narrowed by PM4d (RESULTS 20): the 53 DenseNet-161 layers are done (52 rows landed, 1 layer
-  without a row). What is left is the four DeepLab-v3 heavy 28x28 1x1 layers (512 to 2048, 1024 to 2048, 2048 to 512,
-  1024 to 512 channels), which are not reachable on this board with the current protocol (thermal early abort, cause
-  UNVERIFIED). Proposal only: split a heavy layer's arms into several shorter sessions, each a full five-round row-rule
-  comparison against the same stock arms. Needs an owner decision; EDSR stays out unless the owner puts it back.
+- [x] PM4.9 Closed by PM4E (RESULTS 21): the four heavy DeepLab-v3 28x28 1x1 layers, timed by the owner-approved
+  split-session protocol (a session holds all stock arms plus at most 8 variant arms; five interleaved rotated rounds;
+  the thermal early abort kept). A stock-only diagnostic session and 16 split sessions, all valid, no abort, so the
+  halving rule was never needed. One new row (1024 to 512), two changed rows (512 to 2048, 1024 to 2048); 2048 to 512
+  keeps its row on a tie. Gate 3 of 3 pairs 10 of 10; routing clean; model check DeepLab-v3 first, every network faster
+  beyond its band. The section 19 abort cause stays UNVERIFIED; EDSR stays out.
 - [x] PM4.10 PM4d: 53 DenseNet-161 layers through timing, row rule, gate, build, routing check and model check (RESULTS 20);
   output check made informative on three of the four degenerate networks; Inception-v4: rule F1 tripped, finding open
   for the owner (RESULTS 20.1). Verify: 52 of 52 gate pairs pass 10 of 10; all eleven models faster with the switch on.
