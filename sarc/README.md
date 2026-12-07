@@ -85,7 +85,7 @@ row to `kUnverified`. A row is `kVerified` on 1.6 only after `verify.sh` on that
 
 | Device | 4w | 8da4w | SDPA prefill | Evidence |
 |---|---|---|---|---|
-| Radeon 780M | verified | verified | verified | verify.sh 2026-12-07, Mesa 26.1.1 (port report) |
+| Radeon 780M | unverified (8B unaligned prompt: GPU reset in the tiled fallback) | verified | verified | verify.sh and e2e 2026-12-07, Mesa 26.1.1 (port report) |
 | Arc B580 / Arc Pro B70 | unverified | unverified | stock | – |
 | RTX 4070 Ti SUPER | unverified | unverified | stock | – |
 | Jetson Orin | unverified | unverified | stock | – |

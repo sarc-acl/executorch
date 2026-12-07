@@ -31,8 +31,10 @@ const Row kAmdRows[] = {
     // (openspec/changes/sarc-1.5-bootstrap/results/780m): 2048-token prefill
     // 1B/3B/8B 1916/683/352 tok/s vs stock 1.5 1205/421/194; kernel times
     // within -1.6..-0.2 % of the 1.4 study; next token == tiled; pdiff pass.
-    // Release 1.6 (Mesa 26.1.1): verify.sh pass; 2048-token prefill 1B/3B/8B
-    // 2667/1086/486 tok/s vs tiled 825/297/120; next token == tiled; pdiff pass.
+    // Release 1.6 (Mesa 26.1.1): verify.sh pass (prefill 1B/3B/8B 2667/1086/486
+    // tok/s vs tiled 825/297/120), but not verified: on an unaligned 8B prompt
+    // this path's linear_q4gsw_tiled fallback exceeds the 2 s amdgpu lockup
+    // timeout per submission; the ring reset yields a wrong next token.
     {"780m",
      amd_wave64,
      Op::kQ4gswLinear,
@@ -40,7 +42,7 @@ const Row kAmdRows[] = {
      k780mDims,
      kTex3dTex2d | kBufTex2d | kBufBuf,
      /*shape_ok=*/nullptr,
-     Status::kVerified},
+     Status::kUnverified},
     // Radeon 780M 8da4w: zpg (4h4w activations), full A map. Verified on
     // release 1.5 (sarc-1.5-8da4w-port): kernels 0.992x of the 1.4 study;
     // with the SDPA rows, prefill 1B/3B/8B 2544/1048/487 tok/s (1.4:

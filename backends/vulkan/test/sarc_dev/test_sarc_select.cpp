@@ -569,7 +569,6 @@ int main(int argc, char** argv) {
   // kUnverified until verify.sh evidence on that device says otherwise.
   {
     const std::vector<std::pair<std::string, Op>> verified_16 = {
-        {"780m", Op::kQ4gswLinear},
         {"780m", Op::kDq8caLinear},
         {"780m", Op::kSdpaQk},
         {"780m", Op::kSdpaAv},
