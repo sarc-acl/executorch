@@ -208,6 +208,28 @@ std::optional<Choice> select_table(
   return std::nullopt;
 }
 
+std::optional<Choice> select_q4gsw_runtime(
+    const DeviceInfo& device,
+    const ShapeInfo& shape,
+    const int64_t max_M) {
+  std::optional<Choice> choice = select(device, shape);
+  if (choice.has_value() || shape.gemv || shape.M >= max_M) {
+    return choice;
+  }
+  ShapeInfo built = shape;
+  built.M = max_M;
+  choice = select(device, built);
+  if (!choice.has_value()) {
+    return choice;
+  }
+  const int64_t tile_m = choice->dims.m;
+  const int64_t padded_M = (shape.M + tile_m - 1) / tile_m * tile_m;
+  if (shape.M < tile_m || padded_M > max_M) {
+    return std::nullopt;
+  }
+  return choice;
+}
+
 bool device_has_active_rows(const DeviceInfo& device, Op op) {
   for (const Row& row : rows()) {
     if (row.op == op && row_active(row) && row_matches_device(row, device)) {

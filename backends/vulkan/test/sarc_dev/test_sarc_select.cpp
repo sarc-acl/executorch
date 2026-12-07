@@ -562,6 +562,40 @@ int main(int argc, char** argv) {
     for (const ShapeInfo* x : {&u, &g, &b, &h, &mixed}) {
       EXPECT(!select(f.dev, *x).has_value(), "%s: must fall back", f.label);
     }
+    // The runtime choice of a q4gsw op built for 2048 rows keeps the aligned
+    // kernel on an unaligned prompt of at least one tile that fits when
+    // rounded up, and nothing else.
+    {
+      const auto aligned = select(f.dev, s);
+      const auto rt = [&](const ShapeInfo& x, int64_t max_M) {
+        return select_q4gsw_runtime(f.dev, x, max_M);
+      };
+      EXPECT(
+          rt(s, 2048).has_value() == aligned.has_value(),
+          "%s: runtime choice differs on the aligned shape",
+          f.label);
+      for (const ShapeInfo* x : {&g, &b, &h, &mixed}) {
+        EXPECT(!rt(*x, 2048).has_value(), "%s: runtime must fall back", f.label);
+      }
+      if (aligned.has_value()) {
+        const int64_t tile_m = aligned->dims.m;
+        const auto c = rt(u, 2048);
+        EXPECT(
+            c.has_value() && c->kernel_base == aligned->kernel_base,
+            "%s: unaligned prompt lost the aligned kernel",
+            f.label);
+        ShapeInfo small = s;
+        small.M = tile_m - 1;
+        EXPECT(!rt(small, 2048).has_value(), "%s: M below one tile", f.label);
+        ShapeInfo last = s;
+        last.M = 2048 - tile_m + 1;
+        EXPECT(rt(last, 2048).has_value(), "%s: last tile", f.label);
+        EXPECT(
+            !rt(u, 1304 + tile_m - 1).has_value(),
+            "%s: rounded-up M exceeds the build-time M",
+            f.label);
+      }
+    }
     set_override(saved);
   }
 

@@ -223,6 +223,17 @@ std::optional<Choice> select_table(
     const DeviceInfo& device,
     const ShapeInfo& shape);
 
+// Runtime choice for a q4gsw op built on the SARC path with `max_M` rows.
+// `select`, plus prompts whose M is not a multiple of the tile height: they
+// keep the kernel of the build-time shape when M covers at least one tile and
+// M rounded up to the tile height is at most max_M. Output rows are
+// independent, the launch grid rounds M up, and the extra rows are read and
+// written inside storage that was sized for max_M.
+std::optional<Choice> select_q4gsw_runtime(
+    const DeviceInfo& device,
+    const ShapeInfo& shape,
+    int64_t max_M);
+
 // Whether `device` has an active row for `op` (verified, or unverified when
 // the dev override allows it), regardless of shape.
 bool device_has_active_rows(const DeviceInfo& device, Op op);

@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <cstdlib>
 #include <numeric>
 #include <random>
@@ -1563,6 +1564,29 @@ BenchmarkResult execute_test_case(
   graph.prepare();
   graph.prepack();
 
+  // ET_VK_MB_RUNTIME_M: build with the case's M, then shrink the first graph
+  // input to this many rows before executing (a prompt shorter than the
+  // build-time shape). Only the rows that exist are written and checked.
+  const char* runtime_m_env = std::getenv("ET_VK_MB_RUNTIME_M");
+  const int64_t runtime_m = runtime_m_env ? std::atoll(runtime_m_env) : 0;
+  double runtime_fraction = 1.0;
+  if (runtime_m > 0) {
+    for (const ValueSpec& spec : test_case.inputs()) {
+      if (spec.is_tensor() && !spec.is_constant() && !spec.is_none()) {
+        std::vector<int64_t> sizes = spec.sizes;
+        int64_t& rows = sizes.at(sizes.size() - 2);
+        if (runtime_m > rows) {
+          throw std::runtime_error("ET_VK_MB_RUNTIME_M exceeds the case's M");
+        }
+        runtime_fraction = static_cast<double>(runtime_m) / rows;
+        rows = runtime_m;
+        graph.resize_input(0, sizes);
+        graph.propagate_resize();
+        break;
+      }
+    }
+  }
+
   // Copy input data into the graph's staging buffers
   size_t graph_input_idx = 0;
   for (size_t i = 0; i < test_case.num_inputs(); ++i) {
@@ -1580,7 +1604,9 @@ BenchmarkResult execute_test_case(
 
       // Get the appropriate data based on dtype
       const void* data_ptr = nullptr;
-      size_t data_numel = input_spec.numel();
+      size_t data_numel = graph_input_idx == 0
+          ? static_cast<size_t>(input_spec.numel() * runtime_fraction)
+          : input_spec.numel();
 
       switch (input_spec.dtype) {
         case vkapi::kFloat:
@@ -1715,8 +1741,14 @@ BenchmarkResult execute_test_case(
 
         if (data_ptr != nullptr) {
           // Copy data from staging buffer to output spec
+          const size_t live_numel =
+              static_cast<size_t>(data_numel * runtime_fraction);
           graph.maybe_cast_and_copy_from_staging(
-              output_ref.staging, data_ptr, data_numel, output_spec.dtype);
+              output_ref.staging, data_ptr, live_numel, output_spec.dtype);
+          auto& ref = output_spec.get_ref_float_data();
+          for (size_t e = live_numel; e < ref.size(); ++e) {
+            ref[e] = std::numeric_limits<float>::quiet_NaN();
+          }
         }
 
         // Measurement aid: dump the raw output of this dispatch, for the PROF

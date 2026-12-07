@@ -35,7 +35,7 @@ namespace {
 
 // args layout of the dispatch node below:
 // {{output}, {fp_input, packed_weight, packed_weight_scales, packed_bias}}
-// resize_args: {group_size, weight_data, bias_data}
+// resize_args: {group_size, weight_data, bias_data, build-time M}
 ShapeInfo shape_info(
     ComputeGraph* graph,
     const std::vector<ArgGroup>& args,
@@ -73,16 +73,18 @@ vkapi::ShaderInfo pick_sarc_q4gsw_shader(
   const ValueRef fp_input = args.at(1).refs.at(0);
   const ValueRef packed_weight = args.at(1).refs.at(1);
 
-  const std::optional<Choice> choice =
-      select(device_info(graph), shape_info(graph, args, resize_args));
+  const std::optional<Choice> choice = select_q4gsw_runtime(
+      device_info(graph),
+      shape_info(graph, args, resize_args),
+      graph->extract_scalar<int64_t>(resize_args.at(3)));
 
   std::string kernel_name;
   if (choice.has_value()) {
     kernel_name = choice->kernel_base;
   } else {
-    // Shapes the SARC variants do not cover (decode/GEMV, unaligned M, bias,
-    // or a forced fallback): the release-1.5 kernels that read this packed
-    // weight layout (prepack_quantized_linear_weight, 4-bit).
+    // Shapes the SARC variants do not cover (decode/GEMV, M below one tile,
+    // bias, or a forced fallback): the release-1.5 kernels that read this
+    // packed weight layout (prepack_quantized_linear_weight, 4-bit).
     kernel_name = is_gemv(graph, fp_input) ? "linear_q4gsw_coop"
                                            : "linear_q4gsw_tiled";
   }
@@ -160,10 +162,11 @@ bool try_add_q4gsw_coopmat(
   // Take the op over only if a row applies to its build-time shape; else it
   // stays entirely on the upstream path (whose kernels, e.g. the release-1.5
   // TIN GEMM, can be more accurate than this path's tiled fallback).
-  if (!builds_on_sarc(
-          device_info(&graph), build_time_shape(graph, args))) {
+  const ShapeInfo built = build_time_shape(graph, args);
+  if (!builds_on_sarc(device_info(&graph), built)) {
     return false;
   }
+  const ValueRef max_M = graph.add_scalar<int64_t>(built.M);
 
   const int64_t group_size_val = graph.extract_scalar<int64_t>(group_size);
   const QuantizationConfig weight_quant_config(
@@ -205,7 +208,7 @@ bool try_add_q4gsw_coopmat(
        K4_per_group,
        num_groups,
        graph.size_at<int32_t>(-1, output)},
-      {group_size, weight_data, bias_data},
+      {group_size, weight_data, bias_data, max_M},
       resize_linear_qw_node));
   return true;
 }
