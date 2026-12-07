@@ -570,8 +570,6 @@ int main(int argc, char** argv) {
   {
     const std::vector<std::pair<std::string, Op>> verified_16 = {
         {"780m", Op::kDq8caLinear},
-        {"780m", Op::kSdpaQk},
-        {"780m", Op::kSdpaAv},
     };
     for (const Row& r : rows()) {
       const bool listed =

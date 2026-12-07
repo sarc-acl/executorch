@@ -49,6 +49,8 @@ const Row kAmdRows[] = {
     // 2538/1055/486).
     // Release 1.6 (Mesa 26.1.1): verify.sh pass; prefill 1B/3B/8B 2727/1114/496
     // tok/s vs tiled 2286/899/395; next token == tiled; pdiff (nonzero zp) pass.
+    // Next token and top-1 logit == tiled on 1B/3B/8B real text, aligned (1792
+    // tokens, row dispatched) and unaligned (1972, 1501; runtime fallback).
     {"780m",
      amd_wave64,
      Op::kDq8caLinear,
@@ -84,7 +86,12 @@ const Row kAmdRows[] = {
     // Radeon 780M: SDPA prefill coopmat (QK^T, attn*V; the softmax truncation comes
     // with them). Verified on release 1.5 (sarc-1.5-sdpa-port): SDPA correctness
     // 4/4 (0 mismatches); prefill back to the 1.4 level, 1B 4w 2695 vs 2702.
-    // Release 1.6 (Mesa 26.1.1): SDPA correctness 4/4 (0 mismatches) in 3 repeats.
+    // Release 1.6 (Mesa 26.1.1): SDPA correctness 4/4 (0 mismatches) in 3 repeats,
+    // but not verified: an active QK row also selects the SARC softmax at every
+    // prompt length, and on 8B prompts whose length is not a multiple of 128
+    // (upstream QK^T/attn*V, SARC softmax) the next token differs from upstream
+    // attention and the near-tie stage rejects the flips (1972 tokens, 4w and
+    // 8da4w; 1501 tokens, 8da4w, where upstream gives the reference token).
     {"780m",
      amd_wave64,
      Op::kSdpaQk,
@@ -92,7 +99,7 @@ const Row kAmdRows[] = {
      {128, 64, 32, 2, 2, 64, 16, false},
      kBufBuf,
      nullptr,
-     Status::kVerified},
+     Status::kUnverified},
     {"780m",
      amd_wave64,
      Op::kSdpaAv,
@@ -100,7 +107,7 @@ const Row kAmdRows[] = {
      {64, 64, 32, 2, 2, 64, 16, false},
      kBufBuf,
      nullptr,
-     Status::kVerified},
+     Status::kUnverified},
     // Samsung Xclipse (M51): SDPA prefill coopmat (QK^T, attn*V; the softmax truncation comes
     // with them). 1.4 SARC branches; on the 780M it recovers ~307 ms of the
     // 1B 2048-token prefill (.artifacts/sarc-1.5/sdpa-gap/REPORT.md).
