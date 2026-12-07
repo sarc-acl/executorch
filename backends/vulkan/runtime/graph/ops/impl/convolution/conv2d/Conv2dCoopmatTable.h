@@ -26,7 +26,9 @@
 // kxk im2col rows (the _i2c variants without the fast gather, which is what
 // this table dispatches); that device's measured direct-gather wins are not
 // routed, because the direct route does not apply a fused residual on its
-// driver and a table row carries no epilogue key.
+// driver and a table row carries no epilogue key. The depthwise rows (variant conv2d_dw_b1x1, the
+// depthwise shader's 1x1 output batch) come from the depthwise survey and confirm sessions of the
+// same campaign, by the same row rule and gate.
 
 #pragma once
 
@@ -58,7 +60,7 @@ struct Conv2dCoopmatTableRow final {
 };
 
 // clang-format off
-inline constexpr std::array<Conv2dCoopmatTableRow, 3034> kConv2dCoopmatTable = {{
+inline constexpr std::array<Conv2dCoopmatTableRow, 3044> kConv2dCoopmatTable = {{
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1008-192 14x14, 2.97x
     {0x8086, 0xe20b, "fp16", 1008, 192, 1, 1, 1, 1, 0, 0, 1, 1, 14, 14, "conv2d_pw_coopmat_xe2_t32x64_f16_g4x2_alc_sk4_half"},
     // Intel(R) Arc(tm) B580 Graphics (BMG G21), Mesa 26.2.7: 1x1 s1x1 p0x0 d1x1 1024-128 17x17, 3.18x
@@ -6073,6 +6075,20 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 3034> kConv2dCoopmatTable = {
     {0x144d, 0x05600200, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 96-96 25x25, 1.48x
     {0x144d, 0x05600200, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t16x32_f32_alc_i2c_half"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 g144 144-144 56x56, 1.79x
+    {0x144d, 0x05600200, "fp16", 144, 144, 3, 3, 1, 1, 1, 1, 1, 1, 56, 56, "conv2d_dw_b1x1"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 g192 192-192 28x28, 1.52x
+    {0x144d, 0x05600200, "fp16", 192, 192, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_dw_b1x1"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 g32 32-32 112x112, 2.29x
+    {0x144d, 0x05600200, "fp16", 32, 32, 3, 3, 1, 1, 1, 1, 1, 1, 112, 112, "conv2d_dw_b1x1"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 g384 384-384 14x14, 1.34x
+    {0x144d, 0x05600200, "fp16", 384, 384, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_dw_b1x1"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 g576 576-576 14x14, 1.46x
+    {0x144d, 0x05600200, "fp16", 576, 576, 3, 3, 1, 1, 1, 1, 1, 1, 14, 14, "conv2d_dw_b1x1"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 g88 88-88 28x28, 1.43x
+    {0x144d, 0x05600200, "fp16", 88, 88, 3, 3, 1, 1, 1, 1, 1, 1, 28, 28, "conv2d_dw_b1x1"},
+    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 g960 960-960 7x7, 2.07x
+    {0x144d, 0x05600200, "fp16", 960, 960, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_dw_b1x1"},
     // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 192-192 12x12, 4.39x
     {0x144d, 0x05600200, "fp16", 192, 192, 3, 3, 2, 2, 0, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_amd_t16x32_f32_alc_sk4_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 192-192 17x17, 3.18x
@@ -6107,6 +6123,12 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 3034> kConv2dCoopmatTable = {
     {0x144d, 0x05600200, "fp16", 64, 128, 3, 3, 2, 2, 1, 1, 1, 1, 56, 56, "conv2d_pw_coopmat_amd_t128x128_f32_alc_sk2_i2c_half"},
     // Samsung M51 GPU, fp16: 5x5 s1x1 p2x2 d1x1 48-64 25x25, 1.75x
     {0x144d, 0x05600200, "fp16", 48, 64, 5, 5, 1, 1, 2, 2, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half"},
+    // Samsung M51 GPU, fp16: 5x5 s1x1 p2x2 d1x1 g120 120-120 14x14, 1.27x
+    {0x144d, 0x05600200, "fp16", 120, 120, 5, 5, 1, 1, 2, 2, 1, 1, 14, 14, "conv2d_dw_b1x1"},
+    // Samsung M51 GPU, fp16: 5x5 s1x1 p2x2 d1x1 g144 144-144 14x14, 1.26x
+    {0x144d, 0x05600200, "fp16", 144, 144, 5, 5, 1, 1, 2, 2, 1, 1, 14, 14, "conv2d_dw_b1x1"},
+    // Samsung M51 GPU, fp16: 5x5 s1x1 p2x2 d1x1 g576 576-576 7x7, 2.29x
+    {0x144d, 0x05600200, "fp16", 576, 576, 5, 5, 1, 1, 2, 2, 1, 1, 7, 7, "conv2d_dw_b1x1"},
     // Samsung M51 GPU, fp16: 7x1 s1x1 p3x0 d1x1 128-128 12x12, 1.75x
     {0x144d, 0x05600200, "fp16", 128, 128, 7, 1, 1, 1, 3, 0, 1, 1, 12, 12, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
     // Samsung M51 GPU, fp16: 7x1 s1x1 p3x0 d1x1 128-192 12x12, 1.54x
