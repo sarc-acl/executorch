@@ -11,7 +11,10 @@ from 1.1-1.25x to 1.9-3.15x of the tiled kernel on MobileNet shapes. The task on
 does there and to make it fast there.
 
 - Branch: `topic/conv2d-wmma`, forked from upstream ExecuTorch `main` at `2efa9d0316` (not from `dev/1.5`),
-  head `78226422bd`.
+  head `78226422bd`. *(Archived 2026-12-07: the branch was deleted from origin after its content was
+  fully subsumed — the M51 campaign branch `topic/m51-conv2d-wmma` carries the complete kit, including
+  the 780M perf-model reference material. This document records the handoff as it stood and is not
+  updated further.)*
 - Kernel: `backends/vulkan/runtime/graph/ops/glsl/convolution/conv2d/conv2d_pw_coopmat_body.glslh`,
   `conv2d_pw_coopmat.glsl`, `conv2d_pw_coopmat.yaml`, split-K merge `conv2d_pw_coopmat_sk_merge.glsl`.
 - Dispatch and eligibility: `backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2dPW.cpp`, `Conv2d.h`.

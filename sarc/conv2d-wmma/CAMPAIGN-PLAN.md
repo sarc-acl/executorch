@@ -1,7 +1,9 @@
 # WMMA for convolution in the ExecuTorch Vulkan backend: campaign plan
 
 Date: 2026-11-19. Base: upstream ExecuTorch `main` at `2efa9d0316`; work branch `topic/conv2d-wmma`
-(final commit of the last change: `78226422bd`).
+(final commit of the last change: `78226422bd`). *(That branch was archived and removed from origin on
+2026-12-07; all of its content lives on in `topic/m51-conv2d-wmma`, which was merged onto upstream
+`main` `403ec74882` the same day. This plan is a record of 2026-11-19 and is not updated further.)*
 
 ## Goal
 
