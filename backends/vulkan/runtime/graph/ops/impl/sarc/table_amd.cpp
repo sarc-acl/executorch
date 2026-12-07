@@ -51,6 +51,10 @@ const Row kAmdRows[] = {
     // tok/s vs tiled 2286/899/395; next token == tiled; pdiff (nonzero zp) pass.
     // Next token and top-1 logit == tiled on 1B/3B/8B real text, aligned (1792
     // tokens, row dispatched) and unaligned (1972, 1501; runtime fallback).
+    // Not verified: after the aligned 1B prefill, greedy decode differs from
+    // tiled at the 4th generated token, and the near-tie stage rejects it (the
+    // fp32 reference prefers tiled's token by 0.61; default's is not in its
+    // top 10).
     {"780m",
      amd_wave64,
      Op::kDq8caLinear,
@@ -58,7 +62,7 @@ const Row kAmdRows[] = {
      {128, 64, 32, 4, 2, 32, 16, false},
      kTex3dTex2d | kBufTex2d,
      nullptr,
-     Status::kVerified},
+     Status::kUnverified},
 
     // Samsung Xclipse (M51): 4w on the 1.4 tile with fp32 accumulate and, for
     // texture3d, the one-pass full-tile drain from a shared LDS pool (required
