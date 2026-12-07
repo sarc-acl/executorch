@@ -118,13 +118,10 @@ std::shared_ptr<Runtime> runtime_owner();
 
 Runtime* runtime();
 
-// The loader's instance version (via vkEnumerateInstanceVersion, dispatched
-// before any instance exists): crosses 1.3 exactly when
-// Runtime::instance_api_version() does for an instance ETVK created itself
-// (create_instance negotiates min(loader, 1.3)). A free function, not the
-// Runtime accessor, because PhysicalDevice is constructed before or outside
-// the Runtime member's reach (device enumeration inside create_instance, the
-// external/shared-device resolution, shared_physical_device).
+// VK_API_VERSION_1_3 if the loader supports 1.3, else 1.1; same 1.3 threshold
+// as Runtime::instance_api_version(), but usable where no Runtime is reachable
+// (PhysicalDevice construction during runtime init and for external/shared
+// devices).
 uint32_t instance_api_version();
 
 // Used to share instance + devices between client code and ETVK
