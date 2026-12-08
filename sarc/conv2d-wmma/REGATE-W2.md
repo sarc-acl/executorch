@@ -2,9 +2,11 @@
 
 Stage W2 of SPEC-W2-REGATE.md (this file travels with that spec). W1 merged upstream/main
 into the topic branch, which changed the stock baseline the routing table was originally
-gated against; this run re-gated every M51 row of `Conv2dCoopmatTable.h`
+gated against; this run set out to re-gate the M51 rows of `Conv2dCoopmatTable.h`
 (vendor/device 0x144d/0x05600200, precision fp16) on the qualified board against the
-post-W1 stock route. Rows of the other devices in the table are not part of this re-gate.
+post-W1 stock route; 198 of the 236 rows were measured
+before the owner cut (below). Rows of the other devices in the table are not part of
+this re-gate.
 
 ## Setup facts
 
@@ -32,7 +34,7 @@ post-W1 stock route. Rows of the other devices in the table are not part of this
 
 ## Outcome
 
-- **Still qualifies: 197 of 236 rows** (re-gate ratio 1.08x to 22.77x).
+- **Still qualifies: 197 of the 198 measured rows** (236 total; re-gate ratio 1.08x to 22.77x).
 - **Fails: 1 row** (below the 1.05 gate or a validation miss; revert list below).
 - **Not re-run: 38 rows** (owner cut; reasons below).
 - Tool/driver verdict disagreements: 0.
@@ -289,7 +291,7 @@ geometries; networks with at least one measured row: densenet, dl3, effnet, ic3,
 
 ## Prepared revert list (owner decision, not applied)
 
-- 3x3 s1x1 p1x1 d1x1 64-96 35x35 (`conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half`, re-gate 1.03x vs 1.04x at adoption)
+- 3x3 s1x1 p1x1 d1x1 64-96 35x35 (`conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half`, re-gate 1.03x vs 1.04x at adoption; passed validation in every run, the miss is the ratio alone, already below the 1.05 margin at adoption, hand-appended under the stage-4 slowest-run-beats-every-stock-run rule).
 
 ## Not re-run
 
