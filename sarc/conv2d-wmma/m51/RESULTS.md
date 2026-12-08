@@ -2459,7 +2459,76 @@ qualified board against the post-W1 stock route (tree `49ff724e10`; per-run vali
 gates; the generator's own stock_best/arm_worst >= 1.05 rule; A/A session acceptance).
 Cut short by owner decision at 16:58 (board handed to the meta-models-study stage)
 after 198 of 236 rows were measured.
-Outcome: 197 rows still qualify (1.08x to 22.77x), 1 fail, 38 not re-run (owner cut), 0 tool/driver disagreements. No table edit: the revert list is prepared for the owner, not applied.
+Outcome: 197 rows still qualify (1.08x to 22.77x), 1 fail, 38 not re-run (owner cut), 0 tool/driver disagreements. No table edit during the run. Owner decision 2026-12-08: the one failing row (ic4's 3x3 s1x1 p1x1 d1x1 64-96 35x35, re-gate 1.03x) is reverted — removed from `Conv2dCoopmatTable.h`, the shape falls back to stock routing.
 Full record: `../REGATE-W2.md` (ratios and pass/fail only; raw run data
 stays in the local record).
 
+
+## 24. Meta/Stephen model set: v2 prediction validation on unseen architectures (2026-12-07)
+
+Board stage of the meta-models-study (one board, one session window shared with the W2
+re-gate of section 23; the per-layer confirm protocol is section 16's, prediction-first
+against the frozen v2 set 2, sha256 recorded in the LOCAL-ONLY kit). Every figure is a
+count, a percentage or a ratio relative to stock ExecuTorch (or between two of our own
+arms); no time, rate, temperature or board identifier is published. The study covers the
+six single-export models plus the four edgetam parts; of these, scenex_omni was blocked
+before export (INT8-only, no FP16 graph obtainable) and edgetam-salient_head is
+control-only (an FP32 program outside v2's FP16-only scope, 0 of 15 convs eligible — no
+prediction to validate); neither was measured and no data was invented for either.
+
+- **Per-layer shortlist confirms (the primary validation): 32/32 shapes measured; all
+  three bars pass on the owner-adopted pool.** The shapes are the frozen v2 shortlists'
+  most consequential eligible layers, deduplicated across units (a shape timed once serves
+  every unit whose shortlist holds it): 7 sessions, 5 interleaved arm-rotated rounds each,
+  stock arm plus an A/A replicate plus up to three coopmat arms; 154 arms, 770 arm-round
+  runs, every one validated; every session valid with its A/A geomean within a 1% band
+  of 1. Against the bars: the frozen first pick within 5% of the layer's fastest on 25 of
+  32 shapes = 78.1% (bar 70%), the fastest of the frozen first three arms within 5% on 30
+  of 32 = 93.8% (bar 85%), and the median prediction error 14.2% (bar 15%). The
+  median-error pool is the owner's adopted reading (2026-12-08): every prediction the
+  board actually put to the test — the coopmat arm prices (90 predictions) plus the stock
+  prices on the shapes both arms were timed (5 more) — 95 predictions in total; the
+  alternative readings are recorded for transparency, not adopted: coopmat arms alone
+  13.9%, and scoring the frozen stock price on all 32 shapes 16.4% (the stock price alone
+  errs 32.8% median — the two winograd-routed shapes carry the miss; see below). The two
+  ranking bars are independent of this choice.
+- **What validates, and what does not.** Within v2's declared scope (batch-1, ungrouped,
+  undilated, non-transposed FP16 conv2d — pointwise and kxk im2col territory), the
+  ranking information is validated strongly on these unseen architectures: six of the
+  eight FP16 units held a within-5% arm in the frozen first three on every confirmed
+  shape, all five "stock with confidence" claims checked out (stock was the fastest arm on
+  all five — the first pick is stock, so first-pick/stock is exactly 1; only its own A/A
+  replicate edged it, by at most 0.4% — and the probed coopmat alternatives ran 1.4x–7x
+  slower), and coopmat won in direction on 25 of the 27 coopmat-favored shapes
+  (measured 13%–82% of stock time). The absolute prices carry a systematic bias under
+  every pool choice: the frozen stock price sat above the measured stock time on 23 of 32
+  shapes (worst 4.76x) while coopmat prices sat below measurement on 71 of 90 predictions,
+  so predicted ratios read optimistic (median measured/predicted 1.4). Two inversions,
+  both the unit's single heaviest predicted saver (a videoseal4 and a gmvsr 3x3 layer,
+  small output grids): every timed coopmat arm ran about 2x slower than stock where ratios
+  of 0.51 and 0.63 were predicted. These are the only two of the 32 shapes whose stock arm
+  resolved to the winograd route, and the stock predictor — a route-agnostic
+  nearest-neighbour fit whose P10 pool carries no winograd rate — priced them 2.5x–3.1x
+  over the measured stock time while the coopmat prices were 6%–21% off (all six timed
+  coopmat arms): the miss traces to the stock price, not the coopmat price. Follow-up
+  leads (a winograd term or route model in the stock price, plus recalibration on
+  small-output kxk and tiny convs; the three edgetam kxk shapes — the encoder's 3x3
+  256→256 layer, its 16x16-kernel patch layer and the decoders' 3x3 stride-2 layer —
+  where coopmat over-delivered the prediction; the two inverted layers as named
+  counterexamples) are recorded with the full data.
+- **The whole-network on/off stage did NOT run.** The whole-network driver blocked at its
+  first board check on a false positive (its digest parse read the runner's path where the
+  library digest sits; the deployed binaries were byte-identical to the host build) and
+  the window closed before a restart: zero whole-network processes ran, no on/off ratio
+  exists in this record, and the frozen whole-network categories and bound intervals
+  remain unvalidated. The parse bug is fixed and self-tested host-side against the exact
+  recorded blocked output (a genuinely drifted digest still blocks); the stage is deferred
+  to the next board reservation, where the per-layer verdict above does not need to be
+  re-run (its 32/32 record stands).
+- **No repo edit from the study itself.** This study makes no row nomination (promotion
+  needs verify.sh evidence, which this study does not produce; on its two coopmat-slower
+  layers stock is the correct routing); the deliverable is this section plus the
+  validation record. Raw session data, the frozen set, model files and the per-shape
+  scoring tables stay LOCAL-ONLY (`stephen-toy-models-LOCAL-ONLY/board-stage/`; ratios and
+  pass/fail in its PREDICTION-VALIDATION.md; absolute times only in the LOCAL-ONLY raw
+  records).
