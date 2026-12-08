@@ -16,8 +16,10 @@ this re-gate.
   the code the board ran is exactly the W1 tip's. Three-dot surface vs `upstream/main`:
   169 files -- 145 under `backends/vulkan/` and 24 under `sarc/conv2d-wmma/`, nothing
   else (re-verified for this record; identical to the W1 merge record's surface).
-- No routing-table edit in this run: the table file is untouched; a failing row is recorded
-  below, and its revert is prepared for the owner to decide, not applied.
+- No routing-table edit during the measurement run: the table file was untouched while rows
+  were being timed; a failing row is recorded below. **Owner decision 2026-12-08: that row is
+  reverted** — removed from `Conv2dCoopmatTable.h` in the same commit series as this note
+  (the shape falls back to stock routing); no measured row other than it changed.
 - Board sessions: 21 of the planned 39 ran, each qualifying the session start
   (canonical driver, clock pins held, no PAL cfg, no Vulkan debug-layer property) and each
   run gated by `--validation_mode=all --time_validated_only` before its time counts.
@@ -289,9 +291,9 @@ geometries; networks with at least one measured row: densenet, dl3, effnet, ic3,
 | 234 | 1x1 s1x1 p0x0 d1x1 1024-2048 28x28 | `conv2d_pw_coopmat_amd_t64x128_f32_alc_af_sd_bt_half` | - | - | 1.47x | not-re-run |
 | 235 | 3x3 s1x1 p1x1 d1x1 1024-256 28x28 | `conv2d_pw_coopmat_nvidia_t128x128_f32_alc_sk4_i2c_half` | - | - | 1.51x | not-re-run |
 
-## Prepared revert list (owner decision, not applied)
+## Revert list (owner decision 2026-12-08: APPLIED)
 
-- 3x3 s1x1 p1x1 d1x1 64-96 35x35 (`conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half`, re-gate 1.03x vs 1.04x at adoption; passed validation in every run, the miss is the ratio alone, already below the 1.05 margin at adoption, hand-appended under the stage-4 slowest-run-beats-every-stock-run rule).
+- 3x3 s1x1 p1x1 d1x1 64-96 35x35 (`conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half`, re-gate 1.03x vs 1.04x at adoption; passed validation in every run, the miss is the ratio alone, already below the 1.05 margin at adoption, hand-appended under the stage-4 slowest-run-beats-every-stock-run rule). Row deleted from `Conv2dCoopmatTable.h`; the shape now dispatches stock.
 
 ## Not re-run
 

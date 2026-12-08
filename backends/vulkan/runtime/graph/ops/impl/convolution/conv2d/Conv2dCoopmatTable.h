@@ -6069,8 +6069,6 @@ inline constexpr std::array<Conv2dCoopmatTableRow, 3034> kConv2dCoopmatTable = {
     {0x144d, 0x05600200, "fp16", 512, 512, 3, 3, 1, 1, 1, 1, 1, 1, 7, 7, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_sk4_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 64-96 25x25, 1.47x
     {0x144d, 0x05600200, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half"},
-    // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 64-96 35x35, 1.04x
-    {0x144d, 0x05600200, "fp16", 64, 96, 3, 3, 1, 1, 1, 1, 1, 1, 35, 35, "conv2d_pw_coopmat_nvidia_t16x32_f32_alc_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s1x1 p1x1 d1x1 96-96 25x25, 1.48x
     {0x144d, 0x05600200, "fp16", 96, 96, 3, 3, 1, 1, 1, 1, 1, 1, 25, 25, "conv2d_pw_coopmat_amd_t16x32_f32_alc_i2c_half"},
     // Samsung M51 GPU, fp16: 3x3 s2x2 p0x0 d1x1 192-192 12x12, 4.39x
