@@ -59,6 +59,10 @@ def rows(name, props=None, caps=None, cus=None):
     D = phase_dir(name)
     pc = data.HW / "props-check.json"
     prof_differs = {x["arm"] for x in json.loads(pc.read_text())["differ"]} if pc.exists() else set()
+    # props-pairs.json (optional, 780M): PLAIN against PROF compile statistics of each calibration pair at its own shape.
+    # Pipelines are specialized per shape (K steps, unrolling), so where a pair has its own verdict it replaces the form's.
+    pp = data.HW / "props-pairs.json"
+    pair_equal = {t: v["equal"] for t, v in json.loads(pp.read_text())["pairs"].items()} if pp.exists() else {}
     out, excl = [], []
     for p in pairs_of(name):
         tag, arm = p["tag"], p["arm"]
@@ -74,9 +78,9 @@ def rows(name, props=None, caps=None, cus=None):
         if dec["sum_gap_max"] > GAP_MAX:
             excl.append({**r, "why": f"phase sum gap {dec['sum_gap_max']:.4f} above {GAP_MAX:.1%}"})
             continue
-        if arm in prof_differs:
-            # the PROF build of this form compiles to other VGPRs or shared memory than PLAIN (props-check.json, 780M port):
-            # its phase record does not describe the plain kernel
+        if (not pair_equal[tag]) if tag in pair_equal else (arm in prof_differs):
+            # the PROF build compiles to other VGPRs or shared memory than PLAIN (props-pairs.json at the pair's shape, else
+            # props-check.json for the form; 780M port): its phase record does not describe the plain kernel
             excl.append({**r, "why": "PROF build compiles differently from PLAIN (VGPRs or LDS)"})
             continue
         g = cm.geometry(s, form)
