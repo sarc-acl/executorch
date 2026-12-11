@@ -3,7 +3,8 @@
 worktree). dump: the benchmark writes each validated output to ET_VK_DUMP_OUTPUT_DIR and, with ET_VK_PROF_WARM=N, runs
 the validation graph N extra times first. prof: also times the phases of conv2d_pw_coopmat with VK_KHR_shader_clock.
 Every subgroup of a work group writes, at the tile's rows from slice * (NUM_SUBGROUPS * (1 + rows per record)):
-row sg, texels 0..2 = cycles / 32 of [setup, barrier, fetch, mma] [store, drain, total, K steps (not scaled)]
+(profnr, split-K: slice s at rows s * NUM_SUBGROUPS, in the tile only, plus a marker in its scratch partial at those
+texels, so the merge keeps them and merges every other texel) row sg, texels 0..2 = cycles / 32 of [setup, barrier, fetch, mma] [store, drain, total, K steps (not scaled)]
 [loop control and timing, recorded steps, 0, 0], then the device clock (low 30 bits, three 10-bit parts) at the wave's
 start and end of the kernel; rows NUM_SUBGROUPS + sg * rows per record = two texels per recorded K
 step, [release clock >> 10, release clock & 1023, barrier / 8, fetch / 8] [mma / 8, store / 8, 0, 1]. Up to PROF_W steps
@@ -73,9 +74,30 @@ if MODE in ("prof", "profnr", "res"):
               "bool Adapter::supports_spirv_capability(const uint32_t value) {\n  if (value == 5055u) {\n    return true;\n  }\n")])
     edit(f"{G}/conv2d_pw_coopmat.glsl", [("#extension GL_EXT_control_flow_attributes : enable\n",
         "#extension GL_EXT_control_flow_attributes : enable\n#extension GL_ARB_shader_clock : require\n#extension GL_EXT_shader_realtime_clock : require\n#extension GL_KHR_shader_subgroup_basic : require\n#define PROF_REQ\n")])
-    # Split-K: the slices write their counters (slice s at texels 3 s ...) and the merge is skipped, so a split-K
-    # output holds only the counters.
+if MODE == "res":
+    # The residency probe overwrites output texels and marks nothing: its split-K merge is skipped.
     edit(f"{G}/conv2d_pw_coopmat_sk_merge.glsl", [("void main() {\n", "void main() {\n  return;\n")])
+if MODE in ("prof", "profnr"):
+    # Split-K: each slice writes its counters to the output texels of its slot rows and stores PROF_MARK in its own
+    # scratch partial at those texels; the merge leaves every texel with a marked partial alone and merges the rest,
+    # so the output outside the slots can be checked against the unmodified kernel.
+    edit(f"{G}/conv2d_pw_coopmat_sk_merge.glsl", [("  VEC4_T v = VEC4_T(0);\n", """  VEC4_T v = VEC4_T(0);
+#ifdef RUNTIME_SLICES
+  const uint prof_slices = uint(stride_h);
+#else
+  const uint prof_slices = K_SLICES;
+#endif
+  for (uint s = 0; s < prof_slices; ++s) {
+    const uint t = (s * M + m) * N4 + n4;
+#ifdef ACC_FP32
+    if (t_weight_u2[base + 2u * t].x == 0x7FC1D00Du) {
+#else
+    if (t_weight_u2[base + t].x == 0x7FC1D00Du) {
+#endif
+      return;
+    }
+  }
+""")])
 if MODE == "res":
     # Residency probe: no shared memory and no phase counters. Each subgroup writes the device clock (low 30 bits, three
     # 10-bit parts) at the start and end of the kernel to two texels at tile row slice * NUM_SUBGROUPS + subgroup.
@@ -119,6 +141,39 @@ if MODE == "res":
     print("applied", MODE); sys.exit()
 if MODE in ("prof", "profnr"):
     edit(f"{G}/conv2d_pw_coopmat_body.glslh", [
+        ("""#else
+  t_weight_u2[base + t] = uvec2(packFloat2x16(v.xy), packFloat2x16(v.zw));
+#endif
+}
+#endif
+""", """#else
+  t_weight_u2[base + t] = uvec2(packFloat2x16(v.xy), packFloat2x16(v.zw));
+#endif
+}
+
+#if defined(PROF_REQ) && !defined(DIRECT_B) && !defined(DIAG_ONCE) && !defined(SIMT)
+void prof_mark(const uint m, const uint n4, const uint M, const uint N4) {
+#ifdef CHUNKED
+  const uint base = uint(CHUNK_SCRATCH_K4) * N4 * 4u;
+  const uint t = ((g_k_slice + uint(CHUNK_SLICE_BASE)) * M + m) * N4 + n4;
+#elif defined(DIRECT)
+  const uint base = DG_K4_PACKED * N4 * 4u;
+  const uint t = (g_k_slice * M + m) * N4 + n4;
+#else
+  const uint K4 = uint(div_up_4(in_sizes.z));
+  const uint base = K4 * N4 * 4u;
+  const uint t = (g_k_slice * M + m) * N4 + n4;
+#endif
+#ifdef ACC_FP32
+  t_weight_u2[base + 2u * t] = uvec2(0x7FC1D00Du);
+  t_weight_u2[base + 2u * t + 1u] = uvec2(0x7FC1D00Du);
+#else
+  t_weight_u2[base + t] = uvec2(0x7FC1D00Du);
+#endif
+}
+#endif
+#endif
+"""),
         ("void main() {\n  const uvec2 sg =", '''#if defined(PROF_REQ) && !defined(DIRECT_B) && !defined(DIAG_ONCE) && !defined(SIMT)
 #define PROF
 #define PCLK() (clock2x32ARB().x)
@@ -312,6 +367,9 @@ void main() {
   const uint p_drain = PDELTA(q7, q9);
   const uint p_total = PDELTA(pt_main, q9);
   memoryBarrierImage();
+#ifdef SPLIT_K
+  memoryBarrierBuffer();
+#endif
   memoryBarrierShared();
   barrier();
   if (subgroupElect()) {
@@ -325,11 +383,24 @@ void main() {
 #else
 #define PROF_POS(m) ivec2((m) % W_out, (m) / W_out)
 #endif
+#if defined(SPLIT_K) && defined(I2C)
+#define PROF_MARK(m, n4) prof_mark(g_oh_offset * W_out + (m), (n4), W_out * uint(out_sizes.y), N4)
+#elif defined(SPLIT_K)
+#define PROF_MARK(m, n4) prof_mark((m), (n4), M, N4)
+#else
+#define PROF_MARK(m, n4)
+#endif
     const uint tt = min(WG_TILE_N / 4u, N4 - n4_start);
     const uint rec_rows = (2u * PROF_W + tt - 1u) / tt;
     const uint base = tile_m_start + prof_slice * (NUM_SUBGROUPS * (1u + rec_rows));
     const uint row = base + gl_SubgroupID;
+#ifdef SPLIT_K
+    // A slice marks its own scratch partial at its slot texels; a slot row outside the work group's tile would mark a
+    // partial that the neighbouring tile's slice also writes, so such a slot is not written.
+    if (row < M && row < tile_m_start + WG_TILE_M && tt >= 5u) {
+#else
     if (row < M && tt >= 5u) {
+#endif
       const ivec2 xy = PROF_POS(row);
       imageStore(t_out, ivec3(xy, n4_start),
           vec4(float(p_setup), float(p_bar), float(p_fetch), float(p_mma)) / 32.0);
@@ -340,6 +411,11 @@ void main() {
           vec4(float((rt_start.x >> 20u) & 1023u), float((rt_start.x >> 10u) & 1023u), float(rt_start.x & 1023u), 0.0));
       imageStore(t_out, ivec3(xy, n4_start + 4u),
           vec4(float((rt_end.x >> 20u) & 1023u), float((rt_end.x >> 10u) & 1023u), float(rt_end.x & 1023u), 0.0));
+#ifdef SPLIT_K
+      for (uint i = 0u; i < 5u; ++i) {
+        PROF_MARK(row, n4_start + i);
+      }
+#endif
     }
     for (uint r = 0u; r < g_prof_n; ++r) {
       const uint b = 2u * (gl_SubgroupID * PROF_W + r);
@@ -351,10 +427,12 @@ void main() {
       if (m0 < M) {
         imageStore(t_out, ivec3(PROF_POS(m0), n4_start + i0 % tt),
             vec4(float(u0.x >> 10u), float(u0.x & 1023u), float(min(u0.y / 8u, 2047u)), float(min(u0.z / 8u, 2047u))));
+        PROF_MARK(m0, n4_start + i0 % tt);
       }
       if (m1 < M) {
         imageStore(t_out, ivec3(PROF_POS(m1), n4_start + (i0 + 1u) % tt),
             vec4(float(min(u0.w / 8u, 2047u)), float(min(u1.x / 8u, 2047u)), 0.0, 1.0));
+        PROF_MARK(m1, n4_start + (i0 + 1u) % tt);
       }
     }
   }
@@ -366,5 +444,10 @@ if MODE == "profnr":
     # that doubles their resident work groups. The array becomes private and no step is recorded.
     edit(f"{G}/conv2d_pw_coopmat_body.glslh", [
         ("shared uvec4 prof_sh[NUM_SUBGROUPS * PROF_W * 2u];\n", "uvec4 prof_sh[2];\n"),
-        ("  g_prof_n = min(iterations - g_prof_first, PROF_W);\n", "  g_prof_n = 0u;\n")])
+        ("  g_prof_n = min(iterations - g_prof_first, PROF_W);\n", "  g_prof_n = 0u;\n"),
+        # No step rows are written, so the split-K slices' slots are packed (slice s at rows s * NUM_SUBGROUPS ...) and
+        # stay inside the tile for every AMD split-K form; non-split-K shaders are unchanged (prof_slice is 0 there).
+        ("    const uint base = tile_m_start + prof_slice * (NUM_SUBGROUPS * (1u + rec_rows));\n",
+         "#ifdef SPLIT_K\n    const uint base = tile_m_start + prof_slice * NUM_SUBGROUPS;\n#else\n"
+         "    const uint base = tile_m_start + prof_slice * (NUM_SUBGROUPS * (1u + rec_rows));\n#endif\n")])
 print("applied", MODE)
