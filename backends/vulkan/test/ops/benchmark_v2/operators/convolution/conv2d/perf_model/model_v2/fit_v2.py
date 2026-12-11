@@ -95,10 +95,14 @@ class Data:
             g["vec"] = fx.form_vec(g["arm"], self.props[g["arm"]])
 
     def _cost_rounds(self):
-        """Route times of the PLAIN processes of the PROF-vs-PLAIN rounds of calibration v2 (device step out/pm3_cost_cal2), when pulled."""
-        d = W2 / "dev-out" / "pm3_cost_cal2"
+        """Route times of the PLAIN processes of the PROF-vs-PLAIN rounds of calibration v2 (device step out/pm3_cost_cal2), when pulled;
+        780M round 2: also of the second calibration set (out/pm3_cost_cal3), when present (its tags differ from cal2's)."""
         out = {}
-        for f in sorted(d.glob("r*/*_plain.json")) if d.exists() else []:
+        files = []
+        for name in ("pm3_cost_cal2", "pm3_cost_cal3"):
+            d = W2 / "dev-out" / name
+            files += sorted(d.glob("r*/*_plain.json")) if d.exists() else []
+        for f in files:
             try:
                 e = json.loads(f.read_text())[0]
                 t = e.get("gpu_timestamp_route_us")
@@ -382,7 +386,8 @@ SCHEMES = ("layer", "net", "family")
 def per_set(errs):
     """Median absolute error per target set: v1 calibration (calib + addon), calibration v2, development."""
     out = {}
-    for name, sets in (("v1cal", ("calib", "addon")), ("cal2", ("cal2",)), ("dev", ("dev",)), ("startup", ("startup",)), ("floor", ("floor",))):
+    # 780M round 2: the second calibration set (cal3) joins the calibration-v2 group (absent unless PERF_MODEL_SETS names it)
+    for name, sets in (("v1cal", ("calib", "addon")), ("cal2", ("cal2", "cal3")), ("dev", ("dev",)), ("startup", ("startup",)), ("floor", ("floor",))):
         e = [(t, x) for t, x in errs if t["set"] in sets]
         out[name] = summarize(e)
     return out

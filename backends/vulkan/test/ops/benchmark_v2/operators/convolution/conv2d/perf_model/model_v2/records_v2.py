@@ -24,7 +24,9 @@ V1 = Path(os.environ.get("V1WORK", data.OUT))
 W2 = Path(os.environ.get("PERF_MODEL_WORK", data.OUT))
 # Largest phase-sum gap of an accepted record: 1 % on the M51; 0.1 % on the 780M (TASK of the 780M port).
 GAP_MAX = float(os.environ.get("PERF_MODEL_GAP_MAX", "0.001" if data.DEVICE == "780m" else "0.01"))
-SETS = {"calib": (V1, "calib/pairs.json"), "addon": (V1, "addon/pairs.json"), "cal2": (W2, "calib2/pairs.json")}
+SETS = {"calib": (V1, "calib/pairs.json"), "addon": (V1, "addon/pairs.json"), "cal2": (W2, "calib2/pairs.json"),
+        # 780M round 2: the second calibration set (K3), loaded only when PERF_MODEL_SETS names it
+        "cal3": (W2, "calib3/pairs.json")}
 
 
 def is_mult(n):
