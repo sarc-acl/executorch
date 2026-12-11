@@ -36,8 +36,15 @@ def form_vec(arm, f):
     return v
 
 
-def phase_features(phase, v, R, q, qfeat=False, ldsfeat=False):
-    """Design row of one phase law for form vector v at residency R (work groups per CU) and q K steps (qfeat: log q in every law)."""
+SPLITK_PHASES = ("setup", "drain", "store", "loop")
+
+
+def phase_features(phase, v, R, q, qfeat=False, ldsfeat=False, skfeat=False):
+    """Design row of one phase law for form vector v at residency R (work groups per CU) and q K steps (qfeat: log q in every law;
+    skfeat (780M): a split-K indicator in the laws of SPLITK_PHASES, since split-K forms drain into the scratch buffer)."""
+    if skfeat:
+        row = phase_features(phase, v, R, q, qfeat, ldsfeat)
+        return row + [v["splitk"]] if phase in SPLITK_PHASES else row
     lR = math.log(max(R, 1e-3))
     base = [1.0, lR]
     if ldsfeat and phase in ("fetch", "store", "loop"):

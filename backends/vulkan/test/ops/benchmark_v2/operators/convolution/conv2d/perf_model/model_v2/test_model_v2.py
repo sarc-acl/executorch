@@ -129,5 +129,23 @@ check("dg flag", (vd["dg"], vd["i2c"], vd["tu"], vd["ti"]), (1, 0, 1, 0))
 check("pw form has no dg flag", fx.form_vec(ARM, FORM)["dg"], 0)
 for ph in fx.PHASES:
     check(f"{ph} row length does not depend on the route", len(fx.phase_features(ph, vd, 1.0, 4.0)), len(fx.phase_features(ph, fx.form_vec(ARM, FORM), 1.0, 4.0)))
+# 780M part C: split-K route overhead and the split-K indicator, both off unless the parameters carry them
+SKF = {**FORM, "k_slices": 2}
+SKA = "amd_t16x32_f32_alc_sk2"
+ovh = {"kind": "backlog", "a_us": 2.0, "us_per_MB": 10.0, "W_us": 20.0}
+msk = mv.ModelV2({**model().p, "skovh": ovh}, {SKA: SKF}, {SKA: 4}, 2)
+check("overhead, short multiply: every scratch byte counts", msk.splitk_overhead_us(4096, 10.0), 2.0 + 10.0 * 4096 * 8e-6)
+check("overhead, long multiply: the last W us count", msk.splitk_overhead_us(4096, 40.0), 2.0 + 10.0 * 4096 * 8e-6 * 0.5)
+rs = msk.predict(SH, SKA, "f")
+r0 = mv.ModelV2(model().p, {SKA: SKF}, {SKA: 4}, 2).predict(SH, SKA, "f")
+check("overhead is one added term", rs["total"] - r0["total"], msk.splitk_overhead_us(fx.layer_geometry(SH, SKF, 4)["merge_texels"], r0["terms"]["start"] + r0["terms"]["cycles"]))
+check("no overhead term without the law", "skovh" in r0["terms"], False)
+check("no overhead on a non-split-K form", "skovh" in mv.ModelV2({**model().p, "skovh": ovh}, {ARM: FORM}, {ARM: 4}, 2).predict(SH, ARM, "f")["terms"], False)
+vs, vp = fx.form_vec(SKA, SKF), fx.form_vec(ARM, FORM)
+for ph in fx.PHASES:
+    extra = 1 if ph in fx.SPLITK_PHASES else 0
+    check(f"{ph} skfeat row length", len(fx.phase_features(ph, vs, 1.0, 4.0, True, False, True)), len(fx.phase_features(ph, vs, 1.0, 4.0, True)) + extra)
+    if extra:
+        check(f"{ph} skfeat column", (fx.phase_features(ph, vs, 1.0, 4.0, True, False, True)[-1], fx.phase_features(ph, vp, 1.0, 4.0, True, False, True)[-1]), (1, 0))
 print("FAILS", FAILS)
 sys.exit(1 if FAILS else 0)

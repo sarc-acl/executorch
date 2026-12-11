@@ -12,6 +12,8 @@ Time of one (form, layer) route, in microseconds:
                and drain cycles already hold the time a one-group launch takes)
     gather   = ns per gathered texel, piecewise linear in log2 of the output pixels
     merge    = ns per split-K partial texel
+    skovh    = split-K route overhead (780M, optional): a + b x the scratch MB written in the last W us of the multiply at its mean rate
+               (the writes still draining after the multiply's waves end, before the merge can start)
     floor    = bytes read and written over a bandwidth, plus the start
 
 `predict(shape, arm)` returns the total and its terms. Parameters come from a dict written by fit_v2.py; nothing is typed here."""
@@ -47,7 +49,7 @@ class ModelV2:
         out = {}
         for ph in fx.PHASES:
             law = self.p["laws"][ph]
-            phi = fx.phase_features(ph, v, R, q, self.p.get("qfeat", False), self.p.get("ldsfeat", False))
+            phi = fx.phase_features(ph, v, R, q, self.p.get("qfeat", False), self.p.get("ldsfeat", False), self.p.get("skfeat", False))
             x = law["w"][0] + sum(w * (f - m) / s for w, f, m, s in zip(law["w"][1:], phi[1:], law["mean"][1:], law["scale"][1:]) if s)
             x += self.p["delta"].get(ph, {}).get(family, 0.0)
             out[ph] = math.exp(x)
@@ -83,6 +85,14 @@ class ModelV2:
             return mg["a_us"] + mg["b_ns"] * texels / 1000.0
         return (mg["ns"] if mg else self.p["merge_ns"]) * texels / 1000.0
 
+    def splitk_overhead_us(self, merge_texels, mult_us):
+        """Split-K route overhead: the multiply's scratch writes (merge_texels x 8 bytes) still draining when its waves end, priced as
+        a + b x the megabytes written in the last W us at the kernel's mean rate; 0 when the parameters have no `skovh` law."""
+        o = self.p.get("skovh")
+        if not o:
+            return 0.0
+        return o["a_us"] + o["us_per_MB"] * merge_texels * 8e-6 * min(1.0, o["W_us"] / max(mult_us, 1e-6))
+
     def gather_us(self, M, texels):
         """Time of the im2col gather dispatch(es): constant or piecewise ns per texel, or affine in the gathered texels (a fixed cost and a rate)."""
         g = self.p["gather"]
@@ -103,6 +113,8 @@ class ModelV2:
             terms["start"] += part["count"] * self.p["start_us"]
         if f["k_slices"] > 1:
             terms["merge"] = self.merge_us(geo["merge_texels"])
+            if self.p.get("skovh"):
+                terms["skovh"] = self.splitk_overhead_us(geo["merge_texels"], terms["start"] + terms["cycles"])
         if f["route"] == "i2c":
             terms["gather"] = self.gather_us(shape["M"], geo["gathered_texels"])
         total = sum(terms.values())

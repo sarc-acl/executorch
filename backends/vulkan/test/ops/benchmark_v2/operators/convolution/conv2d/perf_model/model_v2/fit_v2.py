@@ -153,7 +153,7 @@ def fit_laws(rows, cfg):
             v = r["measured"][ph]
             if v <= 0:
                 continue
-            X.append(fx.phase_features(ph, fx.form_vec(r["arm"], PROPS[r["arm"]]), r["R"], r["q"], cfg.get("qfeat", False), cfg.get("ldsfeat", False)))
+            X.append(fx.phase_features(ph, fx.form_vec(r["arm"], PROPS[r["arm"]]), r["R"], r["q"], cfg.get("qfeat", False), cfg.get("ldsfeat", False), cfg.get("skfeat", False)))
             y.append(math.log(v))
             fam.append(r["family"])
         X, y = np.array(X), np.array(y)
@@ -216,6 +216,30 @@ def gather_law(ga, kind, pts=()):
     return {"kind": "plane_pw", "points": pts}
 
 
+SKOVH_W = (2, 4, 6, 8, 10, 15, 20, 30, 50, 80, 120)
+
+
+def fit_splitk_overhead(targets):
+    """Split-K route overhead law (780M) on the training pairs' PLAIN processes: y = route - shader times - one barrier, the barrier being
+    the median route minus shaders of the plain and direct non-split-K pairs (their only time outside the shaders). Least squares of
+    y = a + b x with x = scratch MB x min(1, W / multiply kernel us), W on a grid by mean absolute error. i2c split-K pairs are left out
+    (their route also holds the gather boundary)."""
+    one = [t for t in targets if t["mult_us"] > 0 and PROPS[t["arm"]]["k_slices"] == 1 and PROPS[t["arm"]]["route"] != "i2c"]
+    sk = [t for t in targets if t["mult_us"] > 0 and t["merge_us"] > 0 and PROPS[t["arm"]]["k_slices"] > 1 and PROPS[t["arm"]]["route"] != "i2c"]
+    if len(sk) < 3 or not one:
+        raise ValueError("too few split-K pairs in the training data: the split-K overhead law cannot be fitted")
+    b0 = st.median(t["T_pm2"] - t["mult_us"] for t in one)
+    y = np.array([t["T_pm2"] - t["mult_us"] - t["merge_us"] - t["gather_us"] - b0 for t in sk])
+    best = None
+    for W in SKOVH_W:
+        x = np.array([t["geo"]["merge_texels"] * 8e-6 * min(1.0, W / t["mult_us"]) for t in sk])
+        (a, b), *_ = np.linalg.lstsq(np.stack([np.ones_like(x), x], axis=1), y, rcond=None)
+        loss = float(np.mean(np.abs(a + b * x - y)))
+        if best is None or loss < best[0]:
+            best = (loss, {"kind": "backlog", "a_us": float(a), "us_per_MB": float(b), "W_us": float(W), "barrier_us": float(b0), "n": len(sk), "train_mae_us": loss})
+    return best[1]
+
+
 def fit_scalars(model, targets, cfg):
     """theta in a grid; per theta (start, scale) by a coarse-to-fine grid on the mean absolute log error of the route time (merge and gather
     taken from their laws). Returns (loss, theta, start, scale)."""
@@ -223,10 +247,15 @@ def fit_scalars(model, targets, cfg):
     y = np.array([t["T"] for t in targets])
     n = np.array([sum(p["count"] for p in t["geo"]["parts"]) for t in targets], float)
     other = np.zeros(len(targets))
+    ovh = model.p.get("skovh")
+    sk_mb = np.zeros(len(targets))
     for i, t in enumerate(targets):
         f = model.props[t["arm"]]
         if f["k_slices"] > 1:
             other[i] += model.merge_us(t["geo"]["merge_texels"])
+            if ovh:
+                other[i] += ovh["a_us"]
+                sk_mb[i] = t["geo"]["merge_texels"] * 8e-6
         if f["route"] == "i2c":
             other[i] += model.gather_us(t["shape"]["M"], t["geo"]["gathered_texels"])
     for theta in cfg["thetas"]:
@@ -239,7 +268,10 @@ def fit_scalars(model, targets, cfg):
         starts = np.linspace(0.0, 8.0, 33) if cfg["start"] == "fit" else np.array([float(cfg.get("start_us", 0.0)) if cfg["start"] == "zero" else float(cfg["start_us"])])
         scales = np.exp(np.linspace(math.log(0.5), math.log(3.0), 61))
         for _ in range(3):
-            P = starts[:, None, None] * n[None, None, :] + scales[None, :, None] * Z[None, None, :] + other[None, None, :]
+            P = starts[:, None, None] * n[None, None, :] + scales[None, :, None] * Z[None, None, :]
+            if ovh:
+                P = P + ovh["us_per_MB"] * sk_mb[None, None, :] * np.minimum(1.0, ovh["W_us"] / np.maximum(P, 1e-6))
+            P = P + other[None, None, :]
             L = np.abs(np.log(np.maximum(P, 1e-3) / y[None, None, :])).mean(axis=2)
             i, j = np.unravel_index(np.argmin(L), L.shape)
             loss, start, scale = float(L[i, j]), float(starts[i]), float(scales[j])
@@ -270,6 +302,10 @@ def fit(D, cfg, rows, targets, floor=None):
         mg = {"kind": "affine", "a_us": float(max(a, 0.0)), "b_ns": float(b)}
     p = {"laws": laws, "delta": delta, "merge_ns": merge_ns, "merge": mg, "gather": gather_law(ga, cfg["gather"], pts), "theta": 0.0, "scale": 1.0, "start_us": 0.0, "floor": floor if cfg["floor"] else None,
          "qfeat": bool(cfg.get("qfeat")), "ldsfeat": bool(cfg.get("ldsfeat"))}
+    if cfg.get("skfeat"):
+        p["skfeat"] = True
+    if cfg.get("skovh"):
+        p["skovh"] = fit_splitk_overhead(targets)
     m = mv.ModelV2(p, D.props, D.caps, D.cus)
     loss, theta, start, scale = fit_scalars(m, targets, cfg)
     p.update({"theta": theta, "start_us": start, "scale": scale, "cfg": cfg, "train_loss": loss})
@@ -336,6 +372,10 @@ CONFIGS = {
 TOGGLES = [("feat", {"feat": "min"}), ("ridge", {"ridge": 5.0}), ("fam", {"fam": 2.0}), ("rounds", {"thetas": [0.0, 0.5, 1.0]}), ("start0", {"start": "zero"}),
            ("start_p8", {"start": "p8"}), ("floor", {"floor": True}), ("qfeat", {"qfeat": True}), ("cscale", {"cscale": True}),
            ("ridge10", {"ridge": 10.0}), ("rounds5", {"thetas": [0.0, 0.25, 0.5, 0.75, 1.0]}), ("lds", {"ldsfeat": True})]
+if os.environ.get("PERF_MODEL_SK_TOGGLES") == "1":
+    # 780M part C: the split-K route overhead law and the split-K indicator in the setup, drain, store and loop laws, offered to the
+    # stepwise choice only when asked, so the earlier choices (overnight, part A) reproduce unchanged
+    TOGGLES = TOGGLES + [("skovh", {"skovh": True}), ("skfeat", {"skfeat": True})]
 SCHEMES = ("layer", "net", "family")
 
 
