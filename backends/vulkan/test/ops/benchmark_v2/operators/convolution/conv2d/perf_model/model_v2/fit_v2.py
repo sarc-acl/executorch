@@ -51,7 +51,7 @@ def load_plain_rounds(name, tag_of=lambda cn: cn.split(" ", 1)[0]):
 
 
 class Data:
-    def __init__(self, sets=("calib", "addon", "cal2"), dev=True):
+    def __init__(self, sets=tuple(os.environ.get("PERF_MODEL_SETS", "calib,addon,cal2").split(",")), dev=os.environ.get("PERF_MODEL_DEV", "1") == "1"):
         self.props = props_mod.load_props()
         self.caps = json.loads((data.HW / "capacity-by-form.json").read_text())
         self.cus = model2.residency_scale(params_mod.default())
@@ -407,7 +407,7 @@ def noise_table(errs, edges, min_n=20):
 
 
 def load_floor():
-    p = W2 / "params/floor-m51.json"
+    p = W2 / f"params/floor-{data.DEVICE}.json"
     return json.loads(p.read_text())["floor"] if p.exists() else None
 
 
@@ -468,6 +468,29 @@ def final_params(D, cfg, floor, z=1.0, edges=None):
     return m, errs, out
 
 
+Z_GRID = (0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0)
+Z_COVER = 0.90
+
+
+def choose_z(D, cfg, floor, edges):
+    """780M port: the range parameter z by cross-validation, declared before the blind set is ranked. The noise table is built from
+    the leave-one-network-out errors (as final_params does); its coverage is checked on the leave-one-layer-out and leave-one-family-out
+    errors: a held-out pair is covered when its measured time lies in pred x exp(+-z sigma). z is the smallest grid value whose
+    coverage, the lower of the two schemes, is at least 90 %."""
+    import rank_v2 as rk
+    nt = noise_table(cross_validate(D, cfg, "net", floor), edges)
+    held = {sch: cross_validate(D, cfg, sch, floor) for sch in ("layer", "family")}
+    table = []
+    for z in Z_GRID:
+        cov = {}
+        for sch, errs in held.items():
+            ok = [abs(math.log(1.0 + e)) <= z * rk.sigma_of(nt, t["T"] * (1.0 + e), rk.form_class(PROPS[t["arm"]])) for t, e in errs]
+            cov[sch] = sum(ok) / len(ok)
+        table.append({"z": z, "coverage": cov})
+    pick = next((r["z"] for r in table if min(r["coverage"].values()) >= Z_COVER), Z_GRID[-1])
+    return pick, table
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "cv"
     D = Data()
@@ -486,6 +509,12 @@ if __name__ == "__main__":
         cfg, table = choose(D, floor)
         (W2 / "choose.json").write_text(json.dumps({"cfg": cfg, "table": table}, indent=1, default=str) + "\n")
         print("chosen", cfg)
+    elif cmd == "zcv":
+        cfg = json.loads((W2 / "choose.json").read_text())["cfg"]
+        d = json.loads((W2 / "calib2/pairs.json").read_text())
+        z, table = choose_z(D, cfg, floor, [d["t_short_us"], d["t_long_us"]])
+        (W2 / "zcv.json").write_text(json.dumps({"rule": choose_z.__doc__, "z": z, "table": table}, indent=1) + "\n")
+        print("z", z, table)
     elif cmd == "fit":
         cfg = json.loads((W2 / "choose.json").read_text())["cfg"]
         m, errs, out = final_params(D, cfg, floor, float(sys.argv[2]) if len(sys.argv) > 2 else 1.0)

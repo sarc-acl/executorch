@@ -55,13 +55,27 @@ def lab(cin, cout, hw):
     return f"1x1 s1x1 p0x0 d1x1 {cin}-{cout} {hw}x{hw}"
 
 
+AMD = os.environ.get("PERF_MODEL_DEVICE") == "780m"   # 780M port: AMD forms only (t16x32 aligned and unaligned, t32x32 unaligned)
+
+
 def startup():
+    if AMD:
+        layers = [{"label": lab(k, 32, 2), "arms": ["pw_tiled_4x8", "amd_t16x32_f32_alc", "amd_t16x32_f32", "amd_t32x32_f32"]} for k in (32, 64, 128, 256, 512, 1024)]
+        layers += [{"label": lab(k, 24, 2), "arms": ["pw_tiled_4x8", "amd_t16x32_f32", "amd_t32x32_f32"]} for k in (16, 48, 80)]
+        write("startup", layers)
+        return
     layers = [{"label": lab(k, 32, 2), "arms": ["pw_tiled_4x8", "amd_t16x32_f32_alc", "amd_t32x32_f32_al", "nvidia_t16x16_f32"]} for k in (32, 64, 128, 256, 512, 1024)]
     layers += [{"label": lab(k, 16, 2), "arms": ["pw_tiled_4x8", "nvidia_t16x16_f32"]} for k in (16, 48, 80)]
     write("startup", layers)
 
 
 def floor():
+    if AMD:
+        arms = ["auto", "pw_tiled_4x8", "amd_t16x32_f32", "amd_t32x32_f32", "amd_t16x32_f32_alc"]
+        layers = [{"label": lab(c, c, hw), "arms": [a for a in arms if c == 32 or not a.endswith("_alc")]}
+                  for c in (16, 32) for hw in (128, 256, 384, 512, 768)]
+        write("floor", layers)
+        return
     arms = ["auto", "pw_tiled_4x8", "nvidia_t16x16_f32", "amd_t16x32_f32_alc", "amd_t32x32_f32_al"]
     layers = [{"label": lab(c, c, hw), "arms": [a for a in arms if c == 32 or a in ("auto", "pw_tiled_4x8", "nvidia_t16x16_f32")]}
               for c in (16, 32) for hw in (128, 256, 384, 512, 768)]

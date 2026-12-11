@@ -2,7 +2,8 @@
 
 Form properties (from the kit's static properties and the pipeline statistics of the form): tile m x n, K step k, subgroups S, work-group
 size, MMA ops per subgroup and K step, bytes a thread moves per K step, drain bytes per thread, shared bytes, and the load-pattern flags
-(`af` async A staging, `ps` pad sink, `sd` subgroup drain, `bt` transposed B packing, `w16`, `bcm`, `i2c` gathered input).
+(`af` async A staging, `ps` pad sink, `sd` subgroup drain, `bt` transposed B packing, `w16`, `bcm`, `i2c` gathered input; 780M port:
+`dg` direct gather of k x k taps, with its `tu` tap-uniform and `ti` tap-item load options).
 Layer geometry comes from the kit's `model.geometry` (work groups, K steps per slice, dispatches, merge texels, packed K)."""
 import math
 import sys
@@ -11,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
 import model as cm  # noqa: E402
 
-FLAGS = ("af", "ps", "sd", "bt", "w16", "bcm", "i2c")
+FLAGS = ("af", "ps", "sd", "bt", "w16", "bcm", "i2c", "dg", "tu", "ti")
 
 
 def tokens(arm):
@@ -27,7 +28,7 @@ def form_vec(arm, f):
          "bytes_thr": (f["m"] + f["n"]) * f["k"] * 2 / f["wg"], "drain_thr": f["m"] * f["n"] * f["acc_bytes"] / f["wg"],
          "area": f["m"] * f["n"], "lds": lds, "reuse": f["reuse"]}
     v.update({fl: int(fl in t or (fl == "af" and f["async_a"]) or (fl == "ps" and f["pad_sink"]) or (fl == "sd" and f["sg_drain"])
-                      or (fl == "i2c" and f["route"] == "i2c")) for fl in FLAGS})
+                      or (fl == "i2c" and f["route"] == "i2c") or (fl == "dg" and f["route"] == "dg")) for fl in FLAGS})
     v["nvidia"] = int(arm.startswith("nvidia"))
     v["unal"] = int(not f["aligned"])
     v["clamp"] = int(f["clamp_n"])
@@ -47,11 +48,11 @@ def phase_features(phase, v, R, q, qfeat=False, ldsfeat=False):
     if phase == "matrix":
         return base + [math.log(v["mma"]), math.log(v["S"]), math.log(v["k"])]
     if phase in ("fetch", "store"):
-        return base + [math.log(v["bytes_thr"]), math.log(v["S"]), v["af"], v["ps"], v["bt"], v["w16"], v["bcm"], v["i2c"], v["nvidia"], v["unal"], v["clamp"]]
+        return base + [math.log(v["bytes_thr"]), math.log(v["S"]), v["af"], v["ps"], v["bt"], v["w16"], v["bcm"], v["i2c"], v["nvidia"], v["unal"], v["clamp"], v["dg"], v["tu"], v["ti"]]
     if phase == "loop":
         return base + [math.log(v["S"]), math.log(v["k"]), v["sd"], v["unal"], v["clamp"]]
     if phase == "setup":
-        return base + [math.log(v["area"]), math.log(v["S"]), v["i2c"], math.log(max(q, 1.0)), v["unal"], v["clamp"]]
+        return base + [math.log(v["area"]), math.log(v["S"]), v["i2c"], math.log(max(q, 1.0)), v["unal"], v["clamp"], v["dg"]]
     if phase == "drain":
         return base + [math.log(v["drain_thr"]), math.log(v["S"]), v["sd"], math.log(max(q, 1.0)), v["unal"], v["clamp"]]
     raise KeyError(phase)

@@ -5,7 +5,8 @@ channels, K = CIN x KH x KW.
 
 Paths: the kit lives in the repository, so the shader yaml and the selection table are found relative to this file.
 Measurement records are not in the repository; they are read from and written to the directory PERF_MODEL_WORK
-(default: <kit>/work). The device's parameter files are <kit>/params/*-<PERF_MODEL_DEVICE>.json (default 780m).
+(default: <kit>/work). The device's parameter files are <kit>/params/*-<PERF_MODEL_DEVICE>.json (default 780m), or those of
+the directory PERF_MODEL_PARAMS when it is set (local, uncommitted parameter files such as v2's).
 """
 import os
 import re
@@ -14,7 +15,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1]
 DEVICE = os.environ.get("PERF_MODEL_DEVICE", "780m")
 OUT = Path(os.environ.get("PERF_MODEL_WORK", KIT / "work"))
-HW = KIT / "params"
+HW = Path(os.environ.get("PERF_MODEL_PARAMS") or KIT / "params")   # PERF_MODEL_PARAMS: a local parameter directory (v2 records)
 WT = Path(os.environ.get("PERF_MODEL_REPO") or (KIT.parents[8] if len(KIT.parents) > 8 else KIT))
 TABLE = WT / "backends/vulkan/runtime/graph/ops/impl/convolution/conv2d/Conv2dCoopmatTable.h"
 YAML = WT / "backends/vulkan/runtime/graph/ops/glsl/convolution/conv2d/conv2d_pw_coopmat.yaml"

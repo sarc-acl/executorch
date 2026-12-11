@@ -29,7 +29,9 @@ def load(measured, screen=None):
     return conf, scr
 
 
-def score(rank, conf, scr, labels=None, tol=0.05):
+def score(rank, conf, scr, labels=None, tol=0.05, ref="all", class_of=None):
+    """ref "all": a layer's fastest arm over its confirm and screen values (M51 PM3); ref "confirmed" (780M port): its fastest
+    confirmed arm. class_of(arm) -> group name: adds per-group results keyed by the reference arm's group ("by_reference_class")."""
     labels = labels or sorted(conf)
     per = []
     err_all, err_conf = [], []
@@ -41,7 +43,8 @@ def score(rank, conf, scr, labels=None, tol=0.05):
         r = [x for x in rank[lab]["ranking"] if x["arm"] in t]
         if not r:
             continue
-        best = min(t.values())
+        best = min(conf[lab].values()) if ref == "confirmed" and conf.get(lab) else min(t.values())
+        ref_arm = min((a for a in (conf[lab] if ref == "confirmed" and conf.get(lab) else t)), key=lambda a: t[a])
         first = t[r[0]["arm"]]
         top3 = min(t[x["arm"]] for x in r[:3])
         top2 = min(t[x["arm"]] for x in r[:2])
@@ -52,8 +55,8 @@ def score(rank, conf, scr, labels=None, tol=0.05):
             sl = [x for x in r][:k]
             short = {"k": k, "hit": min(t[x["arm"]] for x in sl) <= best * (1 + tol)}
         stock = t.get("auto")
-        per.append({"label": lab, "best": best, "first": first, "first_arm": r[0]["arm"], "top3": top3, "top2": top2, "top5": top5, "stock": stock, "short": short,
-                    "ratio": first / best, "ratio3": top3 / best})
+        per.append({"label": lab, "best": best, "ref_arm": ref_arm, "first": first, "first_arm": r[0]["arm"], "top3": top3, "top2": top2, "top5": top5,
+                    "stock": stock, "short": short, "ratio": first / best, "ratio3": top3 / best, "first3": [x["arm"] for x in r[:3]]})
         for x in r:
             if x["arm"] != "auto":
                 e = abs(x["pred"] / t[x["arm"]] - 1)
@@ -88,6 +91,13 @@ def score(rank, conf, scr, labels=None, tol=0.05):
                           "first_median": st.median(p["ratio"] for p in sub), "first_within": sum(p["ratio"] <= 1 + tol for p in sub) / len(sub),
                           "top3_within": sum(p["ratio3"] <= 1 + tol for p in sub) / len(sub)}
     out["by_time_bin"] = bins
+    if class_of:
+        grp = {}
+        for p in per:
+            grp.setdefault(class_of(p["ref_arm"]), []).append(p)
+        out["by_reference_class"] = {g: {"layers": len(v), "first_within": sum(p["ratio"] <= 1 + tol for p in v) / len(v),
+                                         "top3_within": sum(p["ratio3"] <= 1 + tol for p in v) / len(v),
+                                         "first_total": sum(p["first"] for p in v) / sum(p["best"] for p in v) - 1} for g, v in sorted(grp.items())}
     out["per_layer"] = per
     return out
 

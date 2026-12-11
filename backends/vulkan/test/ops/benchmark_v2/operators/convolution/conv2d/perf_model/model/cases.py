@@ -11,9 +11,10 @@ import math
 def route_of(arm):
     if arm == "auto":
         return "auto"
-    if arm.endswith("_dg"):
+    t = arm.split("_")
+    if "dg" in t:      # _dg and its options (_dg_tu, _dg_ti, _dg_tu_bt)
         return "direct_coopmat"
-    if arm.endswith("_i2c"):
+    if "i2c" in t:
         return "im2col_coopmat"
     return "pw_coopmat"
 

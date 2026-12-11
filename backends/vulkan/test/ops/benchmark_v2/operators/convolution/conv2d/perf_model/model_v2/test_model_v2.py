@@ -122,5 +122,12 @@ try:
     check("no merge data raises", False, True)
 except ValueError:
     pass
+# 780M port: direct-gather forms and their load options are columns of the laws
+DG = {**FORM, "route": "dg", "m": 64, "n": 128, "tap_uniform": True}
+vd = fx.form_vec("amd_t64x128_f32_alc_af_dg_tu", DG)
+check("dg flag", (vd["dg"], vd["i2c"], vd["tu"], vd["ti"]), (1, 0, 1, 0))
+check("pw form has no dg flag", fx.form_vec(ARM, FORM)["dg"], 0)
+for ph in fx.PHASES:
+    check(f"{ph} row length does not depend on the route", len(fx.phase_features(ph, vd, 1.0, 4.0)), len(fx.phase_features(ph, fx.form_vec(ARM, FORM), 1.0, 4.0)))
 print("FAILS", FAILS)
 sys.exit(1 if FAILS else 0)

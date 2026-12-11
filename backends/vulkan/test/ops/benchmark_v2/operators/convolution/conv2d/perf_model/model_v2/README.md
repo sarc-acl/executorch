@@ -39,3 +39,24 @@ Run from a copy of the kit whose `params/` links to the local record (`PERF_MODE
 `fit_v2.Data` also reads re-timed plain rounds of the v1 pairs (`dev-out/plain-v1`) when they exist; the frozen fit was made before they did. Set
 `PERF_MODEL_SKIP_ROUNDS=plain-v1` to reproduce it (without it the development-side figures move by a few tenths of a point). The frozen fit also took the
 start-up and floor series targets, which the cross-validation treats as evaluation-only (RESULTS section 16, "A deviation found while reproducing the frozen fit").
+
+## Radeon 780M port (`PERF_MODEL_DEVICE=780m`)
+
+Parameter files are local (`PERF_MODEL_PARAMS=<record>/params`: `form-props-780m.json`, `capacity-by-form.json`, `hw-params-780m.json`,
+`phase-params-780m-v2.json`); the kit's own `params/*-780m.json` stay the v1 (MR) model and are read without `PERF_MODEL_PARAMS`.
+
+- Forms: the AMD fp32-accumulation forms of `conv2d_pw_coopmat.yaml` that a route can request: pw, im2col (`_i2c`) and, new here,
+  direct gather (`_dg` with `_tu`, `_ti`, `_bt`), 143 forms in 37 families; `props_v2.py` builds their properties from the yaml, the
+  RADV compile statistics and the residency probe. Not modelled: fp16 accumulation (SPEC-v2), `_ck` (only substituted by the im2col
+  route), `_epi0` (refused with a bias), diagnostics and controls.
+- `eligible_v2.py`: the direct route's refusal rules and per-axis work-group limits (the 780M's x limit is 2^32 - 1).
+- `features_v2.py`: flags `dg`, `tu`, `ti` in the fetch, store and setup laws.
+- `records_v2.py`: a record is accepted when its phases sum to the kernel cycles within 0.1 % and, when every group is decoded, its
+  peak of resident groups equals min(G, probe capacity).
+- `fit_v2.py`: `PERF_MODEL_SETS=cal2 PERF_MODEL_DEV=0` (no record of another commit or host in the fit); `zcv` chooses the range
+  parameter z by cross-validation; the floor file is `params/floor-<device>.json`.
+- `make_rankings_v2.py --v2 | --kit`: the two rankings in separate processes (the kit reads its own parameter files); stock `auto` is
+  priced by its measured time in both.
+- `score_v2.py`: `ref="confirmed"` (a layer's reference is its fastest confirmed arm) and results by the reference arm's class.
+- `../model/cases.py`: `_dg_tu`, `_dg_ti` forms are routed to `direct_coopmat` (the suffix test sent them to `pw_coopmat`).
+- `device_cases_v2.py`: start-up and floor series on AMD forms.

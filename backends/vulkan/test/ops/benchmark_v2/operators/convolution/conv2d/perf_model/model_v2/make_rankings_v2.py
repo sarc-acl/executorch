@@ -33,6 +33,24 @@ def load_model(path=None):
     return mv.ModelV2(P, props, caps, cus), P, props
 
 
+def make_kit(labels, auto_times=None):
+    """780M port: the v1 kit's ranking as it stands (model2 with the kit's own parameter files, so run without PERF_MODEL_PARAMS), its
+    forms restricted to those the kernel admits (eligible_v2's rules applied to the kit's own form properties, so forms v2 does not
+    model, such as fp16 accumulation, stay), the stock route `auto` priced by its measured time when given (as v2's)."""
+    kit_state = kit_predict.setup()
+    props = kit_state[1]
+    lim = eligible_v2.limits()
+    out = {}
+    for lab in labels:
+        s = data.parse_label(lab)
+        raw = kit_predict.predict_layer(lab, None, kit_state)
+        if auto_times and lab in auto_times:
+            raw = sorted([(a, p) for a, p in raw if a != "auto"] + [("auto", {"total": auto_times[lab]})], key=lambda x: (x[1]["total"], x[0]))
+        runnable = [(a, p) for a, p in raw if a == "auto" or eligible_v2.refusal(s, props[a], lim) is None]
+        out[lab] = {"ranking": [{"arm": a, "pred": p["total"]} for a, p in runnable], "raw_ranking": [{"arm": a, "pred": p["total"]} for a, p in raw]}
+    return out
+
+
 def make(labels, params_path=None, model=None, P=None, props=None, stock=None, kit_state=None, auto_times=None):
     if model is None:
         model, P, props = load_model(params_path)
@@ -53,7 +71,29 @@ def make(labels, params_path=None, model=None, P=None, props=None, stock=None, k
     return out
 
 
+def make_v2(labels, params_path=None, auto_times=None):
+    """780M port: the v2 part of make() alone (the kit's ranking needs the kit's parameter files: make_kit, another process)."""
+    model, P, props = load_model(params_path)
+    v2_stock = rk.MeasuredStock(auto_times, None)
+    lim = eligible_v2.limits()
+    out = {}
+    for lab in labels:
+        s = data.parse_label(lab)
+        r = rk.rank(lab, model, v2_stock, props, P["noise"], P["noise"]["z"], lim, P["noise"].get("stock_sigma", 0.25))
+        out[lab] = {"eligible": eligible_v2.eligible_forms(s, props, lim), "k_adaptive": rk.adaptive_k(r),
+                    "ranking": [{k: x[k] for k in ("arm", "pred", "sigma", "lo", "hi")} for x in r]}
+    return out
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] in ("--v2", "--kit"):
+        # make_rankings_v2.py --v2|--kit LAYERS_JSON OUT_JSON AUTO_TIMES_JSON [PARAMS_JSON]  (780M port)
+        labels = [x["label"] for x in json.loads(Path(sys.argv[2]).read_text())["layers"]]
+        auto = json.loads(Path(sys.argv[4]).read_text())
+        out = make_v2(labels, sys.argv[5] if len(sys.argv) > 5 else None, auto) if sys.argv[1] == "--v2" else make_kit(labels, auto)
+        Path(sys.argv[3]).write_text(json.dumps(out, indent=1) + "\n")
+        print(len(labels), "layers ->", sys.argv[3])
+        sys.exit(0)
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     labels = [x["label"] for x in json.loads(Path(sys.argv[1]).read_text())["layers"]]

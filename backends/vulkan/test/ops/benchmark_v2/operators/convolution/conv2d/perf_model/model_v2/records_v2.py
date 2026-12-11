@@ -22,7 +22,8 @@ import props as props_mod  # noqa: E402
 
 V1 = Path(os.environ.get("V1WORK", data.OUT))
 W2 = Path(os.environ.get("PERF_MODEL_WORK", data.OUT))
-GAP_MAX = 0.01
+# Largest phase-sum gap of an accepted record: 1 % on the M51; 0.1 % on the 780M (TASK of the 780M port).
+GAP_MAX = float(os.environ.get("PERF_MODEL_GAP_MAX", "0.001" if data.DEVICE == "780m" else "0.01"))
 SETS = {"calib": (V1, "calib/pairs.json"), "addon": (V1, "addon/pairs.json"), "cal2": (W2, "calib2/pairs.json")}
 
 
@@ -75,6 +76,12 @@ def rows(name, props=None, caps=None, cus=None):
         G = g["parts"][0]["G"]
         cap = caps[arm]
         conc = min(G, cap)
+        pk = dec["occupancy"]["peak_resident_work_groups"]
+        if dec["work_groups_decoded"] == G and pk != conc and data.DEVICE == "780m":
+            # every group decoded: the record's peak of resident groups must be min(G, probe capacity), else the
+            # instrumentation changed residency (780M port)
+            excl.append({**r, "why": f"instrumented peak residency {pk} differs from min(G, capacity) {conc}"})
+            continue
         q = sum(g["slice_steps"]) / form["k_slices"]
         gr = dec["group"]
         r.update({"G": G, "q": q, "capacity": cap, "resident": conc, "R": conc / cus, "peak_resident_measured": dec["occupancy"]["peak_resident_work_groups"],
