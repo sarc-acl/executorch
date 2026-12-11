@@ -89,6 +89,10 @@ def rows(name, props=None, caps=None, cus=None):
             # instrumentation changed residency (780M port)
             excl.append({**r, "why": f"instrumented peak residency {pk} differs from min(G, capacity) {conc}"})
             continue
+        if form["k_slices"] > 1 and dec["work_groups_decoded"] != G and data.DEVICE == "780m":
+            # a split-K record enters only with its residency checked, so every group must have decoded (split-K records, 780M)
+            excl.append({**r, "why": f"split-K record decoded {dec['work_groups_decoded']} of {G} groups: residency not checked"})
+            continue
         q = sum(g["slice_steps"]) / form["k_slices"]
         gr = dec["group"]
         r.update({"G": G, "q": q, "capacity": cap, "resident": conc, "R": conc / cus, "peak_resident_measured": dec["occupancy"]["peak_resident_work_groups"],
