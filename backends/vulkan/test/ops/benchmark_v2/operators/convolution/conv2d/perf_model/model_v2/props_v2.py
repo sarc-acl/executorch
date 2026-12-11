@@ -36,11 +36,11 @@ def main(forms_json, co_dir, res_summary, out_dir):
     by_arm = {x["arm"]: x for x in index.values()}
     variants = sp.yaml_variants()
     res = json.loads(Path(res_summary).read_text())
-    props, caps, check = {}, {}, {"vgpr_lds_equal": 0, "differ": [], "no_stats": [], "probe": {}}
+    props, caps, check = {}, {}, {"vgpr_lds_equal": 0, "differ": [], "no_stats": [], "probe": {}, "res_vgpr_lds_equal": 0, "res_differ": []}
     for arm in forms:
         x = by_arm[arm]
         st = {}
-        for b in ("plain", "prof"):
+        for b in ("plain", "prof", "res"):
             f = co / b / x["tag"] / "dump.txt.gz"
             found = sp.parse_dump(f) if f.exists() else []
             st[b] = found[0] if len(found) == 1 else None
@@ -55,6 +55,11 @@ def main(forms_json, co_dir, res_summary, out_dir):
             check["vgpr_lds_equal"] += same
             if not same:
                 check["differ"].append({"arm": arm, "plain": [st["plain"]["vgprs"], st["plain"]["lds"]], "prof": [st["prof"]["vgprs"], st["prof"]["lds"]]})
+        if st["plain"] and st["res"]:  # the residency probe's binary: its capacity holds for the plain build only if they match
+            same = (st["plain"]["vgprs"], st["plain"]["lds"]) == (st["res"]["vgprs"], st["res"]["lds"])
+            check["res_vgpr_lds_equal"] += same
+            if not same:
+                check["res_differ"].append({"arm": arm, "plain": [st["plain"]["vgprs"], st["plain"]["lds"]], "res": [st["res"]["vgprs"], st["res"]["lds"]]})
         r = res.get(x["tag"])
         if r:
             caps[arm] = max(q["peak_resident"] for q in r["runs"])
@@ -66,7 +71,8 @@ def main(forms_json, co_dir, res_summary, out_dir):
     (out / "capacity-by-form.json").write_text(json.dumps(caps, indent=1) + "\n")
     (out / "props-check.json").write_text(json.dumps(check, indent=1) + "\n")
     print(len(props), "forms;", sum(1 for p in props.values() if p["aco"]), "with statistics;", len(caps), "capacities;",
-          check["vgpr_lds_equal"], "plain = prof VGPRs and LDS;", len(check["differ"]), "differ")
+          check["vgpr_lds_equal"], "plain = prof VGPRs and LDS;", len(check["differ"]), "differ;", check["res_vgpr_lds_equal"],
+          "plain = res;", len(check["res_differ"]), "differ")
 
 
 if __name__ == "__main__":

@@ -363,12 +363,20 @@ def choose(D, floor=None, log=print):
     cfg = dict(CONFIGS["base"])
     table = []
 
+    three = data.DEVICE == "780m"   # 780M port: leave-one-layer-out joins the criterion (mean of the three schemes' medians)
+
     def run(c):
         en = cross_validate(D, c, "net", floor)
         ef = cross_validate(D, c, "family", floor)
         v = criterion(en, ef)
-        table.append({"cfg": c, "criterion": v, "net": per_set(en), "family": per_set(ef)})
-        log(f"  crit {v:.4f} dev(net) {per_set(en)['dev'].get('median'):.3f} {c}")
+        row = {"cfg": c, "criterion": v, "net": per_set(en), "family": per_set(ef)}
+        if three:
+            el = cross_validate(D, c, "layer", floor)
+            row["layer"] = per_set(el)
+            vals = [per_set(e)[k]["median"] for e in (en, ef, el) for k in ("v1cal", "cal2") if per_set(e)[k]["n"]]
+            v = row["criterion"] = sum(vals) / len(vals)
+        table.append(row)
+        log(f"  crit {v:.4f} dev(net) {per_set(en)['dev'].get('median')} {c}")
         return v
     cur = run(cfg)
     used = set()

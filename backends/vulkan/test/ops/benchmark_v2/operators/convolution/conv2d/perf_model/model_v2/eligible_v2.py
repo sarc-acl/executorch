@@ -97,6 +97,10 @@ def refusal(shape, form, lim=None):
         return _refusal_dg(shape, form, lim)
     if form["route"] != "i2c":
         return f"not modelled: route {form['route']}"
+    if shape["kh"] == 1 and shape["kw"] == 1:
+        # Conv2d.cpp (conv2d_method, the coopmat table branch) sends every 1x1 layer to the pointwise gate, which refuses
+        # im2col variants; only the benchmark's explicit im2col_coopmat route would run one (780M port check)
+        return "1x1 kernel: the selection sends it to the pointwise gate, which refuses im2col variants"
     th = cm.live_taps(shape["h"], shape["oh"], shape["kh"], shape["sh"], shape["ph"], shape["dh"])
     tw = cm.live_taps(shape["w"], shape["ow"], shape["kw"], shape["sw"], shape["pw"], shape["dw"])
     if th == 0 or tw == 0:

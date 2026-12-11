@@ -57,6 +57,8 @@ check("i2c alc admits packed K multiple of 32", ok(I3.format("64-64"), ic), True
 check("i2c alc refuses packed K 9 x 40", ok(I3.format("40-64"), ic), False)
 check("i2c al refused everywhere", ok(I3.format("64-64"), ial), False)
 check("i2c admits stride 2", ok("3x3 s2x2 p1x1 d1x1 64-64 28x28", ic), True)
+check("i2c refuses 1x1 (selection sends 1x1 to the pointwise gate)", ok("1x1 s1x1 p0x0 d1x1 64-64 28x28", ic), False)
+check("i2c refuses 1x1 stride 2", ok("1x1 s2x2 p0x0 d1x1 256-512 28x28", ic), False)
 check("i2c refuses a tap-free layer", ok("3x3 s1x1 p0x0 d1x1 64-64 1x1", ic), False)
 check("i2c reports channel chunking as not modelled", e2.refusal(shape("3x3 s1x1 p1x1 d1x1 2048-64 14x14"), form(16, 32, 32, route="i2c", aligned=False, clamp_n=False)) is None
       or "chunk" in e2.refusal(shape("3x3 s1x1 p1x1 d1x1 2048-64 14x14"), form(16, 32, 32, route="i2c", aligned=False, clamp_n=False)), True)

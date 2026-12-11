@@ -57,6 +57,8 @@ def rows(name, props=None, caps=None, cus=None):
     caps = caps or json.loads((data.HW / "capacity-by-form.json").read_text())
     cus = cus or model2.residency_scale(params_mod.default())
     D = phase_dir(name)
+    pc = data.HW / "props-check.json"
+    prof_differs = {x["arm"] for x in json.loads(pc.read_text())["differ"]} if pc.exists() else set()
     out, excl = [], []
     for p in pairs_of(name):
         tag, arm = p["tag"], p["arm"]
@@ -70,7 +72,12 @@ def rows(name, props=None, caps=None, cus=None):
             excl.append({**r, "why": dec.get("why") or "phase record failed its output check"})
             continue
         if dec["sum_gap_max"] > GAP_MAX:
-            excl.append({**r, "why": f"phase sum gap {dec['sum_gap_max']:.4f} above 1 %"})
+            excl.append({**r, "why": f"phase sum gap {dec['sum_gap_max']:.4f} above {GAP_MAX:.1%}"})
+            continue
+        if arm in prof_differs:
+            # the PROF build of this form compiles to other VGPRs or shared memory than PLAIN (props-check.json, 780M port):
+            # its phase record does not describe the plain kernel
+            excl.append({**r, "why": "PROF build compiles differently from PLAIN (VGPRs or LDS)"})
             continue
         g = cm.geometry(s, form)
         G = g["parts"][0]["G"]
