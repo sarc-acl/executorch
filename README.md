@@ -11,7 +11,7 @@ Results, lessons and small tables that belong to the code on `refs/sync/dev`. Th
 | `conv2d/780m/tables/` | the same results as small CSV files |
 | `linear/780m-one-row.md` | the fully connected layer with one input row |
 
-Some notes stay beside the code on `refs/sync/dev`: `sarc/conv2d-wmma/NEW-KERNELS.md` (the kernels of 24 December and how to switch them on) and the records in `sarc/conv2d-wmma/m51/`. Those in `m51/` stay there until the company side has decided where they belong.
+Some notes stay beside the code on `refs/sync/dev`, above all `sarc/conv2d-wmma/NEW-KERNELS.md`: the kernels of 24 December and how to switch them on. The company side keeps its own records inside the company.
 
 ## What may be written here
 

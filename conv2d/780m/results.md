@@ -43,7 +43,7 @@ So where stock is the best choice today, time both.
 
 ## 28 example layers
 
-`tables/layers-28.csv` lists 28 layers of public networks with the kernel that the 780M's table uses for them: dilated 3x3 layers, first layers with large pictures, strided 1x1 layers, and 1x1 layers on a 1x1 picture. All kernels but one gather straight from the image (`_dg`). A dilated layer has no other way: the unfolding route (im2col) only takes layers without dilation.
+`tables/layers-28.csv` lists 28 layers of public networks with the kernel that the 780M's table uses for them: dilated 3x3 layers, first layers with large pictures, strided 1x1 layers, and 1x1 layers on a 1x1 picture. All kernels but one gather straight from the image (`_dg`). Stock's own unfolding route (im2col) does not take dilated layers; the cooperative-matrix im2col kernels (`_i2c`) do.
 
 The speed in the last column is a cautious one, as everywhere in the table: the fastest run of stock over the slowest run of the kernel.
 
