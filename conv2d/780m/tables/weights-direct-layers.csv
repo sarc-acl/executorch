@@ -1,0 +1,21 @@
+kernel,stride,in_channels,out_channels,input_picture,group,tile,new_us,fastest_older_us,new_over_older,stock_us
+1x1,1,192,384,4x64,channel counts fit,32x64,8.47,9.04,0.937,17.9
+1x1,1,128,512,32x32,channel counts fit,32x64,28.86,31.18,0.926,41.9
+1x1,1,1888,128,14x14,channel counts fit,32x64,22.63,27.09,0.835,123.6
+1x1,1,608,192,28x28,channel counts fit,32x64,27.73,32.07,0.865,61.7
+1x1,1,256,512,32x32,channel counts fit,32x64,36.65,41.12,0.891,68.3
+1x1,1,1472,768,14x14,channel counts fit,32x64,51.25,63.76,0.804,133.6
+1x1,1,192,768,56x56,channel counts fit,32x64,118.81,126.33,0.941,201.9
+3x3,2,32,128,28x28,channel counts fit,32x64,6.93,7.19,0.965,35.3
+3x3,2,128,128,64x64,channel counts fit,32x64,50.77,53.75,0.944,219.3
+3x3,2,128,256,56x56,channel counts fit,32x64,62.85,71.48,0.879,262.3
+1x1,1,1472,224,7x7,other channel counts,32x64,16.83,17.15,0.982,92.2
+1x1,1,64,32,56x56,other channel counts,64x48,11.63,12.06,0.964,10.6
+1x1,1,288,48,25x25,other channel counts,32x64,9.75,9.53,1.022,21.8
+1x1,1,560,1680,7x7,other channel counts,32x64,33.47,34.14,0.980,47.2
+1x1,1,1008,168,21x21,other channel counts,32x64,27.62,31.23,0.884,73.5
+1x1,1,912,480,14x14,other channel counts,32x64,27.37,37.27,0.734,69.7
+3x3,1,96,96,25x25,other channel counts,32x64,21.66,24.10,0.899,52.3
+3x3,1,224,224,7x7,other channel counts,32x64,22.21,20.61,1.078,205.3
+3x3,2,32,48,56x56,other channel counts,32x64,11.82,10.80,1.094,18.7
+3x3,2,128,144,56x56,other channel counts,32x64,52.39,58.80,0.891,198.8

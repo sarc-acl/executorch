@@ -1,0 +1,29 @@
+kernel,stride,padding,dilation,in_channels,out_channels,input_picture,networks_and_calls,kernel_in_the_780m_table,times_as_fast_as_stock
+3x3,1,12,12,2048,256,28x28,DeepLab-v3 x1,amd_t64x64_f32_alc_af_dg_tu_bt,2.36
+3x3,1,4,4,512,512,28x28,DeepLab-v3 x2,amd_t64x128_f32_alc_af_sd_dg_tu_bt,3.60
+3x3,1,1,1,192,48,56x56,DenseNet-161 x6,amd_t32x64_f32_alc_af_dg_tu_bt,1.69
+7x7,2,3,1,3,64,224x224,DeepLab-v3 x1; ResNet-18 x1; ResNet-50 x1,amd_t64x64_f32_alc_af_sd_dg,2.07
+3x3,1,2,2,256,256,28x28,DeepLab-v3 x5,amd_t32x64_f32_alc_af_sd_dg_tu_bt,3.59
+3x3,1,1,1,64,3,448x448,EDSR x1,amd_t16x32_f16_alc_af_dg_tu_bt,3.63
+3x3,1,2,2,512,512,28x28,DeepLab-v3 x1,amd_t64x128_f32_alc_af_sd_dg_tu_bt,3.62
+1x1,1,0,1,576,144,1x1,MobileNetV3 x2,amd_t16x32_f16_alc_af_dg_tu,2.21
+3x3,1,1,1,64,96,35x35,Inception-v4 x8,amd_t16x32_f16_alc_af_dg_tu_bt,2.28
+1x1,1,0,1,240,64,1x1,MobileNetV3 x2,amd_t16x32_f16_alc_af_dg_ti,1.18
+3x3,1,1,1,96,96,35x35,Inception-v4 x4,amd_t16x32_f16_alc_af_dg_tu_bt,2.20
+1x1,2,0,1,1024,2048,14x14,ResNet-50 x1,amd_t64x64_f32_alc_af_sd_dg,1.28
+1x1,1,0,1,64,240,1x1,MobileNetV3 x2,amd_t16x32_f16_alc_af_dg,1.14
+3x3,1,1,1,32,64,109x109,Inception-v3 x1,amd_t64x64_f32_alc_af_sd_dg_tu_bt,1.90
+1x1,2,0,1,512,1024,28x28,ResNet-50 x1,amd_t64x64_f32_alc_af_sd_dg_tu,1.60
+3x3,1,36,36,2048,256,28x28,DeepLab-v3 x1,amd_t64x64_f32_alc_af_sd_dg_tu_bt,4.08
+1x1,1,0,1,288,72,1x1,MobileNetV3 x1,amd_t16x32_f16_alc_af_dg_tu,1.25
+3x3,1,1,1,32,64,147x147,Inception-v4 x1,amd_t64x64_f32_alc_af_sd_dg_tu_bt,2.04
+1x1,2,0,1,256,512,56x56,DeepLab-v3 x1; ResNet-50 x1,nvidia_t16x32_f16_alc_af_dg,1.13
+1x1,1,0,1,144,576,1x1,MobileNetV3 x2,nvidia_t16x32_f16_alc_af_dg,1.30
+3x3,1,0,1,32,32,111x111,Inception-v3 x1,amd_t16x32_f16_alc_af_dg_tu_bt,1.61
+3x3,1,0,1,32,32,149x149,Inception-v4 x1,amd_t16x32_f16_alc_af_dg_tu_bt,1.64
+1x1,1,0,1,120,32,1x1,MobileNetV3 x1,amd_t16x32_f16_alc_af_dg,1.18
+1x1,1,0,1,120,48,14x14,MobileNetV3 x1,amd_t16x32_f16_alc_af_dg,1.30
+7x1,1,3x0,1,64,64,73x73,Inception-v4 x1,amd_t64x64_f32_alc_af_sd_dg_tu_bt,2.52
+1x7,1,0x3,1,64,64,73x73,Inception-v4 x1,amd_t64x64_f32_alc_af_sd_dg_tu_bt,2.57
+1x1,1,0,1,512,1024,28x28,DeepLab-v3 x1,amd_t64x64_f32_alc_af_sd,1.64
+1x1,1,0,1,2048,256,1x1,DeepLab-v3 x1,amd_t16x32_f16_alc_af_sk2_dg,3.13
