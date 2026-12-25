@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Stops a push that would put commits of the hidden lines (refs/sync/*) on a public branch or tag.
+# Needs the remote "upstream" and the fetch setting for refs/sync/*; how to install it: how-we-work.md.
+set -uo pipefail
+stop() { echo "pre-push: $1 Nothing was pushed." >&2; exit 1; }
+while read -r _ new target _; do
+  [[ $new =~ ^0+$ || $target == refs/sync/* ]] && continue # a deletion, or a hidden line itself
+  mapfile -t lines < <(git for-each-ref --format='%(refname)' refs/remotes/origin/sync/)
+  ((${#lines[@]})) || stop "refs/sync/* is not fetched, so $target cannot be checked."
+  git rev-parse -q --verify refs/remotes/upstream/main >/dev/null || stop "upstream/main is not fetched, so $target cannot be checked."
+  ours=$(comm -12 <(git rev-list "$new" --not refs/remotes/upstream/main | sort) \
+    <(git rev-list "${lines[@]}" --not refs/remotes/upstream/main | sort) | wc -l)
+  ((ours == 0)) || stop "$target would publish $ours commits of the hidden lines. (If they are commits of upstream: git fetch upstream main.)"
+done

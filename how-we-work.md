@@ -21,6 +21,7 @@ All development is on upstream `main`. We keep no line of our own for ExecuTorch
     git remote add upstream https://github.com/pytorch/executorch.git
     git config --add remote.origin.fetch '+refs/sync/*:refs/remotes/origin/sync/*'
     git fetch origin
+    git fetch upstream main
     git switch -c sync-dev --no-track origin/sync/dev
     git config branch.sync-dev.remote origin
     git config branch.sync-dev.merge refs/sync/dev
@@ -34,6 +35,16 @@ The notes get a folder of their own beside the clone:
     git config branch.sync-notes.pushRemote no-public-push
 
 The last line of each block makes a bare `git push` fail. **It does not stop `git push origin sync-dev`, `git push --all`, `git push --mirror` or the "publish branch" button of an editor. Each of them would create a public branch with our whole history.** Never use them in this clone.
+
+A small script stops such a push before anything leaves the machine. It compares the commits, so a clean `pr/<topic>` passes. Install it once in every folder of the clone:
+
+    for d in "$(git rev-parse --git-dir)" "$(git rev-parse --git-common-dir)"; do
+      mkdir -p "$d/hooks"
+      git show origin/sync/notes:.githooks/pre-push > "$d/hooks/pre-push"
+      chmod +x "$d/hooks/pre-push"
+    done
+
+The folder of the notes brings it along. `git push --no-verify` skips it: do not use that here.
 
 ## Every day
 
