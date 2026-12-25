@@ -11,11 +11,11 @@ Results, lessons and small tables that belong to the code on `refs/sync/dev`. Th
 | `conv2d/780m/tables/` | the same results as small CSV files |
 | `linear/780m-one-row.md` | the fully connected layer with one input row |
 
-Some notes stay beside the code on `refs/sync/dev`, above all `sarc/conv2d-wmma/NEW-KERNELS.md`: the kernels of 24 December and how to switch them on. The company side keeps its own records inside the company.
+Some notes stay beside the code on `refs/sync/dev`, above all `sarc/conv2d-wmma/NEW-KERNELS.md`: the kernels of 24 December and how to switch them on. Records of other devices are not kept here.
 
 ## What may be written here
 
-This line does not show up in the list of branches, but anyone who knows its name can read it.
+This line does not show up in the list of branches, but anyone can find it with `git ls-remote` and read it.
 
 - **Yes:** conclusions, ratios, small tables about layers of public networks, small scripts.
 - **No:** raw logs, binary files, anything that is not released, anything internal (networks, machines, people, absolute times of internal devices), documents of other companies.

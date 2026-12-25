@@ -7,22 +7,22 @@ Radeon 780M, RADV of Mesa 26.1.1, FP16. Worked out on 24 December 2026 from timi
 - The three forms read the same texels. They differ in how often the position in the picture is computed: `_dg` for every texel, `_ti` once per 8 input channels, `_tu` once per step along the input channels.
 - `_ti` needs input channels that are a multiple of 8. `_tu` needs a multiple of the kernel's step (`WG_TILE_K` in `conv2d_pw_coopmat.yaml`): 32 for the `amd_` kernels, 16 for the `xe2_` kernels.
 
-| Choice | Time over the best of the three, mean | Worst case | Within 3 % of the best |
+| Choice | Time over the best form that was timed, mean | Worst case | Within 3 % of the best |
 |---|---|---|---|
 | always `_dg` | 1.084 | 1.34 | 46 of 91 |
 | `_tu` where it can run, else `_ti`, else `_dg` | **1.022** | 1.27 | 74 of 91 |
 
-91 comparisons on 6 layers, always three forms of the same kernel timed in the same session.
+91 comparisons on 6 layers. One comparison is one kernel with at least two of its three forms, timed in the same session; in 51 of the 91 all three were there. (Corrected on 24 December: we had written that all three were always there.)
 
-| Input channels | Best form | Its time over `_dg` |
-|---|---|---|
-| 512 and more | `_tu` | 0.891, never more than 3 % slower |
-| 128 to 511 | `_ti` | 0.933 |
-| below 128 | no clear winner | layers of about 4 us, differences go both ways |
+| Input channels | Best form | Its time over `_dg` | Seen on |
+|---|---|---|---|
+| 512 and more | `_tu` | 0.891 (0.79 to 1.02) | 18 pairs, **1 layer** |
+| 128 to 511 | `_ti` | 0.933 (0.75 to 1.17) | 51 pairs, 3 layers |
+| below 128 | no clear winner | layers of about 4 us, differences go both ways | 2 layers |
 
-**The tile matters more than the form.** Between the best kernel of the fastest tile and the best one of the slowest tile lies a factor of 1.65 on average. The smallest tile, 16x32, was the fastest in 10 of 15 cases.
+**The tile matters more than the form.** Between the best kernel of the fastest tile and the best one of the slowest tile lies a factor of 1.65 on average. The smallest tile, 16x32, was the fastest in 10 of 15 cases (a case is one layer in one session with at least 12 kernels timed).
 
-Limits: one GPU, few layers, all of them short (4 to 30 us). In 11 of the 15 cases the fastest kernel of all was a plain `_dg`, partly because the other two cannot run on that channel count, partly because nobody had timed them.
+Limits: one GPU, few layers, all of them short (4 to 30 us). In 11 of the 15 cases the fastest kernel of all was a plain `_dg`: in 6 the other two forms cannot run on that channel count, in 5 nobody had timed them. So take the tables as a hint which form to time first, not as a rule.
 
 ## Does a layer that wins alone also win inside a network?
 

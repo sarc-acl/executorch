@@ -11,13 +11,14 @@ All development is on upstream `main`. We keep no line of our own for ExecuTorch
 | `ci/1.5` | the fixed ExecuTorch 1.5 of the driver test. Its stock build is the tag `ci/1.5-stock` |
 | `refs/sync/dev` | the development line: kernels, tables, tests, tools. Both sides write here |
 | `refs/sync/notes` | this line. Both sides write here |
-| `refs/sync/a`, `b`, `c` | the lines before `refs/sync/dev`. `dev` contains `a` and `c`. They go once nobody uses them |
+| `refs/sync/a`, `b`, `c` | the lines before `refs/sync/dev`; no new commits there. `dev` contains `a` and `c`, but not `b`. They go once nobody uses them |
 | tags `archive/*` and `sarc/1.5-r2` | old lines, for reading only |
 
-`refs/sync/dev` and `refs/sync/notes` are hidden: the list of branches and a plain clone do not show them. **Never push them as a normal branch or as a tag.**
+`refs/sync/dev` and `refs/sync/notes` are hidden: the list of branches and a plain clone do not show them. They are not secret: `git ls-remote` lists them for everybody. **Never push them as a normal branch or as a tag.**
 
 ## Set up a clone (once)
 
+    git remote add upstream https://github.com/pytorch/executorch.git
     git config --add remote.origin.fetch '+refs/sync/*:refs/remotes/origin/sync/*'
     git fetch origin
     git switch -c sync-dev --no-track origin/sync/dev
@@ -25,20 +26,31 @@ All development is on upstream `main`. We keep no line of our own for ExecuTorch
     git config branch.sync-dev.merge refs/sync/dev
     git config branch.sync-dev.pushRemote no-public-push
 
-The last line makes a bare `git push` fail. Without it, `git push` could create a public branch. For the notes, do the same with `notes` in place of `dev`; `git worktree add` gives them a folder of their own.
+The notes get a folder of their own beside the clone:
+
+    git worktree add --no-track -b sync-notes ../sync-notes origin/sync/notes
+    git config branch.sync-notes.remote origin
+    git config branch.sync-notes.merge refs/sync/notes
+    git config branch.sync-notes.pushRemote no-public-push
+
+The last line of each block makes a bare `git push` fail. **It does not stop `git push origin sync-dev`, `git push --all`, `git push --mirror` or the "publish branch" button of an editor. Each of them would create a public branch with our whole history.** Never use them in this clone.
 
 ## Every day
 
     git pull --ff-only
-    git push origin HEAD:refs/sync/dev
+    git push origin sync-dev:refs/sync/dev
 
-- Pull before you push. If the other side was faster, merge. No rebase of commits that are pushed, no forced push.
-- Upstream `main` is merged into the development line from time to time, by one side only. Tell the other side first.
+In the folder of the notes the second line is `git push origin sync-notes:refs/sync/notes`.
+
+- If both sides have new commits, the pull stops ("Not possible to fast-forward") and a push is rejected. Then run `git merge origin/sync/dev`, test again and push. No rebase of commits that are pushed, no forced push.
+- Upstream `main` is merged into the development line from time to time, by one side. That side names the upstream commit before it starts, and says when the result is tested and pushed. Until then the other side pushes nothing to `dev`.
 - Put our own code into new files where possible. Every upstream file that we change costs work at each merge.
 
 ## A pull request for upstream
 
-1. Make a new branch `pr/<topic>` from the newest upstream `main`.
-2. Copy only the files that the change needs from the development line (`git checkout origin/sync/dev -- <file>`) and write fresh commits. Never merge the development line into it: that would carry our whole history along.
-3. Keep our own things out of files, comments, commit messages, branch names and the text of the pull request: internal devices and their data, anything that is not released, our notes and tools.
-4. After it is merged: delete the branch, merge upstream `main` into the development line, and drop our own copy there.
+1. Start from the newest upstream `main`: `git fetch upstream main`, then `git switch -c pr/<topic> --no-track upstream/main`.
+2. Bring over only what the change needs, as fresh commits. Never merge the development line into it: that would carry our whole history along.
+    - A file that only we have: `git checkout origin/sync/dev -- <file>`.
+    - An upstream file that we changed (48 today): only the lines that the change needs, **never the whole file**. The whole file would bring our other changes along, and it would silently undo what upstream changed in it since our last merge. `git diff upstream/main...origin/sync/dev -- <file>` shows our changes; cut that down and apply it with `git apply --3way`.
+3. Before the push, read everything that goes out: `git log -p upstream/main..HEAD`. Our own things stay out of files, comments, commit messages, branch names and the text of the pull request: internal devices and their data, anything that is not released, our notes and tools.
+4. After it is merged: delete the branch and merge upstream `main` into the development line. Where both have the same code, take upstream's version and keep only what upstream does not have. Do not revert our old commit: that would take the accepted code out again.

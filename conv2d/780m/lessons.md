@@ -17,8 +17,9 @@
 ## B. Images and memory
 
 10. **All tensor images are linear on this GPU.** ExecuTorch asks for linear tiling of 3D images wherever the device supports it. Rows are padded to 256 bytes, and the slices lie one behind the other.
-11. **The step between two slices decides which memory channels are used.** Address bits 8 and 9 choose one of four channels. Step = bytes of a padded row x rows. A multiple of 1,024 uses one channel (20 GB/s), an odd multiple of 512 two (40 GB/s), an odd multiple of 256 all four (80 GB/s).
-    - The pass that unfolds the picture (im2col) takes about 15 us per MiB at a good step and 30 to 117 at a bad one. One more row in the allocated image brought it to 0.668 of its time over ten layers, and no whole layer got slower than 1.009.
+11. **The step between two slices decides which memory channels are used.** Address bits 8 and 9 choose one of four channels (measured here). Step = bytes of a padded row x rows. At a multiple of 1,024 the same place in every slice lies on one channel (20 GB/s), at an odd multiple of 512 on two (40 GB/s), at an odd multiple of 256 on all four (80 GB/s).
+    - The pass that unfolds the picture (im2col) takes about 15 us per MiB at a good step and 30 to 117 at a bad one. Making the number of rows odd (one more row in the allocated image) brought it to 0.668 of its time on the ten layers whose step this changed (0.23 to 1.23 on single layers). No whole layer got slower than 1.009.
+    - One more row cannot help when a padded row is itself a multiple of 1,024 bytes (97 to 128 texels of 8 bytes, for example). There the row has to become 256 bytes longer. And the step is not everything: one layer stayed slow at a good step.
     - Kernels that gather straight from the image read many slices at the same place. In a test with eight pairs of layers, one row less made the three 3x3 pairs 8 to 16 % faster, after dividing by the smaller work. Most 1x1 layers and the stock kernel gain nothing.
     - An unused extra row in these images could be the cure for both. It is not built yet, in no branch.
 12. **Stock reads a large picture many times.** Groups that run at the same time need more of the picture than the L2 holds, so it comes from memory again and again: 12 to 20 times on two layers that we counted. Do not trust a formula there; time the layer.
@@ -26,9 +27,9 @@
 ## C. Measuring
 
 13. **The full clock needs steady work.** Idle is 0.8 GHz, full is 2.8 GHz. With pauses between the submissions, the clock follows the share of time that the GPU works: 0.9 GHz at 37 %, 1.3 at 43 %, 1.8 at 47 %, full from 53 % on. Read the clock during every timing. Small networks fall below half easily.
-14. **Barriers empty the L2.** On RADV a buffer or global barrier does, an image barrier does not. Reading 1 MiB that was just written takes 24.9 us after the first and 1.3 us after the second (Mesa 26.1.1 and 26.3.3).
+14. **Barriers empty the L2.** On RADV a buffer or global barrier from compute shader write to compute shader read does, an image barrier does not. Reading 1 MiB that was just written takes 24.9 us after the first and 1.3 us after the second (Mesa 26.1.1 and 26.3.3).
 15. **A time per shader changes what it measures.** With ExecuTorch's time per shader switched on, every dispatch gets a global barrier. One run of mobilenet_v2 empties the L2 116 times with it and once without (counted on a simulated 780M).
-16. **Rank kernels by the time of the whole layer in an ordinary run** (`gpu_timestamp_operator_us` of the operator benchmark), not by the sum of the passes. One kernel changed inside a real network made 3.3 us per call (standard error 2.0); the time of the whole layer had said 2.8, the sum of the passes 5.8.
+16. **Rank kernels by the time of the whole layer in an ordinary run** (`gpu_timestamp_operator_us` of the operator benchmark), not by the sum of the passes, because the time per pass comes with the barriers of 15. We have one test of this inside a real network, and it is too weak to prove it: one changed kernel made 3.3 us per call with a standard error of 2.0; the time of the whole layer had said 2.8, the sum of the passes 5.8.
 17. **Do not take the full barrier out of the benchmark to make it "more like a network".** Without it the same comparison said -19.9 instead of 3.3 us, because the layer found its input and weights in the cache.
 18. **Compare the convolutions, not only the whole inference.** The same kernels measured twice differed by 3 % in the inference time of inception_v4 and by 0.1 % in its convolutions.
 19. **Check that the rivals were really timed.** On two of ten layers the best older kernels had never been measured. The mean of the ten looked like 0.83; it is 0.95.

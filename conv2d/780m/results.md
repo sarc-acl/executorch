@@ -1,6 +1,6 @@
 # Conv2d on the Radeon 780M: results
 
-Measured on 24 December 2026. GPU: Radeon 780M (RDNA3, integrated). Driver: RADV of Mesa 26.1.1. FP16. Averages of ratios are geometric means. In a ratio of times, smaller is better.
+Measured on 24 December 2026. GPU: Radeon 780M (RDNA3, integrated). Driver: RADV of Mesa 26.1.1. FP16. Averages of ratios are geometric means. In a ratio of times, smaller is better. Ratios come from the unrounded times, so the last digit can differ from what the rounded times give.
 
 Names: **stock** is what ExecuTorch runs without cooperative matrices. The **new kernels** load the weights straight from the buffer into matrix registers (names with `_wr`). What they are and how to switch them on: `sarc/conv2d-wmma/NEW-KERNELS.md` on `refs/sync/dev`. All other cooperative-matrix kernels are called **older**.
 
@@ -18,6 +18,7 @@ Whole inference in ms, also in `tables/networks.csv`.
 | **Mean speed over stock** | 1 | 2.29 | **2.70** | |
 
 - "With the new kernels" means: a new kernel wherever one can run and the layer has at least 32 output channels, an older kernel or stock elsewhere. **This was a list of kernels made for the test, not the table.** None of the 605 rows of the 780M's table names a new kernel yet, so `refs/sync/dev` with `ETVK_CONV2D_COOPMAT=1` does not reach these times on the 780M.
+- The step from 2.29 to 2.70 has two causes of about the same size: a better choice among the older kernels, layer by layer, and the new kernels. The new kernels alone bring the whole inference to 0.93 of its time (calculated from two sessions).
 - Stock and the pull request were timed in the morning, the new kernels at noon of the same day.
 - Four more networks, with the first version of the new kernels: dla60 3.11, cspdarknet53 2.68, yolo11s 1.48 and poolformer_s12 1.17 times as fast as stock. Both sides had the fully connected layer from before 4 December (`../../linear/780m-one-row.md`), so these four do not compare with the table above.
 
@@ -25,12 +26,12 @@ Whole inference in ms, also in `tables/networks.csv`.
 
 | New kernel against the kernel before | Time | |
 |---|---|---|
-| fastest older kernel, ten layers drawn at random, channel counts that fit (input a multiple of 32, output of 64) | 0.897 | faster on 10 of 10 |
+| fastest older kernel, ten layers from a list fixed before the kernel was written, channel counts that fit (input a multiple of 32, output of 64) | 0.897 | faster on 10 of 10 |
 | fastest older kernel, ten layers drawn at random, other channel counts | 0.947 | faster on 7 of 10 |
 | fastest older masked kernel, eight 1x1 layers whose input channels are no multiple of 32 | 0.921 | never slower |
 | the older kernel that we had chosen for the layer (not the table's and not the pull request's), inside nine networks, all 256 different layers that can take a new one | 0.870 | 203 more than 3 % faster, 19 more than 3 % slower |
 
-The first two lines are in `tables/weights-direct-layers.csv`.
+The first two lines are in `tables/weights-direct-layers.csv`; all twenty layers come from public networks. (Corrected on 24 December: we had called the first ten "drawn at random" too. They were chosen, so they show less about layers in general than the second ten.)
 
 **Where they lose:**
 
